@@ -58,11 +58,12 @@ Scanning all 1,364 caller-reported novel junctions against NA12878's own SNV-con
 haplotype (HG001 GIAB v4.2.1) finds 0 reference-bias (`CREATED`) junctions. This is the
 expected result: GM12878 = NA12878 is the GIAB reference-grade sample (about
 as concordant with GRCh38 as a human genome gets), so the rescue's base rate is ~0, matching
-the `pangenome_public` null. The rescue's value rises with divergence from the reference;
-on personalized genomes it fires at a similar rate per genome with no false rescue in those scans (the
-[giab_cohort_rescue](../giab_cohort_rescue): 137 across 4 individuals, 0 false). A
-divergent / non-reference long-read RNA sample with a matched personal genome is the data
-that would show the rescue firing on real RNA calls; sourcing one is the open data-access item.
+the `pangenome_public` null. On personalized genomes it fires at a similar rate per genome with
+no false rescue in those scans ([giab_cohort_rescue](../giab_cohort_rescue): 137 across 4
+individuals, 0 false), and on the real RNA calls of three HPRC individuals with a matched
+personal genome 40, 46 and 47 times ([refbias_cohort](../refbias_cohort)). The East Asian
+individual there gives as many as the two West African ones, so these counts do not show the
+yield rising with divergence from the reference.
 
 ## 4. Whole-chain read support works on real ONT with exact coordinates (0.0.7)
 

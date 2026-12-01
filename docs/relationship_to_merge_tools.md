@@ -33,16 +33,18 @@ tools above:
 
 1. **Reference-bias rescue with a circularity firewall.** A novel call is reclassified as
    reference bias only on independent haplotype or pangenome evidence, never on the
-   sample's own RNA-derived variants. The yield is low and depends on how far the sample
-   is from the reference: across the four GIAB genomes it is 31-37 junctions each (137 in
+   sample's own RNA-derived variants. The yield is low: across the four GIAB genomes it is
+   31-37 junctions each (137 in
    total, all rescued under independent provenance, none rescued under circular-risk
    provenance, no rescue of a control junction in that scan;
    [benchmark/giab_cohort_rescue](../benchmark/giab_cohort_rescue)); on real Iso-Seq from
-   two West African individuals (HG03516, HG02717; HPRC Release 2) it is 40 and 46
-   caller-reported junctions, 77 of them novel to GENCODE, with the same outcome
-   ([benchmark/refbias_cohort](../benchmark/refbias_cohort)); on the reference-grade GM12878
-   it is 0 ([benchmark/gm12878_realdata](../benchmark/gm12878_realdata)). These are
-   constructed and observational scans, not controlled rates; see each protocol's caveats.
+   three HPRC individuals (HG03516 and HG02717, West African; HG00621, East Asian; HPRC
+   Release 2) it is 40, 46 and 47 caller-reported junctions, 115 of them novel to GENCODE,
+   with the same outcome ([benchmark/refbias_cohort](../benchmark/refbias_cohort)); on the
+   reference-grade GM12878 it is 0
+   ([benchmark/gm12878_realdata](../benchmark/gm12878_realdata)). These are constructed and
+   observational scans, not controlled rates, and they do not show the yield following the
+   sample's distance from the reference; see each protocol's caveats.
 2. **One verdict with its reasons.** Consensus, short-read, long-read mapping, haplotype
    and pangenome evidence go into one confidence class with a `verdict_reason` and a
    `rule_trace`, instead of a `.tracking` file, an NDR score and a QC table that the user

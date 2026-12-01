@@ -1,8 +1,486 @@
 {
- "command": "benchmark/refbias_phasing/phase_check.py HG03516:<workdir> HG02717:<workdir> --emit-metrics benchmark/results/refbias_phasing/metrics.json",
+ "command": "benchmark/refbias_phasing/phase_check.py HG03516:<workdir> HG02717:<workdir> HG00621:<workdir> --emit-metrics benchmark/results/refbias_phasing/metrics.json",
  "data_provenance": "the benchmark/hg03516_refbias work dirs: public HPRC Release 2 PacBio Kinnex Iso-Seq (minimap2 splice:hq to GRCh38) and trio-phased HiFi assembly SNVs (pat/mat, paftools call). No PanIsoGuard run: tests the rescue's claim directly.",
  "generated_utc": null,
  "metrics": {
+  "HG00621": {
+   "heterozygous": 24,
+   "junctions": 47,
+   "rows": [
+    {
+     "J_indel_near": 0.0,
+     "J_reads": 52,
+     "haplotypes": "mat,pat",
+     "junction": "chr1:148640097-148679461:-",
+     "verdict": "untestable (homozygous)"
+    },
+    {
+     "J_H": 0,
+     "J_O": 0,
+     "J_indel_near": 0.0,
+     "J_reads": 47,
+     "haplotypes": "pat",
+     "het_sites": 5,
+     "junction": "chr1:159074545-159076632:-",
+     "nonJ_H": 29,
+     "nonJ_O": 31,
+     "verdict": "uninformative (too few phased junction reads)"
+    },
+    {
+     "J_indel_near": 0.03,
+     "J_reads": 29,
+     "haplotypes": "mat,pat",
+     "junction": "chr1:161592242-161599629:+",
+     "verdict": "untestable (homozygous)"
+    },
+    {
+     "J_indel_near": 0.0,
+     "J_reads": 3,
+     "haplotypes": "mat,pat",
+     "junction": "chr1:161595594-161599629:+",
+     "verdict": "untestable (homozygous)"
+    },
+    {
+     "J_indel_near": 0.0,
+     "J_reads": 3,
+     "haplotypes": "mat,pat",
+     "junction": "chr1:161595799-161599629:+",
+     "verdict": "untestable (homozygous)"
+    },
+    {
+     "J_H": 5,
+     "J_O": 0,
+     "J_indel_near": 0.0,
+     "J_reads": 5,
+     "fisher_p": 0.07065217391304349,
+     "haplotypes": "pat",
+     "het_sites": 61,
+     "junction": "chr1:236548146-236551085:+",
+     "nonJ_H": 10,
+     "nonJ_O": 9,
+     "verdict": "consistent"
+    },
+    {
+     "J_H": 0,
+     "J_O": 0,
+     "J_indel_near": 0.0,
+     "J_reads": 3,
+     "haplotypes": "mat",
+     "het_sites": 2,
+     "junction": "chr12:27703620-27710598:-",
+     "nonJ_H": 15,
+     "nonJ_O": 0,
+     "verdict": "uninformative (too few phased junction reads)"
+    },
+    {
+     "J_H": 11,
+     "J_O": 0,
+     "J_indel_near": 0.0,
+     "J_reads": 47,
+     "fisher_p": 1.0,
+     "haplotypes": "mat",
+     "het_sites": 2,
+     "junction": "chr12:27704924-27710598:-",
+     "nonJ_H": 4,
+     "nonJ_O": 0,
+     "verdict": "uninformative (other haplotype not seen at the locus)"
+    },
+    {
+     "J_H": 0,
+     "J_O": 0,
+     "J_indel_near": 0.0,
+     "J_reads": 5,
+     "haplotypes": "mat",
+     "het_sites": 8,
+     "junction": "chr12:68312533-68313508:+",
+     "nonJ_H": 88,
+     "nonJ_O": 91,
+     "verdict": "uninformative (too few phased junction reads)"
+    },
+    {
+     "J_H": 5,
+     "J_O": 0,
+     "J_indel_near": 0.0,
+     "J_reads": 13,
+     "fisher_p": 0.00011671335200746966,
+     "haplotypes": "pat",
+     "het_sites": 15,
+     "junction": "chr12:92337507-92357530:-",
+     "nonJ_H": 0,
+     "nonJ_O": 13,
+     "verdict": "consistent"
+    },
+    {
+     "J_indel_near": 0.0,
+     "J_reads": 4,
+     "haplotypes": "mat,pat",
+     "junction": "chr13:50889735-50893614:-",
+     "verdict": "untestable (homozygous)"
+    },
+    {
+     "J_indel_near": 0.03,
+     "J_reads": 40,
+     "haplotypes": "mat,pat",
+     "junction": "chr14:24445572-24474186:+",
+     "verdict": "untestable (homozygous)"
+    },
+    {
+     "J_H": 2,
+     "J_O": 0,
+     "J_indel_near": 0.0,
+     "J_reads": 2,
+     "fisher_p": 0.3076923076923076,
+     "haplotypes": "mat",
+     "het_sites": 24,
+     "junction": "chr14:39470553-39492254:+",
+     "nonJ_H": 6,
+     "nonJ_O": 6,
+     "verdict": "uninformative (too few phased junction reads)"
+    },
+    {
+     "J_H": 2,
+     "J_O": 0,
+     "J_indel_near": 0.0,
+     "J_reads": 2,
+     "fisher_p": 0.5999999999999999,
+     "haplotypes": "mat",
+     "het_sites": 14,
+     "junction": "chr14:39470553-39642712:+",
+     "nonJ_H": 2,
+     "nonJ_O": 1,
+     "verdict": "uninformative (too few phased junction reads)"
+    },
+    {
+     "J_H": 2,
+     "J_O": 0,
+     "J_indel_near": 0.0,
+     "J_reads": 2,
+     "fisher_p": 0.15,
+     "haplotypes": "mat",
+     "het_sites": 8,
+     "junction": "chr14:74942368-74944355:+",
+     "nonJ_H": 8,
+     "nonJ_O": 15,
+     "verdict": "uninformative (too few phased junction reads)"
+    },
+    {
+     "J_indel_near": 0.0,
+     "J_reads": 9,
+     "haplotypes": "mat,pat",
+     "junction": "chr16:29380348-29403446:+",
+     "verdict": "untestable (homozygous)"
+    },
+    {
+     "J_indel_near": 0.0,
+     "J_reads": 28,
+     "haplotypes": "mat,pat",
+     "junction": "chr17:69179008-69179274:-",
+     "verdict": "untestable (homozygous)"
+    },
+    {
+     "J_H": 3,
+     "J_O": 0,
+     "J_indel_near": 0.0,
+     "J_reads": 3,
+     "fisher_p": 0.21212121212121213,
+     "haplotypes": "mat",
+     "het_sites": 15,
+     "junction": "chr17:78489574-78489696:+",
+     "nonJ_H": 4,
+     "nonJ_O": 4,
+     "verdict": "consistent"
+    },
+    {
+     "J_indel_near": 0.14,
+     "J_reads": 7,
+     "haplotypes": "mat,pat",
+     "junction": "chr19:35658858-35661506:+",
+     "verdict": "untestable (homozygous)"
+    },
+    {
+     "J_indel_near": 0.0,
+     "J_reads": 2,
+     "haplotypes": "mat,pat",
+     "junction": "chr19:37199516-37207039:-",
+     "verdict": "untestable (homozygous)"
+    },
+    {
+     "J_indel_near": 0.0,
+     "J_reads": 13,
+     "haplotypes": "mat,pat",
+     "junction": "chr19:48061668-48061997:-",
+     "verdict": "untestable (homozygous)"
+    },
+    {
+     "J_H": 0,
+     "J_O": 0,
+     "J_indel_near": 0.0,
+     "J_reads": 3,
+     "haplotypes": "mat",
+     "het_sites": 9,
+     "junction": "chr19:57604774-57605685:+",
+     "nonJ_H": 2,
+     "nonJ_O": 2,
+     "verdict": "uninformative (too few phased junction reads)"
+    },
+    {
+     "J_H": 15,
+     "J_O": 0,
+     "J_indel_near": 0.0,
+     "J_reads": 15,
+     "fisher_p": 0.0001574876991770244,
+     "haplotypes": "pat",
+     "het_sites": 42,
+     "junction": "chr2:64903675-64904091:-",
+     "nonJ_H": 117,
+     "nonJ_O": 99,
+     "verdict": "consistent"
+    },
+    {
+     "J_H": 33,
+     "J_O": 0,
+     "J_indel_near": 0.0,
+     "J_reads": 34,
+     "fisher_p": 1.4140129725119196e-09,
+     "haplotypes": "pat",
+     "het_sites": 42,
+     "junction": "chr2:64903675-64904990:-",
+     "nonJ_H": 96,
+     "nonJ_O": 96,
+     "verdict": "consistent"
+    },
+    {
+     "J_indel_near": 0.0,
+     "J_reads": 2,
+     "haplotypes": "mat,pat",
+     "junction": "chr2:169607148-169636594:+",
+     "verdict": "untestable (homozygous)"
+    },
+    {
+     "J_indel_near": 0.01,
+     "J_reads": 104,
+     "haplotypes": "mat,pat",
+     "junction": "chr20:18412853-18412967:-",
+     "verdict": "untestable (homozygous)"
+    },
+    {
+     "J_indel_near": 0.1,
+     "J_reads": 41,
+     "haplotypes": "mat,pat",
+     "junction": "chr20:18412853-18414347:-",
+     "verdict": "untestable (homozygous)"
+    },
+    {
+     "J_H": 0,
+     "J_O": 0,
+     "J_indel_near": 0.0,
+     "J_reads": 7,
+     "haplotypes": "pat",
+     "het_sites": 2,
+     "junction": "chr21:29458072-29597569:+",
+     "nonJ_H": 0,
+     "nonJ_O": 0,
+     "verdict": "uninformative (too few phased junction reads)"
+    },
+    {
+     "J_H": 32,
+     "J_O": 0,
+     "J_indel_near": 0.0,
+     "J_reads": 35,
+     "fisher_p": 2.913165288106745e-42,
+     "haplotypes": "mat",
+     "het_sites": 4,
+     "junction": "chr21:42906902-42908863:+",
+     "nonJ_H": 1,
+     "nonJ_O": 266,
+     "verdict": "consistent"
+    },
+    {
+     "J_H": 23,
+     "J_O": 0,
+     "J_indel_near": 0.0,
+     "J_reads": 23,
+     "fisher_p": 0.0004771922641332504,
+     "haplotypes": "mat",
+     "het_sites": 35,
+     "junction": "chr3:75432870-75435014:-",
+     "nonJ_H": 57,
+     "nonJ_O": 27,
+     "verdict": "consistent"
+    },
+    {
+     "J_indel_near": 0.0,
+     "J_reads": 4,
+     "haplotypes": "mat,pat",
+     "junction": "chr3:133361817-133364930:-",
+     "verdict": "untestable (homozygous)"
+    },
+    {
+     "J_H": 0,
+     "J_O": 0,
+     "J_indel_near": 0.0,
+     "J_reads": 6,
+     "haplotypes": "mat",
+     "het_sites": 1,
+     "junction": "chr3:184353147-184353288:-",
+     "nonJ_H": 0,
+     "nonJ_O": 0,
+     "verdict": "uninformative (too few phased junction reads)"
+    },
+    {
+     "J_indel_near": 0.0,
+     "J_reads": 6,
+     "haplotypes": "mat,pat",
+     "junction": "chr4:56466745-56467091:-",
+     "verdict": "untestable (homozygous)"
+    },
+    {
+     "J_indel_near": 0.0,
+     "J_reads": 3,
+     "haplotypes": "mat,pat",
+     "junction": "chr4:56466745-56467310:-",
+     "verdict": "untestable (homozygous)"
+    },
+    {
+     "J_indel_near": 0.0,
+     "J_reads": 3,
+     "haplotypes": "mat,pat",
+     "junction": "chr5:159100035-159105024:+",
+     "verdict": "untestable (homozygous)"
+    },
+    {
+     "J_indel_near": 0.0,
+     "J_reads": 11,
+     "haplotypes": "mat,pat",
+     "junction": "chr5:159100838-159105024:+",
+     "verdict": "untestable (homozygous)"
+    },
+    {
+     "J_H": 0,
+     "J_O": 0,
+     "J_indel_near": 0.0,
+     "J_reads": 50,
+     "haplotypes": "mat",
+     "het_sites": 8,
+     "junction": "chr6:31664907-31665860:-",
+     "nonJ_H": 5,
+     "nonJ_O": 6,
+     "verdict": "uninformative (too few phased junction reads)"
+    },
+    {
+     "J_indel_near": 0.0,
+     "J_reads": 2,
+     "haplotypes": "mat,pat",
+     "junction": "chr6:41135341-41137356:+",
+     "verdict": "untestable (homozygous)"
+    },
+    {
+     "J_indel_near": 0.0,
+     "J_reads": 7,
+     "haplotypes": "mat,pat",
+     "junction": "chr6:46161753-46163729:-",
+     "verdict": "untestable (homozygous)"
+    },
+    {
+     "J_H": 0,
+     "J_O": 0,
+     "J_indel_near": 0.0,
+     "J_reads": 4,
+     "haplotypes": "pat",
+     "het_sites": 1,
+     "junction": "chr6:122581844-122585492:+",
+     "nonJ_H": 0,
+     "nonJ_O": 0,
+     "verdict": "uninformative (too few phased junction reads)"
+    },
+    {
+     "J_H": 20,
+     "J_O": 0,
+     "J_indel_near": 0.01,
+     "J_reads": 113,
+     "fisher_p": 3.38691352087152e-08,
+     "haplotypes": "mat",
+     "het_sites": 17,
+     "junction": "chr7:76000955-76003757:-",
+     "nonJ_H": 228,
+     "nonJ_O": 325,
+     "verdict": "consistent"
+    },
+    {
+     "J_H": 3,
+     "J_O": 0,
+     "J_indel_near": 0.0,
+     "J_reads": 3,
+     "fisher_p": 0.5714285714285714,
+     "haplotypes": "pat",
+     "het_sites": 13,
+     "junction": "chr8:30631328-30638488:+",
+     "nonJ_H": 3,
+     "nonJ_O": 1,
+     "verdict": "uninformative (other haplotype not seen at the locus)"
+    },
+    {
+     "J_indel_near": 0.0,
+     "J_reads": 2,
+     "haplotypes": "mat,pat",
+     "junction": "chr8:80187934-80218468:-",
+     "verdict": "untestable (homozygous)"
+    },
+    {
+     "J_H": 0,
+     "J_O": 0,
+     "J_indel_near": 0.09,
+     "J_reads": 11,
+     "haplotypes": "mat",
+     "het_sites": 5,
+     "junction": "chr8:120769786-120773485:-",
+     "nonJ_H": 11,
+     "nonJ_O": 14,
+     "verdict": "uninformative (too few phased junction reads)"
+    },
+    {
+     "J_indel_near": 0.0,
+     "J_reads": 2,
+     "haplotypes": "mat,pat",
+     "junction": "chr9:21052250-21054114:+",
+     "verdict": "untestable (homozygous)"
+    },
+    {
+     "J_H": 1,
+     "J_O": 0,
+     "J_indel_near": 0.0,
+     "J_reads": 13,
+     "fisher_p": 0.5,
+     "haplotypes": "mat",
+     "het_sites": 9,
+     "junction": "chr9:100353245-100353996:+",
+     "nonJ_H": 7,
+     "nonJ_O": 8,
+     "verdict": "uninformative (too few phased junction reads)"
+    },
+    {
+     "J_H": 0,
+     "J_O": 0,
+     "J_indel_near": 0.0,
+     "J_reads": 2,
+     "haplotypes": "mat",
+     "het_sites": 3,
+     "junction": "chrX:129588306-129588423:+",
+     "nonJ_H": 5,
+     "nonJ_O": 0,
+     "verdict": "uninformative (too few phased junction reads)"
+    }
+   ],
+   "tested_junction_reads_motif_haplotype": 136,
+   "tested_junction_reads_other_haplotype": 0,
+   "tested_locus_reads_motif_haplotype": 513,
+   "tested_locus_reads_other_haplotype": 839,
+   "verdicts": {
+    "consistent": 8,
+    "uninformative": 16,
+    "untestable": 23
+   }
+  },
   "HG02717": {
    "heterozygous": 31,
    "junctions": 47,
@@ -962,7 +1440,7 @@
  "notes": "MARGIN=2, MIN_PHASED_J=3, MIN_O_NONJ=2. 'motif haplotype' = the haplotype on which the junction is canonical. Homozygous junctions cannot be phased.",
  "protocol": "refbias_phasing",
  "ruleset_version": null,
- "scope": "hprc_r2_hg03516_hg02717",
+ "scope": "hprc_r2_hg03516_hg02717_hg00621",
  "source": null,
  "status": "tracked",
  "tool_version": null

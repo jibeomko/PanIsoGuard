@@ -44,6 +44,16 @@ this project uses [Semantic Versioning](https://semver.org) (pre-1.0: minor/patc
   assembly's are found, 31 of 35 and 38 of 43 splice-site junctions and about a third of the
   deletions, which short reads rarely call above 50 bp. With the phase removed from every
   genotype, 89 of 97 and 82 of 87.
+- A third individual in the reference-bias benchmarks: HG00621 (CHS, East Asian; the first two
+  are West African). 121 of 127 junctions explained from the assembly's calls are confirmed
+  (0.95), 53 % of those the assembly accounts for, and 62 of 67 with its 1000 Genomes calls
+  (0.93, 27 %). The SNV scan finds 47 reference-bias junctions, all rescued and none falsely
+  (133 in the three individuals; [benchmark/refbias_cohort](benchmark/refbias_cohort)), and
+  the read-haplotype check passes at 8 of 8 testable junctions (35 of 36 in all;
+  [benchmark/refbias_phasing](benchmark/refbias_phasing)). The East Asian individual yields as
+  many junctions as the West African ones, so the benchmark pages no longer say that the yield
+  rises with divergence from the reference. `run.sh` aligns the reads of several cells
+  (`flnc*.bam`), and `fetch_1kgp.sh` keeps one working directory per request.
 - `evidence.chain_n_spanning_reads`: the depth a chain is seen at (reads at its first donor
   that reach past its last intron), also as `n_spanning_reads` in the `decoys` table.
   `[axis_chain] min_fraction` asks that the whole-chain reads be at least that share of them.

@@ -1,15 +1,16 @@
 # Reference bias three ways: GRCh38 pipeline vs personalized-genome pipeline vs PanIsoGuard
 
-Status: run on HG03516 and HG02717 (arms A, B1, B2, C and, since 0.1.1, C with the assembly's
-calls as VCFs and with the 1000 Genomes short-read calls of the same people). Numbers:
-[Results](#results-hg03516-and-hg02717) below and
+Status: run on HG03516, HG02717 and HG00621 (arms A, B1, B2, C and, since 0.1.1, C with the
+assembly's calls as VCFs and with the 1000 Genomes short-read calls of the same people).
+Numbers: [Results](#results-hg03516-and-hg02717) and
+[a third individual](#a-third-individual-hg00621) below, and
 [../results/refbias_3way/metrics.json](../results/refbias_3way/metrics.json).
 
 ## Question
 
 PanIsoGuard's reference-bias rescue is so far validated against its own criterion (a
 splice-site SNV that is non-canonical on GRCh38 and canonical on the person's haplotype)
-plus one non-circular phasing check ([refbias_phasing](../refbias_phasing): 27 of 28
+plus one non-circular phasing check ([refbias_phasing](../refbias_phasing): 35 of 36
 heterozygous junctions). The only head-to-head table ([sqanti3_filter_h2h](../sqanti3_filter_h2h))
 is on SQANTI-SIM, which is simulated from GRCh38 and therefore contains no reference bias
 by construction, so the rescue cannot show there.
@@ -122,6 +123,9 @@ not contradict (`read_phase`), `V` = those inside `REFERENCE_BIAS` isoforms.
 
 HG02717 (`/mnt/Data/PanIsoGuard_bench/pig_hg02717`) has the same set (69,228 models, 24,941 novel; 46
 rescue junctions). Run HG03516 first, replicate on HG02717 once the scripts are fixed.
+HG00621 (`/mnt/Data/PanIsoGuard_bench/pig_hg00621`) has two flnc files, `flnc1.bam` and
+`flnc2.bam` (21 GB; `run.sh` aligns every `flnc*.bam`), 63,493 models, 20,088 novel, and 47
+rescue junctions.
 
 Reference: `/mnt/Data/LR-RNAseq/reference/GRCh38.primary_assembly.genome.fa`,
 `gencode.v49.annotation.gtf`.
@@ -373,6 +377,100 @@ B2's SQANTI3 step failed silently in the first HG03516 run (liftoff writes CDS l
 frames, which SQANTI3's `gtfToGenePred` rejects); the scorer never reads B2's SQANTI3
 output, so no number depended on it, but the cost row did. `run.sh` now feeds SQANTI3 the
 gene/transcript/exon lines only, and both individuals' rows above are from that fixed step.
+
+## A third individual: HG00621
+
+The two individuals above are West African (ESN and GWD). HG00621 (CHS, Southern Han Chinese;
+HPRC Release 2, two Kinnex cells, 15.60 M aligned reads) went through the same arms with the
+scripts and the 0.1.1 binary as they are. Arm A reports 12,409 junctions used by novel models
+(63,493 models, 20,088 novel), 1,681 of them non-canonical on GRCh38.
+
+| label (B arm) | HG00621 B1 | HG00621 B2 |
+|---|---:|---:|
+| Same-canonical, canonical on GRCh38 (no reference bias) | 10,582 | 10,269 |
+| Same-noncanonical, non-canonical on GRCh38 (not reference bias) | 1,550 | 1,439 |
+| Same-canonical, non-canonical on GRCh38 (splice-dinucleotide SNV; the rescue's target) | 36 | 36 |
+| shifted-known (reads use an annotated junction in the person) | 7 | 7 |
+| Same-noncanonical, canonical on GRCh38 (motif *disrupted* in the person) | 3 | 3 |
+| shifted-novel | 67 | 113 |
+| unspliced | 16 | 185 |
+| unassessable / no-reads | 132 / 16 | 341 / 16 |
+
+With the SNV-consensus FASTAs (arm C):
+
+| | HG00621 B1 | HG00621 B2 |
+|---|---:|---:|
+| `R_rule` (junctions meeting the rescue criterion) | 38 | 38 |
+| `R_rule and T` | 35 | 33 |
+| rule precision | 0.921 | 0.868 |
+| rule sensitivity, SNV class | 35 / 36 = 0.972 | 33 / 36 = 0.917 |
+| rule sensitivity, `T_core` | 0.814 | 0.767 |
+| `R` (junctions in `REFERENCE_BIAS` isoforms) | 20 (22 isoforms) | 20 |
+| `R and T` | 19 | 17 |
+| verdict precision (95 % CI) | 0.950 (0.85-1.00) | 0.850 (0.70-1.00) |
+| verdict sensitivity, SNV class (95 % CI) | 0.528 (0.36-0.67) | 0.472 (0.31-0.61) |
+
+With variant calls as VCFs, against the assembly arm B2 (`T` = 36 + 7 + 185 = 228):
+
+| | assembly calls | 1000 Genomes, phased | phase removed |
+|---|---:|---:|---:|
+| junctions the haplotypes explain: `created` / `deleted` | 40 / 87 | 38 / 29 | 38 / 28 |
+| `V_rule` (not contradicted by the reads) | 127 | 67 | 66 |
+| `V_rule and T` | 121 | 62 | 61 |
+| precision (95 % CI) | 0.953 (0.91-0.98) | 0.925 (0.87-0.99) | 0.924 (0.86-0.98) |
+| sensitivity over `T` (95 % CI) | 53 % (46-60 %) | 27 % (22-33 %) | 27 % (21-33 %) |
+| splice-site class found | 35 / 36 | 34 / 36 | 34 / 36 |
+| `unspliced` found | 84 / 185 | 27 / 185 | 26 / 185 |
+| novel junctions left `unlinked` | 0 | 0 | 12 |
+| `REFERENCE_BIAS` isoforms (variant / deletion) | 88 (26 / 62) | 49 (25 / 24) | 49 (25 / 24) |
+| of them discarded by SQANTI3's rules filter | 85 | 47 | 47 |
+
+| length of the junction | found with the 1000 Genomes calls | no deletion in the call set | a deletion with other coordinates, overlap ≥ 80 % | other |
+|---|---:|---:|---:|---:|
+| under 50 bp | 22 / 41 | 14 | 0 | 5 |
+| 50-99 bp | 5 / 21 | 13 | 1 | 2 |
+| 100-299 bp | 0 / 16 | 13 | 2 | 1 |
+| 300 bp or more | 0 / 8 | 3 | 5 | 0 |
+
+- **The same picture.** 121 of 127 junctions explained from the assembly's calls are confirmed
+  (0.95; 0.96 and 0.96 in the first two), 53 % of those the assembly accounts for (47 % and
+  53 %). With the person's 1000 Genomes calls, 62 of 67 (0.93) and 27 % (18 % and 26 %). On
+  chr22, 99.1 % of the call set's SNV alleles are in the assembly's calls.
+- **The splice-site class.** 35 of 36 with the assembly's calls and 34 with the short-read
+  calls; with the FASTAs 35 of 36 on B1 at the rule level. As isoform verdicts 19 of 36: 13
+  sit in isoforms with another novel junction the haplotypes do not explain, 3 in categories
+  that are not adjudicated, 1 is a criterion miss. `R minus T` is one junction
+  (chr12:68,312,533-68,313,508, `same-noncanonical` in the person).
+- **Deletions.** 87 novel junctions equal a deletion in the assembly's calls and 84 of them
+  are `unspliced` on the assembly (of 185 in that class). The short-read call set shows 27 of
+  the 86 confirmed ones: 22 of 41 under 50 bp, 5 of 45 above.
+- **The reads' haplotype.** No junction is contradicted. Where one haplotype explains the
+  junction and at least 3 reads can be assigned, they come from that haplotype at 9 of 9
+  `created` and 15 of 15 `deleted` junctions.
+- **Without phase.** 61 of 66 confirmed; 12 novel junctions are `unlinked`, which costs 1 of
+  the assembly arm's junctions.
+- **Verdicts and firewall.** 88 isoforms are `REFERENCE_BIAS` with the assembly's calls (26 by
+  `haplotype_variant`, 62 by `haplotype_deletion`); SQANTI3's rules filter discards 85. With
+  the FASTAs 22, all of them discarded by that filter; 22 rescued under `wgs` provenance, 0
+  under `unknown`.
+- **Ancestry.** The splice-site class is as large as in the two West African individuals (36
+  against 35 and 43). The deletion class is smaller (84 against 221 and 130), as is the number
+  of novel junctions arm A reports (12,409 against 21,099 and 16,014).
+
+| arm | step | HG00621 wall | peak RSS |
+|---|---|---:|---:|
+| A | minimap2 splice:hq (existing) | 3 h 58 min | 24 GB |
+| A | IsoQuant | 2 h 16 min | 7.2 GB |
+| A | SQANTI3 + rules filter, all models | 3.5 min | 4.9 GB |
+| B1 | build, minimap2, IsoQuant, SQANTI3 | 0.7 min, 7 h 15 min, 2 h 25 min, 5.6 min | 37 GB |
+| B2 | asm5 PAF, liftoff, build, minimap2, IsoQuant, SQANTI3 | 24 min, 55 min, 1.1 min, 5 h 25 min, 1 h 51 min, 5.6 min | 78 GB |
+| C | `adjudicate` × 3 provenance runs | 16.7 min | 0.6 GB |
+| C-VCF | `adjudicate`, the two haploid VCFs | 5.1 min | 0.6 GB |
+| C-1kGP | `adjudicate` × 2 (phased, phase removed) | 11.0 min | 0.6 GB |
+
+B2 and B1 ran one after the other: 8.7 h and 9.8 h end to end. The June IsoQuant run of arm A
+had stopped before it wrote its models, so arm A's IsoQuant was run again; the 1000 Genomes
+genotypes took another 33 min to fetch (5,574 regions, 293 Mb, 401,030 records).
 
 ## Deliverables
 

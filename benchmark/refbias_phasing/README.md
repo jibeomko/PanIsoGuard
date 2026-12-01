@@ -11,29 +11,29 @@ long reads that use the junction should carry H's alleles at the gene's other he
 while the other haplotype O is still expressed at the locus (reads not using the junction carry
 O alleles). Phase comes from the trio-phased HiFi assembly (pat/mat), not from the RNA.
 
-Answer: yes, in 27 of 28 testable junctions.
+Answer: yes, in 35 of 36 testable junctions.
 
 ## Result
 
 Same work dirs as [hg03516_refbias](../hg03516_refbias) / [refbias_cohort](../refbias_cohort)
-(PacBio Kinnex Iso-Seq, minimap2 to GRCh38; pat/mat SNVs from `paftools call`). The junction lists
-include the one junction per individual that the cohort analysis dropped for zero exact-coordinate
-reads (chr17:3681978-3685514, homozygous in both, so untestable either way).
+(PacBio Kinnex Iso-Seq, minimap2 to GRCh38; pat/mat SNVs from `paftools call`). For HG03516 and
+HG02717 the junction lists include the one junction that the cohort analysis dropped for zero
+exact-coordinate reads (chr17:3681978-3685514, homozygous in both, so untestable either way).
 
-| | HG03516 | HG02717 | total |
-|---|---:|---:|---:|
-| reference-bias junctions | 41 | 47 | 88 |
-| homozygous (cannot be phased) | 18 | 16 | 34 |
-| heterozygous | 23 | 31 | 54 |
-| &nbsp;&nbsp;too few phased junction reads (< 3) | 9 | 14 | 23 |
-| &nbsp;&nbsp;other haplotype not seen at the locus | 2 | 1 | 3 |
-| &nbsp;&nbsp;tested | 12 | 16 | 28 |
-| &nbsp;&nbsp;&nbsp;&nbsp;consistent (all phased junction reads from H) | 11 | 16 | 27 |
-| &nbsp;&nbsp;&nbsp;&nbsp;contradicted (junction reads from O) | 1 | 0 | 1 |
-| junction reads, tested junctions: H / O | 172 / 3 | 400 / 0 | 572 / 3 |
-| other reads at the same loci: H / O | 669 / 654 | 1839 / 1078 | |
+| | HG03516 | HG02717 | HG00621 | total |
+|---|---:|---:|---:|---:|
+| reference-bias junctions | 41 | 47 | 47 | 135 |
+| homozygous (cannot be phased) | 18 | 16 | 23 | 57 |
+| heterozygous | 23 | 31 | 24 | 78 |
+| &nbsp;&nbsp;too few phased junction reads (< 3) | 9 | 14 | 14 | 37 |
+| &nbsp;&nbsp;other haplotype not seen at the locus | 2 | 1 | 2 | 5 |
+| &nbsp;&nbsp;tested | 12 | 16 | 8 | 36 |
+| &nbsp;&nbsp;&nbsp;&nbsp;consistent (all phased junction reads from H) | 11 | 16 | 8 | 35 |
+| &nbsp;&nbsp;&nbsp;&nbsp;contradicted (junction reads from O) | 1 | 0 | 0 | 1 |
+| junction reads, tested junctions: H / O | 172 / 3 | 400 / 0 | 136 / 0 | 708 / 3 |
+| other reads at the same loci: H / O | 669 / 654 | 1839 / 1078 | 513 / 839 | |
 
-Both haplotypes are expressed at the tested loci (last row), yet 572 of 575 phased junction reads
+Both haplotypes are expressed at the tested loci (last row), yet 708 of 711 phased junction reads
 come from the haplotype that carries the canonical motif. Per-junction counts and one-sided Fisher
 p-values are in [../results/refbias_phasing/metrics.json](../results/refbias_phasing/metrics.json).
 
@@ -65,26 +65,29 @@ that does) or `mixed`, and a `contradicted` junction is not counted as explained
 
 On the [refbias_3way](../refbias_3way) runs with the SNV-consensus FASTAs (arm C):
 
-| | HG03516 | HG02717 |
-|---|---:|---:|
-| novel junctions `created` on a haplotype | 35 | 42 |
-| on both haplotypes, or one unreadable (`NA`) | 14 | 13 |
-| fewer than 3 assigned reads (`uninformative`) | 7 | 13 |
-| `consistent` | 13 | 16 |
-| `contradicted` | 1 | 0 |
-| `mixed` | 0 | 0 |
+| | HG03516 | HG02717 | HG00621 |
+|---|---:|---:|---:|
+| novel junctions `created` on a haplotype | 35 | 42 | 38 |
+| on both haplotypes, or one unreadable (`NA`) | 14 | 13 | 18 |
+| fewer than 3 assigned reads (`uninformative`) | 7 | 13 | 12 |
+| `consistent` | 13 | 16 | 8 |
+| `contradicted` | 1 | 0 | 0 |
+| `mixed` | 0 | 0 | 0 |
 
-The `consistent` counts are the script's 11 and 16 plus the junctions it set aside because the
-other haplotype was not seen at the locus; the one `contradicted` junction is the same
+The tool agrees with the script junction by junction. Of the script's 11, 16 and 8 consistent
+junctions it marks 10, 15 and 6 `consistent` and the rest `NA`; it adds the junctions the script
+set aside because the other haplotype was not seen at the locus (2, 1 and 1 of them
+`consistent`) and one junction outside the script's list in HG03516 and in HG00621;
+the one `contradicted` junction is the same
 (chr3:184709997-184735943, 0 and 3 reads). It sits in a `genic` isoform, which is not
 adjudicated, so no verdict changes; in the junction table it no longer counts as reference
 bias. With the assembly's insertions and deletions read from VCFs the same check covers the
-junctions that equal a deletion: 20 of 23 and 21 of 24 testable ones are `consistent`
+junctions that equal a deletion: 20 of 23, 21 of 24 and 15 of 15 testable ones are `consistent`
 ([refbias_3way](../refbias_3way)).
 
 ## Caveats
 
-- Only heterozygous junctions can be tested; the 34 homozygous ones remain unchecked.
+- Only heterozygous junctions can be tested; the 57 homozygous ones remain unchecked.
 - A SNV missing from one haplotype's VCF is read as the reference allele there; about 9% of GRCh38
   is not covered by exactly one contig per haplotype, so a few "heterozygous" sites may be wrong.
   A read is assigned only if its alleles favour one haplotype by at least 2 sites, which keeps a
@@ -104,7 +107,7 @@ junctions that equal a deletion: 20 of 23 and 21 of 24 testable ones are `consis
 ```bash
 # work dirs from benchmark/hg03516_refbias/run.sh (one per individual); needs pysam + scipy
 python3 phase_check.py HG03516:/path/to/hg03516 HG02717:/path/to/hg02717 \
-  --emit-metrics ../results/refbias_phasing/metrics.json
+  HG00621:/path/to/hg00621 --emit-metrics ../results/refbias_phasing/metrics.json
 ```
 
 Runs in a few seconds from the aligned BAM and the two SNV VCFs.

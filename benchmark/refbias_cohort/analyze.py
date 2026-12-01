@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reference-bias rescue on REAL long-read RNA across a divergent-individual cohort.
+"""Reference-bias rescue on REAL long-read RNA across a cohort of HPRC individuals.
 
 Consolidates the per-individual scans (see ../hg03516_refbias) into one cohort envelope.
 Applies one filter -- drop any candidate junction with 0 exact-coordinate
@@ -140,32 +140,36 @@ tot = {
 out = {"per_individual": per, "cohort_total": tot}
 print(json.dumps(out, indent=2))
 if EMIT:
+    POPULATION = {"HG03516": "ESN, Esan in Nigeria", "HG02717": "GWD, Gambian Mandinka", "HG00621": "CHS, Southern Han Chinese"}
+    labels = [l for l, _ in PAIRS]
+    people = ", ".join(f"{l} ({POPULATION[l]})" if l in POPULATION else l for l in labels)
+    n_rb = tot["reference_bias_junctions"]
     env = {
-        "protocol": "refbias_cohort", "scope": "hprc_r2_west_african_cohort_real_longread",
+        "protocol": "refbias_cohort", "scope": "hprc_r2_cohort_real_longread",
         "status": "tracked", "tool_version": _versions(PAIRS[0][1])[0], "ruleset_version": _versions(PAIRS[0][1])[1],
         "data_provenance": "real public HPRC Release 2 long-read RNA (PacBio Kinnex Iso-Seq) + HiFi de-novo "
-            "phased assemblies for the same individuals: HG03516 (ESN, Esan in Nigeria) and HG02717 (GWD, "
-            "Gambian Mandinka) -- two independent West African individuals. Personal SNV-consensus haplotypes "
+            f"phased assemblies for the same individuals: {people}. Personal SNV-consensus haplotypes "
             "from assembly minimap2 asm5 + paftools.js call vs GRCh38 (SNVs only, length-matched). GENCODE v49. "
             "No private data. Reference-grade comparator GM12878=NA12878 (European) yields 0 -- see gm12878_realdata.",
         "command": "per individual: benchmark/hg03516_refbias/run.sh (download + haplotypes + IsoQuant + scan + "
-            "adjudicate); benchmark/refbias_cohort/analyze.py <gencode> HG03516:<wd1> HG02717:<wd2>",
+            "adjudicate); benchmark/refbias_cohort/analyze.py <gencode> " + " ".join(f"{l}:<workdir>" for l in labels),
         "metrics": out,
-        "notes": "Real-data application, replicated across two independent divergent African individuals: "
-            "the reference-bias rescue fires on real long-read RNA -- HG03516 40 + HG02717 46 = 86 reference-bias "
-            "novel splice junctions (77 novel vs GENCODE -- discoveries a reference-only pipeline would report), "
-            "each non-canonical on GRCh38 but canonical on that individual's own HiFi-assembly haplotype via a real "
-            "personal SNV. 86/86 rescued (REFERENCE_BIAS) under independent-DNA provenance, 0 false "
-            "rescues; the circularity firewall holds all 86 UNRESOLVED under circular-risk provenance. Both "
-            "individuals were processed identically; the read-support filter (drop junctions with 0 "
-            "exact-coordinate spanning reads) removed 1 displaced-coordinate caller-model artifact each. Same "
-            "caveats as hg03516_refbias (independently audited): the divergent-vs-reference-grade contrast with "
-            "GM12878's 0 is directional, not a controlled rate (denominator/chemistry/variant-method differ); the "
-            "personal genome is a HiFi de-novo assembly SNV call (paftools placeholder QC, SNV-only -> indel "
-            "reference bias invisible), molecule-independent (DNA vs RNA) but sharing the GRCh38+minimap2 backbone. "
-            "Across two unrelated West African genomes the rescue fired on every read-supported candidate with no "
-            "false rescue on the DISRUPTED / CONTROL negatives in this set; its yield rises with divergence from the "
-            "reference (cf. giab_cohort_rescue).",
+        "notes": f"Real-data application in {len(labels)} unrelated individuals: the reference-bias rescue fires on real "
+            "long-read RNA -- " + " + ".join(f"{l} {per[l]['reference_bias_junctions']}" for l in labels) + f" = {n_rb} "
+            f"reference-bias novel splice junctions ({tot['novel_vs_gencode_v49']} novel vs GENCODE -- discoveries a "
+            "reference-only pipeline would report), each non-canonical on GRCh38 but canonical on that individual's own "
+            f"HiFi-assembly haplotype via a real personal SNV. {tot['rescued_unique']}/{n_rb} rescued (REFERENCE_BIAS) under "
+            f"independent-DNA provenance, {tot['false_rescues']} false rescues; the circularity firewall holds "
+            + ("all of them" if tot["firewall_held_all"] else "not all of them") + " UNRESOLVED under circular-risk provenance. "
+            "The individuals were processed identically; the read-support filter (drop junctions with 0 exact-coordinate "
+            "spanning reads) removed " + ", ".join(f"{per[l]['dropped_zero_exact_read_support']} in {l}" for l in labels) +
+            " (displaced-coordinate caller-model artifacts). Same caveats as hg03516_refbias: the contrast with GM12878's 0 "
+            "is directional, not a controlled rate (denominator/chemistry/variant-method differ); the personal genome is a "
+            "HiFi de-novo assembly SNV call (paftools placeholder QC, SNV-only -> indel reference bias invisible), "
+            "molecule-independent (DNA vs RNA) but sharing the GRCh38+minimap2 backbone. The rescue fired on every "
+            "read-supported candidate with no false rescue on the DISRUPTED / CONTROL negatives in this set. The yield "
+            "per individual does not follow ancestry here: the East Asian individual gives as many as the two West "
+            "African ones.",
     }
     json.dump(env, open(EMIT, "w"), indent=2, sort_keys=True)
     print(f"\nwrote {EMIT}", file=sys.stderr)

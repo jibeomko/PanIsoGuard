@@ -15,7 +15,8 @@
 set -euo pipefail
 OUT=$(mkdir -p "$1" && cd "$1" && pwd); BED=$(cd "$(dirname "$2")" && pwd)/$(basename "$2"); shift 2; SAMPLES=("$@"); JOBS=${JOBS:-24}
 U=${KGP_URL:-https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV}
-T="$OUT/tmp"; mkdir -p "$T"; cd "$T"
+# one working directory per request: its chunks and their done-marks belong to these samples and regions
+T="$OUT/tmp.$({ printf '%s\n' "${SAMPLES[@]}"; cat "$BED"; } | md5sum | cut -c1-12)"; mkdir -p "$T"; cd "$T"
 name() { [ "$1" = chrX ] && echo "1kGP_high_coverage_Illumina.chrX.filtered.SNV_INDEL_SV_phased_panel.v2.vcf.gz" || echo "1kGP_high_coverage_Illumina.$1.filtered.SNV_INDEL_SV_phased_panel.vcf.gz"; }
 CHROMS=$(printf '%s\n' chr{1..22} chrX)
 
@@ -79,6 +80,6 @@ for s in "${SAMPLES[@]}"; do
   # the same calls as an unphased file: what a call set without phasing gives
   bgzip -dc "$OUT/$s.kgp.vcf.gz" | awk -F'\t' -v OFS='\t' '/^#/ { print; next } { gsub(/\|/, "/", $10); print }' | bgzip -c > "$OUT/$s.kgp.unphased.vcf.gz"
   tabix -f -p vcf "$OUT/$s.kgp.unphased.vcf.gz"
+  cp "$BED" "$OUT/$s.kgp.regions.bed"
   echo "$s: $(bgzip -dc "$OUT/$s.kgp.vcf.gz" | grep -vc '^#') records"
 done
-cp "$BED" "$OUT/regions.bed"

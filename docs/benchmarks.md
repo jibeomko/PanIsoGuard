@@ -31,10 +31,14 @@ show the precision-recall trade-offs under each tested input configuration.
   85 of 90 called junctions are confirmed (0.93 and 0.94) and 18 % and 26 % of the assembly's
   are found: nearly all the splice-site junctions (31 of 35, 38 of 43) and about a third of
   the deletions, which short reads rarely call above 50 bp; removing the phase from that call
-  set changes little. Consensus FASTAs carry substitutions only and reach the splice-site SNV
-  class alone (31 of 32 and 37 of 39 on an SNV-personalized genome). As isoform verdicts fewer are recovered, because a verdict needs every novel
-  junction of the isoform explained (144 and 108 isoforms). The reads that use a junction
-  explained on one haplotype come from that haplotype at 27 of 28 testable junctions
+  set changes little. A third individual of another ancestry (HG00621, East Asian; the first
+  two are West African) gives the same picture: 121 of 127 confirmed with the assembly's calls
+  (53 % of the assembly's found) and 62 of 67 with its short-read calls (27 %). Consensus
+  FASTAs carry substitutions only and reach the splice-site SNV class alone (31 of 32, 37 of 39
+  and 35 of 36 on an SNV-personalized genome). As isoform verdicts fewer are recovered, because
+  a verdict needs every novel junction of the isoform explained (144, 108 and 88 isoforms). The
+  reads that use a junction
+  explained on one haplotype come from that haplotype at 35 of 36 testable junctions
   ([benchmark/refbias_phasing](../benchmark/refbias_phasing)); `adjudicate --bam` makes the
   same check per junction and does not count a contradicted one. Homozygous junctions cannot
   be checked this way. A junction that an indel or structural variant moves to another

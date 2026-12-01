@@ -45,8 +45,8 @@ if [ -z "${_INNER:-}" ]; then
 fi
 
 # ---- helpers -------------------------------------------------------------------------
-align() {  # <genome.fa> <out.bam>: flnc -> minimap2 splice:hq (one index part) -> sorted BAM
-  $SAMTOOLS fastq -@4 "$DATA/flnc.bam" 2>/dev/null \
+align() {  # <genome.fa> <out.bam>: flnc (flnc.bam, or flnc1.bam flnc2.bam ... of several cells) -> minimap2 splice:hq (one index part) -> sorted BAM
+  for f in "$DATA"/flnc*.bam; do $SAMTOOLS fastq -@4 "$f" 2>/dev/null; done \
     | $MM2 -ax splice:hq -uf -t "$THREADS" -I 8G "$1" - 2> "$2.mm2.log" \
     | $SAMTOOLS sort -@4 -m 2G -o "$2" - && $SAMTOOLS index "$2"
 }

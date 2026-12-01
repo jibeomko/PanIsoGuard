@@ -37,9 +37,11 @@ are reference bias, 35 of which a reference-only pipeline would report as novel
 discoveries. Each is non-canonical on GRCh38 but canonical on HG03516's own haplotype via a
 real assembly SNV at the splice dinucleotide (17 homozygous, 23 heterozygous). PanIsoGuard
 exonerates all 40 with 0 false rescues, and the circularity firewall holds every one
-when provenance is circular-risk. This is the rescue's value made concrete on real data, and
-it scales with divergence: 0 on reference-grade GM12878, 40 here, consistent with the
-[giab_cohort_rescue](../giab_cohort_rescue) (137 across 4 personalized genomes).
+when provenance is circular-risk. This is the rescue's value made concrete on real data: 0 on
+reference-grade GM12878, 40 here, 31-37 per genome in
+[giab_cohort_rescue](../giab_cohort_rescue). These counts do not show that the yield scales
+with divergence from the reference: an East Asian individual processed the same way gives 47
+([refbias_cohort](../refbias_cohort)).
 
 ## Caveats (from the independent review)
 
@@ -53,7 +55,7 @@ it scales with divergence: 0 on reference-grade GM12878, 40 here, consistent wit
    ONT direct-RNA), caller set (IsoQuant vs multi-caller), and variant source (HiFi assembly,
    genome-wide incl. repeats, vs GIAB v4.2.1 high-confidence SNPs that exclude segdups). At
    HG03516's per-junction rate GM12878's 0 is expected (E = 0.55, P(0) = 0.58). So GM12878's
-   0 illustrates the divergence effect but does not, alone, prove a low base rate; the
+   0 does not, alone, prove a low base rate or an effect of divergence; the
    apples-to-apples evidence is `giab_cohort_rescue` (137 across 4 genomes).
 3. "Independent-DNA provenance" = HiFi de-novo assembly variant calls, not short-read WGS
    genotyping. paftools.js writes placeholder genotype/quality (GT 1/1, QUAL 60) and the

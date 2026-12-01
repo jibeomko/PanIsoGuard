@@ -26,9 +26,9 @@ junctions: junctions a *reference-only* pipeline would wrongly report as novel. 
 variant axis exonerates every one (137/137, 100 % sensitivity) with 0 false rescues,
 and the circularity firewall holds all 137 when the provenance is circular-risk. So the
 rescue behaves consistently across individuals: a few dozen false-novel calls correctly
-reclassified per personalized genome, none falsely rescued in these scans, and its value
-rises with how far a sample diverges from the linear reference (non-reference individuals,
-personalized-genome / pangenome contexts).
+reclassified per personalized genome, none falsely rescued in these scans. Whether the count
+rises with a sample's divergence from the linear reference is not shown: on real RNA an East
+Asian individual gives as many as two West African ones ([refbias_cohort](../refbias_cohort)).
 
 The rescue is rare per intron (~1 in 18k) but recurrent per genome, and no control
 junction was rescued in these scans. Recorded

@@ -1,17 +1,38 @@
 {
-  "command": "per individual: benchmark/hg03516_refbias/run.sh (download + haplotypes + IsoQuant + scan + adjudicate); benchmark/refbias_cohort/analyze.py <gencode> HG03516:<wd1> HG02717:<wd2>",
-  "data_provenance": "real public HPRC Release 2 long-read RNA (PacBio Kinnex Iso-Seq) + HiFi de-novo phased assemblies for the same individuals: HG03516 (ESN, Esan in Nigeria) and HG02717 (GWD, Gambian Mandinka) -- two independent West African individuals. Personal SNV-consensus haplotypes from assembly minimap2 asm5 + paftools.js call vs GRCh38 (SNVs only, length-matched). GENCODE v49. No private data. Reference-grade comparator GM12878=NA12878 (European) yields 0 -- see gm12878_realdata.",
+  "command": "per individual: benchmark/hg03516_refbias/run.sh (download + haplotypes + IsoQuant + scan + adjudicate); benchmark/refbias_cohort/analyze.py <gencode> HG03516:<workdir> HG02717:<workdir> HG00621:<workdir>",
+  "data_provenance": "real public HPRC Release 2 long-read RNA (PacBio Kinnex Iso-Seq) + HiFi de-novo phased assemblies for the same individuals: HG03516 (ESN, Esan in Nigeria), HG02717 (GWD, Gambian Mandinka), HG00621 (CHS, Southern Han Chinese). Personal SNV-consensus haplotypes from assembly minimap2 asm5 + paftools.js call vs GRCh38 (SNVs only, length-matched). GENCODE v49. No private data. Reference-grade comparator GM12878=NA12878 (European) yields 0 -- see gm12878_realdata.",
   "metrics": {
     "cohort_total": {
       "false_rescues": 0,
       "firewall_held_all": true,
-      "individuals": 2,
+      "individuals": 3,
       "missing_scan_rows": 0,
-      "novel_vs_gencode_v49": 77,
-      "reference_bias_junctions": 86,
-      "rescued_unique": 86
+      "novel_vs_gencode_v49": 115,
+      "reference_bias_junctions": 133,
+      "rescued_unique": 133
     },
     "per_individual": {
+      "HG00621": {
+        "annotated_noncanonical": 9,
+        "dropped_zero_exact_read_support": 0,
+        "false_rescues": 0,
+        "firewall_held_junctions": 47,
+        "heterozygous": 24,
+        "homozygous": 23,
+        "missing_scan_rows": 0,
+        "novel_vs_gencode_v49": 38,
+        "read_support_exact": {
+          "ge2": 47,
+          "max": 113,
+          "median": 6,
+          "min": 2,
+          "of": 47
+        },
+        "reference_bias_junctions": 47,
+        "rescued_junctions": 47,
+        "rescued_rows": 70,
+        "unique_novel_junctions_scanned": 80643
+      },
       "HG02717": {
         "annotated_noncanonical": 4,
         "dropped_zero_exact_read_support": 1,
@@ -56,10 +77,10 @@
       }
     }
   },
-  "notes": "Real-data application, replicated across two independent divergent African individuals: the reference-bias rescue fires on real long-read RNA -- HG03516 40 + HG02717 46 = 86 reference-bias novel splice junctions (77 novel vs GENCODE -- discoveries a reference-only pipeline would report), each non-canonical on GRCh38 but canonical on that individual's own HiFi-assembly haplotype via a real personal SNV. 86/86 rescued (REFERENCE_BIAS) under independent-DNA provenance, 0 false rescues; the circularity firewall holds all 86 UNRESOLVED under circular-risk provenance. Both individuals were processed identically; the read-support filter (drop junctions with 0 exact-coordinate spanning reads) removed 1 displaced-coordinate caller-model artifact each. Same caveats as hg03516_refbias (independently audited): the divergent-vs-reference-grade contrast with GM12878's 0 is directional, not a controlled rate (denominator/chemistry/variant-method differ); the personal genome is a HiFi de-novo assembly SNV call (paftools placeholder QC, SNV-only -> indel reference bias invisible), molecule-independent (DNA vs RNA) but sharing the GRCh38+minimap2 backbone. Across two unrelated West African genomes the rescue fired on every read-supported candidate with no false rescue on the DISRUPTED / CONTROL negatives in this set; its yield rises with divergence from the reference (cf. giab_cohort_rescue).",
+  "notes": "Real-data application in 3 unrelated individuals: the reference-bias rescue fires on real long-read RNA -- HG03516 40 + HG02717 46 + HG00621 47 = 133 reference-bias novel splice junctions (115 novel vs GENCODE -- discoveries a reference-only pipeline would report), each non-canonical on GRCh38 but canonical on that individual's own HiFi-assembly haplotype via a real personal SNV. 133/133 rescued (REFERENCE_BIAS) under independent-DNA provenance, 0 false rescues; the circularity firewall holds all of them UNRESOLVED under circular-risk provenance. The individuals were processed identically; the read-support filter (drop junctions with 0 exact-coordinate spanning reads) removed 1 in HG03516, 1 in HG02717, 0 in HG00621 (displaced-coordinate caller-model artifacts). Same caveats as hg03516_refbias: the contrast with GM12878's 0 is directional, not a controlled rate (denominator/chemistry/variant-method differ); the personal genome is a HiFi de-novo assembly SNV call (paftools placeholder QC, SNV-only -> indel reference bias invisible), molecule-independent (DNA vs RNA) but sharing the GRCh38+minimap2 backbone. The rescue fired on every read-supported candidate with no false rescue on the DISRUPTED / CONTROL negatives in this set. The yield per individual does not follow ancestry here: the East Asian individual gives as many as the two West African ones.",
   "protocol": "refbias_cohort",
   "ruleset_version": "builtin-0.0.8",
-  "scope": "hprc_r2_west_african_cohort_real_longread",
+  "scope": "hprc_r2_cohort_real_longread",
   "status": "tracked",
   "tool_version": "0.1.1"
 }

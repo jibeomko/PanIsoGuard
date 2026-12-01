@@ -317,10 +317,11 @@ def main():
         env = {"protocol": "refbias_3way", "scope": "hprc_r2_grch38_vs_personalized_pipelines", "status": "tracked",
                "tool_version": prov.get("tool_version"), "ruleset_version": prov.get("ruleset_version"),
                "generated_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "source": None,
-               "data_provenance": "real public HPRC R2 Kinnex Iso-Seq of HG03516 (ESN) and HG02717 (GWD) through four arms on the same reads: "
+               "data_provenance": "real public HPRC R2 Kinnex Iso-Seq of HG03516 (ESN), HG02717 (GWD) and HG00621 (CHS) through four arms on the same reads: "
                                   "A GRCh38 + GENCODE v49 + IsoQuant 3.13 + SQANTI3 6.0.1; B1 SNV-personalized diploid (assembly SNVs on "
                                   "the GRCh38 backbone); B2 HPRC R2 phased assembly diploid with liftoff annotation and paftools liftover; "
-                                  "C panisoguard adjudicate post hoc on A with --bam and both SNV-consensus haplotypes. No private data.",
+                                  "C panisoguard adjudicate post hoc on A with --bam and both SNV-consensus haplotypes, with the assembly's "
+                                  "calls as haploid VCFs, and with the person's 1000 Genomes short-read calls. No private data.",
                "command": "SAMPLE=<id> bash benchmark/refbias_3way/run.sh all; benchmark/refbias_3way/classify_junctions.py per B arm; "
                           "benchmark/refbias_3way/score.py --work W --data D --genome GRCh38.fa --classes B1=... B2=... --label <ID> --emit-metrics ...",
                "metrics": {"samples": samples},
@@ -329,9 +330,9 @@ def main():
                         "introns that minimap2 renders as a deletion on the diploid assembly, median 82 bp; 308/499 of B2's are "
                         "spliced on the SNV genome B1). R_rule = junctions meeting the rescue's own criterion (what the axis sees); "
                         "R = junctions inside isoforms that got the REFERENCE_BIAS verdict (needs ALL of the isoform's novel "
-                        "junctions explained, NIC/NNC only). The gap R_rule -> R (35 -> 13) is the all-junctions rule and the "
-                        "category pass-throughs, not the motif criterion. Precision misses (4/35) are junctions whose reads come "
-                        "from the non-canonical haplotype. Firewall: 0 rescues under unknown provenance, 18/18 held."}
+                        "junctions explained, NIC/NNC only). The gap R_rule -> R (35 -> 13 in HG03516) is the all-junctions rule and "
+                        "the category pass-throughs, not the motif criterion. Precision misses (4/35 there) are junctions whose reads "
+                        "come from the non-canonical haplotype. Firewall: 0 rescues under unknown provenance in every individual."}
         json.dump(env, open(a.emit_metrics, "w"), indent=2, sort_keys=True); open(a.emit_metrics, "a").write("\n")
         print("wrote", a.emit_metrics)
 
