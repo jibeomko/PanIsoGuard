@@ -87,6 +87,13 @@ this project uses [Semantic Versioning](https://semver.org) (pre-1.0: minor/patc
   caller's read count at PanIsoGuard's share is wrong 3.3-3.5 % of the time against 0.7 % on
   FLAIR's output (3.0 % with thresholds chosen on the truth) and as seldom as the verdict on
   IsoQuant's.
+- One reference-bias junction followed through the three individuals
+  ([benchmark/refbias_3way](benchmark/refbias_3way), `case.py`, envelope block `cases`). In
+  HSD17B7 a variant at 19 % in the African samples of the 1000 Genomes panel (rs74116796)
+  turns AT into a GT donor. The carrier, HG03516, has 70 of 396 reads at that acceptor on the
+  junction, 66 of 66 assigned reads from the haplotype with the variant and all 70 at a GT-AG
+  intron on the assembly; the two non-carriers have none in 1,639 reads. SQANTI3's rules
+  filter discards the isoform as non-canonical.
 - Ruleset `builtin-0.0.8` (TOML `default-0.0.8`). Every tracked benchmark envelope was
   regenerated with the 0.1.1 binary: no verdict and no score of 0.1.0 changed; `refbias_3way`
   gains the VCF arm and `chain_support` the read-share analysis.

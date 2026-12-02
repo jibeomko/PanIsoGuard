@@ -472,6 +472,49 @@ B2 and B1 ran one after the other: 8.7 h and 9.8 h end to end. The June IsoQuant
 had stopped before it wrote its models, so arm A's IsoQuant was run again; the 1000 Genomes
 genotypes took another 33 min to fetch (5,574 regions, 293 Mb, 401,030 records).
 
+## One junction followed through: HSD17B7
+
+The tables above count junctions. `case.py` follows one of them through every individual, to
+show what a verdict rests on (envelope block `cases`). The junction is
+chr1:162,806,951-162,812,297 on the plus strand, in HSD17B7.
+
+At chr1:162,806,951 GRCh38 has A and rs74116796 has G: the first two bases of the intron read
+AT on the reference and GT with the variant. In the 1000 Genomes panel the G allele is at 19 %
+in the African samples, 6.7 % in all 3,202 and absent from the East Asian ones. HG03516 is
+heterozygous (`1|0`); HG02717 and HG00621 are `0|0`.
+
+The junction ends at the acceptor of the gene's last intron (chr1:162,805,493-162,812,297,
+annotated in 7 transcripts) and starts 1,458 bases after that intron does: the isoform has
+the exons of the MANE transcript with the eighth that much longer.
+
+| | HG03516 (A/G) | HG02717 (A/A) | HG00621 (A/A) |
+|---|---:|---:|---:|
+| reads with an intron that ends at that acceptor | 396 | 535 | 1,104 |
+| of them on the annotated intron | 320 | 533 | 1,101 |
+| of them on the junction | 70 (17.7 %) | 0 | 0 |
+| junction reads assigned to a haplotype: with G / with A | 66 / 0 | | |
+| junction reads at a GT-AG intron on the person's assembly | 70 of 70 | | |
+
+On GRCh38 the junction is AT-AG, and SQANTI3's rules filter discards the isoform
+(`all_canonical: non_canonical`; without short reads its coverage rule cannot pass either).
+PanIsoGuard reads the variant from the person's 1000 Genomes calls, which do not come from
+the assembly, and from the assembly's own calls: canonical on one haplotype, `read_phase`
+`consistent`, isoform `REFERENCE_BIAS` (`haplotype_variant`) with either. The reads say the
+same thing three ways. The junction is used in the carrier only, from the haplotype with the
+G only, and on that haplotype it is an ordinary GT-AG intron.
+
+One individual carries the allele here, and the effect of the longer exon on the protein was
+not examined.
+
+```bash
+# the panel's record at the variant; fetch_1kgp.sh leaves the names of its columns as columns.txt
+tabix "$KGP_URL/1kGP_high_coverage_Illumina.chr1.filtered.SNV_INDEL_SV_phased_panel.vcf.gz" chr1:162806951-162806951 > site.vcf
+case.py --name HSD17B7 --junction chr1:162806951-162812297 --rsid rs74116796 \
+    --individual HG03516=$WORK1,$DATA1 --individual HG02717=$WORK2,$DATA2 --individual HG00621=$WORK3,$DATA3 \
+    --panel-record site.vcf --panel-columns columns.txt --annotation gencode.v49.annotation.gtf \
+    --emit-metrics ../results/refbias_3way/metrics.json
+```
+
 ## Deliverables
 
 `run.sh` (all arms; `SAMPLE=`, `WORK=` and tool paths as env vars), `classify_junctions.py`
@@ -480,4 +523,5 @@ genotypes took another 33 min to fetch (5,574 regions, 293 Mb, 401,030 records).
 junction table and `--call-set NAME=PREFIX[,VCF]` a run with another call set;
 `--label <ID> --emit-metrics` adds the individual to the tracked envelope checked by
 `benchmark/results/collect.py --check`), `fetch_1kgp.sh` and `novel_isoform_regions.py` (the
-1000 Genomes genotypes of the regions that hold a novel junction).
+1000 Genomes genotypes of the regions that hold a novel junction), `case.py` (one junction
+through every individual).

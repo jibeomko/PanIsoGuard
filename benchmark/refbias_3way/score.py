@@ -309,11 +309,11 @@ def main():
         if call_sets:
             sample["call_sets"] = {n: {"summary": c["summary"], "arms": {arm: {k: v for k, v in x.items() if k != "T_snv_missed"} for arm, x in c["arms"].items()}}
                                    for n, c in out["call_sets"].items()}
-        samples = {}
+        metrics = {}   # the other individuals and metrics.cases (case.py) stay as they are
         if os.path.exists(a.emit_metrics):
-            try: samples = json.load(open(a.emit_metrics))["metrics"].get("samples", {})
-            except (KeyError, ValueError): samples = {}
-        samples[a.label] = sample
+            try: metrics = json.load(open(a.emit_metrics))["metrics"]
+            except (KeyError, ValueError): metrics = {}
+        metrics.setdefault("samples", {})[a.label] = sample
         env = {"protocol": "refbias_3way", "scope": "hprc_r2_grch38_vs_personalized_pipelines", "status": "tracked",
                "tool_version": prov.get("tool_version"), "ruleset_version": prov.get("ruleset_version"),
                "generated_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "source": None,
@@ -323,8 +323,9 @@ def main():
                                   "C panisoguard adjudicate post hoc on A with --bam and both SNV-consensus haplotypes, with the assembly's "
                                   "calls as haploid VCFs, and with the person's 1000 Genomes short-read calls. No private data.",
                "command": "SAMPLE=<id> bash benchmark/refbias_3way/run.sh all; benchmark/refbias_3way/classify_junctions.py per B arm; "
-                          "benchmark/refbias_3way/score.py --work W --data D --genome GRCh38.fa --classes B1=... B2=... --label <ID> --emit-metrics ...",
-               "metrics": {"samples": samples},
+                          "benchmark/refbias_3way/score.py --work W --data D --genome GRCh38.fa --classes B1=... B2=... --label <ID> --emit-metrics ...; "
+                          "benchmark/refbias_3way/case.py for metrics.cases",
+               "metrics": metrics,
                "notes": "Unit = GRCh38 novel junction of arm A, labelled by where the SAME reads splice on the personal genome. "
                         "T = same-canonical (non-canonical on GRCh38) + shifted-known + unspliced; T_core drops unspliced (short "
                         "introns that minimap2 renders as a deletion on the diploid assembly, median 82 bp; 308/499 of B2's are "
