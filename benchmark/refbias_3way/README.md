@@ -516,10 +516,11 @@ All three individuals, against the assembly (B2); `score.py` writes them into th
   a called deletion equals it, wherever the reference lets that deletion be written: 435 of
   955. For 167 more the calls hold a deletion with other coordinates that overlaps the
   junction by 80 % or more, and for 353 no deletion of that extent
-  (`unspliced_junctions_by_length`). These are differences that are not one clean deletion.
-  At chr11:43,855,769-43,855,894 in HG03516, for example, the reads carry a 443-base insertion
-  next to the 126-base gap on GRCh38 and are continuous on the assembly: the person has other
-  sequence there, and no single deletion equals the gap. The share explained falls with
+  (`unspliced_junctions_by_length`). Why the calls and the reads differ at those junctions is
+  not broken down in the envelope. One of them, looked at by hand: at
+  chr11:43,855,769-43,855,894 in HG03516 the reads carry a 443-base insertion next to the
+  126-base gap on GRCh38 and are continuous on the assembly, so the person has other sequence
+  there and no single deletion equals the gap. The share explained falls with
   length, from 55 % under 50 bp to 38 % at 300 bp or more in HG03516.
 
 ## One junction followed through: HSD17B7
