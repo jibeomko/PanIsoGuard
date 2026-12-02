@@ -22,21 +22,23 @@ show the precision-recall trade-offs under each tested input configuration.
   prevents RNA-derived or unknown-source genomic inputs from providing an independent rescue
   explanation. Against a full personalized-genome re-analysis of the same reads (HG03516 and
   HG02717, [benchmark/refbias_3way](../benchmark/refbias_3way)), with the assembly's variant
-  calls given as VCFs, 255 of 265 and 171 of 179 junctions PanIsoGuard attributes to the
-  genome are confirmed on the person's assembly (precision 0.96). That is 47 % and 53 % of the
-  junctions the assembly accounts for: 33 of 35 and 41 of 43 made canonical by a variant at the
-  splice site, and 221 and 130 that equal a deletion in the person. One run takes 4-6 minutes
+  calls given as VCFs, 389 of 401 and 235 of 244 junctions PanIsoGuard attributes to the
+  genome are confirmed on the person's assembly (precision 0.97 and 0.96). That is 71 % and
+  73 % of the junctions the assembly accounts for: 33 of 35 and 41 of 43 made canonical by a
+  variant at the splice site, 221 and 130 that equal a deletion in the person, and 134 and 64
+  whose reads fit one of the person's haplotypes without a gap. One run takes 4-6 minutes
   instead of the 7-11 hours of the personalized pipeline. With the 1000 Genomes short-read
-  calls of the same two people, an input that does not come from the assembly, 96 of 103 and
-  85 of 90 called junctions are confirmed (0.93 and 0.94) and 18 % and 26 % of the assembly's
-  are found: nearly all the splice-site junctions (31 of 35, 38 of 43) and about a third of
-  the deletions, which short reads rarely call above 50 bp; removing the phase from that call
-  set changes little. A third individual of another ancestry (HG00621, East Asian; the first
-  two are West African) gives the same picture: 121 of 127 confirmed with the assembly's calls
-  (53 % of the assembly's found) and 62 of 67 with its short-read calls (27 %). Consensus
-  FASTAs carry substitutions only and reach the splice-site SNV class alone (31 of 32, 37 of 39
-  and 35 of 36 on an SNV-personalized genome). As isoform verdicts fewer are recovered, because
-  a verdict needs every novel junction of the isoform explained (144, 108 and 88 isoforms). The
+  calls of the same two people, an input that does not come from the assembly, 148 of 156 and
+  110 of 116 called junctions are confirmed (0.95) and 27 % and 34 % of the assembly's are
+  found: nearly all the splice-site junctions (31 of 35, 38 of 43) and about a quarter of the
+  junctions where the person's genome has no intron, most of which have no insertion or
+  deletion in a short-read call set; with the phase removed from that call set, 126 of 135 and
+  100 of 105. A third individual of another ancestry (HG00621, East Asian; the first two are
+  West African) gives the same picture: 167 of 173 confirmed with the assembly's calls (73 %
+  of the assembly's found) and 79 of 85 with its short-read calls (35 %). Consensus FASTAs
+  carry substitutions only and reach the splice-site SNV class alone (31 of 32, 37 of 39 and
+  35 of 36 on an SNV-personalized genome). As isoform verdicts fewer are recovered, because a
+  verdict needs every novel junction of the isoform explained (206, 136 and 114 isoforms). The
   reads that use a junction
   explained on one haplotype come from that haplotype at 35 of 36 testable junctions
   ([benchmark/refbias_phasing](../benchmark/refbias_phasing)); `adjudicate --bam` makes the

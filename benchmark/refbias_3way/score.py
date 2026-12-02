@@ -11,8 +11,8 @@ criterion, recomputed here so R is junction-level).
 
 With --vcf-arm (the run that reads every call of the assembly, insertions and deletions included,
 from one haploid VCF per haplotype) the same T is scored against what the tool itself reports in
-its junction table: V_rule = novel junctions it marks created or deleted and that the junction
-reads do not contradict, V = those inside REFERENCE_BIAS isoforms. --call-set NAME=PREFIX scores
+its junction table: V_rule = novel junctions it marks created, deleted or unspliced and that the
+junction reads do not contradict, V = those inside REFERENCE_BIAS isoforms. --call-set NAME=PREFIX scores
 further runs the same way (a call set that does not come from the assembly: short-read WGS, with
 and without its phasing) and says which of the assembly arm's confirmed junctions each one finds.
 
@@ -31,6 +31,9 @@ CANON = {("GT", "AG"), ("GC", "AG"), ("AT", "AC")}
 COMP = str.maketrans("ACGT", "TGCA")
 rc = lambda s: s.translate(COMP)[::-1]
 T_LABELS = {"same-canonical", "shifted-known", "unspliced"}
+
+
+KINDS = ("created", "deleted", "unspliced")   # the ways the variant axis explains a junction
 
 
 def canonical(fa, chrom, s0, e, strand):
@@ -114,7 +117,7 @@ def main():
                 if p["known"] == "false": jrow[(p["chrom"], int(p["start"]) - 1, int(p["end"]))] = p
         with open(prefix + ".adjudicated.tsv") as f: adj_v = {p["isoform_id"]: p for p in csv.DictReader(f, delimiter="\t")}
         prov_v = dict(l.rstrip("\n").split("\t", 1) for l in open(prefix + ".provenance.log") if "\t" in l and not l.startswith("#"))
-        explained = {k: p["variant"] for k, p in jrow.items() if p["variant"] in ("created", "deleted")}
+        explained = {k: p["variant"] for k, p in jrow.items() if p["variant"] in KINDS}
         V_rule = {k for k in explained if jrow[k]["read_phase"] != "contradicted"}
         rescued_v = [i for i, p in adj_v.items() if p["confidence_class"] == "REFERENCE_BIAS"]
         V = {k for iso in rescued_v for k in jx_of.get(iso, []) if k in V_rule}
@@ -124,8 +127,10 @@ def main():
                "explained_junctions": dict(collections.Counter(explained.values())),
                "junction_phase": dict(collections.Counter(jrow[k]["variant_phase"] for k in explained)),
                "junctions_unlinked": sum(p["variant_phase"] == "unlinked" for p in jrow.values()),
-               "read_phase": {v: dict(collections.Counter(jrow[k]["read_phase"] for k in explained if explained[k] == v)) for v in ("created", "deleted")},
+               "read_phase": {v: dict(collections.Counter(jrow[k]["read_phase"] for k in explained if explained[k] == v)) for v in KINDS},
+               "junctions_compared_with_the_reads": sum(p.get("read_fit_n", "NA") != "NA" for p in jrow.values()),
                "indels_applied_at_motifs": int(prov_v.get("haplotype_vcf_indels_applied_at_motifs", 0)),
+               "junctions_unspliced_on_a_haplotype": int(prov_v.get("haplotype_vcf_junctions_unspliced_on_a_haplotype", 0)),
                "unphased_het_applied_at_motifs": int(prov_v.get("haplotype_vcf_unphased_het_applied_at_motifs", 0)),
                "unapplied_alleles_at_motifs": int(prov_v.get("haplotype_vcf_unapplied_alleles_at_motifs", 0)),
                "V_rule": len(V_rule), "V": len(V)}
@@ -137,13 +142,16 @@ def main():
         pr = lambda num, den: len(num) / len(den) if den else float("nan")
         explained, V_rule, V = run["explained"], run["V_rule"], run["V"]
         T_unspliced = {k for k in T if lab[k]["label"] == "unspliced"}
-        created = {k for k in V_rule if explained[k] == "created"}; deleted = V_rule - created
+        created, deleted, unspliced = ({k for k in V_rule if explained[k] == v} for v in KINDS)
         res = {"V_rule": len(V_rule), "V_rule_and_T": len(V_rule & T), "precision": pr(V_rule & T, V_rule), "sensitivity": pr(V_rule & T, T),
                "precision_ci": boot(V_rule & T, V_rule, lambda k: k in T), "sensitivity_ci": boot(V_rule & T, T, lambda k: k in V_rule),
                "created": {"n": len(created), "in_T_snv_class": len(created & T_snv), "precision": pr(created & T_snv, created),
                            "sensitivity_snv_class": pr(created & T_snv, T_snv), "other_by_label": by_label(created - T_snv)},
                "deleted": {"n": len(deleted), "unspliced": len(deleted & T_unspliced), "precision": pr(deleted & T_unspliced, deleted),
                            "sensitivity_unspliced": pr(deleted & T_unspliced, T_unspliced), "other_by_label": by_label(deleted - T_unspliced)},
+               # the junctions whose reads fit a haplotype without a gap (the tool's `unspliced`), against the same class of the standard
+               "read_fit": {"n": len(unspliced), "unspliced": len(unspliced & T_unspliced), "in_T": len(unspliced & T), "precision": pr(unspliced & T, unspliced),
+                            "sensitivity_unspliced": pr(unspliced & T_unspliced, T_unspliced), "other_by_label": by_label(unspliced - T)},
                "contradicted_by_reads_by_label": by_label(set(explained) - V_rule),
                "V": len(V), "V_and_T": len(V & T), "precision_in_rescued_isoforms": pr(V & T, V),
                "T_snv_missed": sorted(f"{k[0]}:{k[1]}-{k[2]}" for k in T_snv - created)}
@@ -159,6 +167,7 @@ def main():
                 "n": len(ref_ok), "found": len(ref_ok & V_rule),
                 "created": {"n": sum(reference["explained"][k] == "created" for k in ref_ok), "found": sum(reference["explained"][k] == "created" and k in V_rule for k in ref_ok)},
                 "deleted": {"n": sum(reference["explained"][k] == "deleted" for k in ref_ok), "found": sum(reference["explained"][k] == "deleted" and k in V_rule for k in ref_ok)},
+                "read_fit": {"n": sum(reference["explained"][k] == "unspliced" for k in ref_ok), "found": sum(reference["explained"][k] == "unspliced" and k in V_rule for k in ref_ok)},
                 "missed_by_state": dict(collections.Counter(state(k) for k in ref_ok - V_rule)),
                 "explained_here_only": len((V_rule & T) - ref_ok)}
             bad = reference["V_rule"] - T; cnt = collections.defaultdict(lambda: [0, 0])   # called there and not confirmed: is the variant in this call set too?
@@ -187,14 +196,17 @@ def main():
 
     SIZES = (("under_50_bp", 0, 50), ("50_to_99_bp", 50, 100), ("100_to_299_bp", 100, 300), ("300_bp_or_more", 300, 10 ** 9))
     def deletion_lookup(run, dels, ref_deleted):
-        """The junctions that equal a deletion in the assembly's calls, by length: found by this call set, and for the
-        others what the call set's file holds there (no deletion that overlaps; one of the same extent that the tool did
-        not use, e.g. next to an allele it cannot apply; one with other coordinates, by reciprocal overlap)."""
+        """The junctions that equal a deletion in the assembly's calls, by length: found by this call set as an equal
+        deletion or from the reads' fit, and for the others what the call set's file holds there (no deletion that
+        overlaps; one of the same extent that the tool did not use, e.g. next to an allele it cannot apply; one with
+        other coordinates, by reciprocal overlap)."""
         res = {}
         for name, lo, hi in SIZES:
-            ks = [k for k in ref_deleted if lo <= k[2] - k[1] < hi]; why = collections.Counter(); found = 0
+            ks = [k for k in ref_deleted if lo <= k[2] - k[1] < hi]; why = collections.Counter(); found = fit = 0
             for c, s0, e0 in ks:
-                if (c, s0, e0) in run["V_rule"] and run["explained"][(c, s0, e0)] == "deleted": found += 1; continue
+                kind = run["explained"].get((c, s0, e0)) if (c, s0, e0) in run["V_rule"] else None
+                if kind == "deleted": found += 1; continue
+                if kind == "unspliced": fit += 1; continue
                 best = None
                 for d0, d1, kind in dels.get(c, []):
                     ov = min(e0, d1) - max(s0, d0)
@@ -203,7 +215,7 @@ def main():
                     if best is None or rec > best[0]: best = (rec, d0 == s0 and d1 == e0)
                 why["no_deletion_overlaps" if best is None else "same_extent_not_used" if best[1]
                     else "other_coordinates_overlap_ge_80pct" if best[0] >= 0.8 else "other_coordinates_overlap_lt_80pct"] += 1
-            res[name] = {"n": len(ks), "found": found, "missed": dict(why)}
+            res[name] = {"n": len(ks), "found": found, "found_by_read_fit": fit, "missed": dict(why)}
         return res
 
     def same_person(path, chrom="chr22"):
@@ -350,7 +362,11 @@ def main():
                         "R = junctions inside isoforms that got the REFERENCE_BIAS verdict (needs ALL of the isoform's novel "
                         "junctions explained, NIC/NNC only). The gap R_rule -> R (35 -> 13 in HG03516) is the all-junctions rule and "
                         "the category pass-throughs, not the motif criterion. Precision misses (4/35 there) are junctions whose reads "
-                        "come from the non-canonical haplotype. Firewall: 0 rescues under unknown provenance in every individual."}
+                        "come from the non-canonical haplotype. Firewall: 0 rescues under unknown provenance in every individual. "
+                        "vcf_route and call_sets: V_rule = the novel junctions the tool's junction table marks created (a canonical "
+                        "motif the reference lacks), deleted (a deletion equal to the intron) or unspliced (read_fit: a haplotype "
+                        "carries a deletion near the junction that is not equal to it, and the junction reads fit that haplotype's "
+                        "sequence without a gap), less those the reads' haplotype contradicts."}
         json.dump(env, open(a.emit_metrics, "w"), indent=2, sort_keys=True); open(a.emit_metrics, "a").write("\n")
         print("wrote", a.emit_metrics)
 

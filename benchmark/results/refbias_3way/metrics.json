@@ -1,7 +1,7 @@
 {
   "command": "SAMPLE=<id> bash benchmark/refbias_3way/run.sh all; benchmark/refbias_3way/classify_junctions.py per B arm; benchmark/refbias_3way/score.py --work W --data D --genome GRCh38.fa --classes B1=... B2=... --label <ID> --emit-metrics ...; benchmark/refbias_3way/case.py for metrics.cases",
   "data_provenance": "real public HPRC R2 Kinnex Iso-Seq of HG03516 (ESN), HG02717 (GWD) and HG00621 (CHS) through four arms on the same reads: A GRCh38 + GENCODE v49 + IsoQuant 3.13 + SQANTI3 6.0.1; B1 SNV-personalized diploid (assembly SNVs on the GRCh38 backbone); B2 HPRC R2 phased assembly diploid with liftoff annotation and paftools liftover; C panisoguard adjudicate post hoc on A with --bam and both SNV-consensus haplotypes, with the assembly's calls as haploid VCFs, and with the person's 1000 Genomes short-read calls. No private data.",
-  "generated_utc": "2026-12-02T14:12:09Z",
+  "generated_utc": "2026-12-02T16:06:39Z",
   "metrics": {
     "cases": {
       "HSD17B7": {
@@ -188,10 +188,10 @@
               "T_snv_missed": [
                 "chr11:65996911-65996955"
               ],
-              "V": 71,
-              "V_and_T": 19,
-              "V_rule": 127,
-              "V_rule_and_T": 35,
+              "V": 93,
+              "V_and_T": 20,
+              "V_rule": 173,
+              "V_rule_and_T": 38,
               "contradicted_by_reads_by_label": {},
               "created": {
                 "in_T_snv_class": 35,
@@ -213,20 +213,33 @@
                 "sensitivity_unspliced": 0.0,
                 "unspliced": 0
               },
-              "precision": 0.2755905511811024,
+              "precision": 0.21965317919075145,
               "precision_ci": [
-                0.1968503937007874,
-                0.3543307086614173
+                0.15606936416184972,
+                0.28901734104046245
               ],
-              "precision_in_rescued_isoforms": 0.2676056338028169,
-              "sensitivity": 0.5932203389830508,
+              "precision_in_rescued_isoforms": 0.21505376344086022,
+              "read_fit": {
+                "in_T": 3,
+                "n": 46,
+                "other_by_label": {
+                  "same-canonical": 28,
+                  "same-noncanonical": 9,
+                  "shifted-novel": 6
+                },
+                "precision": 0.06521739130434782,
+                "sensitivity_unspliced": 0.1875,
+                "unspliced": 3
+              },
+              "sensitivity": 0.6440677966101694,
               "sensitivity_ci": [
-                0.4745762711864407,
-                0.7288135593220338
+                0.5254237288135594,
+                0.7627118644067796
               ],
               "unspliced_junctions_by_length": {
                 "100_to_299_bp": {
                   "found": 0,
+                  "found_by_read_fit": 0,
                   "missed": {
                     "no_deletion_overlaps": 2,
                     "other_coordinates_overlap_lt_80pct": 2
@@ -235,6 +248,7 @@
                 },
                 "300_bp_or_more": {
                   "found": 0,
+                  "found_by_read_fit": 0,
                   "missed": {
                     "other_coordinates_overlap_ge_80pct": 2,
                     "other_coordinates_overlap_lt_80pct": 5
@@ -243,17 +257,15 @@
                 },
                 "50_to_99_bp": {
                   "found": 0,
-                  "missed": {
-                    "no_deletion_overlaps": 1
-                  },
+                  "found_by_read_fit": 1,
+                  "missed": {},
                   "n": 1
                 },
                 "under_50_bp": {
                   "found": 0,
+                  "found_by_read_fit": 2,
                   "missed": {
-                    "no_deletion_overlaps": 2,
-                    "other_coordinates_overlap_ge_80pct": 1,
-                    "other_coordinates_overlap_lt_80pct": 1
+                    "no_deletion_overlaps": 2
                   },
                   "n": 4
                 }
@@ -315,10 +327,10 @@
               "T_snv_missed": [
                 "chr11:65996911-65996955"
               ],
-              "V": 71,
-              "V_and_T": 67,
-              "V_rule": 127,
-              "V_rule_and_T": 121,
+              "V": 93,
+              "V_and_T": 89,
+              "V_rule": 173,
+              "V_rule_and_T": 167,
               "contradicted_by_reads_by_label": {},
               "created": {
                 "in_T_snv_class": 35,
@@ -340,51 +352,60 @@
                 "sensitivity_unspliced": 0.4540540540540541,
                 "unspliced": 84
               },
-              "precision": 0.952755905511811,
+              "precision": 0.9653179190751445,
               "precision_ci": [
-                0.9133858267716536,
-                0.984251968503937
+                0.9364161849710982,
+                0.9884393063583815
               ],
-              "precision_in_rescued_isoforms": 0.9436619718309859,
-              "sensitivity": 0.5307017543859649,
+              "precision_in_rescued_isoforms": 0.956989247311828,
+              "read_fit": {
+                "in_T": 46,
+                "n": 46,
+                "other_by_label": {},
+                "precision": 1.0,
+                "sensitivity_unspliced": 0.24864864864864866,
+                "unspliced": 46
+              },
+              "sensitivity": 0.7324561403508771,
               "sensitivity_ci": [
-                0.4649122807017544,
-                0.6008771929824561
+                0.6754385964912281,
+                0.7894736842105263
               ],
               "unspliced_junctions_by_length": {
                 "100_to_299_bp": {
                   "found": 16,
+                  "found_by_read_fit": 8,
                   "missed": {
                     "no_deletion_overlaps": 9,
-                    "other_coordinates_overlap_ge_80pct": 6,
-                    "other_coordinates_overlap_lt_80pct": 9
+                    "other_coordinates_overlap_lt_80pct": 7
                   },
                   "n": 40
                 },
                 "300_bp_or_more": {
                   "found": 8,
+                  "found_by_read_fit": 8,
                   "missed": {
                     "no_deletion_overlaps": 4,
-                    "other_coordinates_overlap_ge_80pct": 13,
+                    "other_coordinates_overlap_ge_80pct": 5,
                     "other_coordinates_overlap_lt_80pct": 17
                   },
                   "n": 42
                 },
                 "50_to_99_bp": {
                   "found": 21,
+                  "found_by_read_fit": 15,
                   "missed": {
-                    "no_deletion_overlaps": 5,
-                    "other_coordinates_overlap_ge_80pct": 9,
-                    "other_coordinates_overlap_lt_80pct": 8
+                    "no_deletion_overlaps": 4,
+                    "other_coordinates_overlap_lt_80pct": 3
                   },
                   "n": 43
                 },
                 "under_50_bp": {
                   "found": 39,
+                  "found_by_read_fit": 15,
                   "missed": {
-                    "no_deletion_overlaps": 5,
-                    "other_coordinates_overlap_ge_80pct": 9,
-                    "other_coordinates_overlap_lt_80pct": 7
+                    "no_deletion_overlaps": 4,
+                    "other_coordinates_overlap_lt_80pct": 2
                   },
                   "n": 60
                 }
@@ -396,9 +417,9 @@
           "1kgp_phased": {
             "arms": {
               "B1": {
-                "V": 40,
+                "V": 53,
                 "V_and_T": 18,
-                "V_rule": 67,
+                "V_rule": 85,
                 "V_rule_and_T": 32,
                 "contradicted_by_reads_by_label": {},
                 "created": {
@@ -423,21 +444,25 @@
                 "deletion_junctions_by_length": {
                   "100_to_299_bp": {
                     "found": 0,
+                    "found_by_read_fit": 0,
                     "missed": {},
                     "n": 0
                   },
                   "300_bp_or_more": {
                     "found": 0,
+                    "found_by_read_fit": 0,
                     "missed": {},
                     "n": 0
                   },
                   "50_to_99_bp": {
                     "found": 0,
+                    "found_by_read_fit": 0,
                     "missed": {},
                     "n": 0
                   },
                   "under_50_bp": {
                     "found": 0,
+                    "found_by_read_fit": 0,
                     "missed": {},
                     "n": 0
                   }
@@ -454,9 +479,13 @@
                   "explained_here_only": 0,
                   "found": 32,
                   "missed_by_state": {
-                    "no explaining variant in the call set": 3
+                    "no explaining variant in the call set": 6
                   },
-                  "n": 35
+                  "n": 38,
+                  "read_fit": {
+                    "found": 0,
+                    "n": 3
+                  }
                 },
                 "of_the_assembly_arm_unconfirmed": {
                   "by_kind_and_label": {
@@ -465,7 +494,7 @@
                       "n": 5
                     },
                     "deleted|same-canonical": {
-                      "explained_here_too": 15,
+                      "explained_here_too": 18,
                       "n": 42
                     },
                     "deleted|same-noncanonical": {
@@ -475,17 +504,41 @@
                     "deleted|shifted-novel": {
                       "explained_here_too": 0,
                       "n": 3
+                    },
+                    "unspliced|same-canonical": {
+                      "explained_here_too": 12,
+                      "n": 28
+                    },
+                    "unspliced|same-noncanonical": {
+                      "explained_here_too": 2,
+                      "n": 9
+                    },
+                    "unspliced|shifted-novel": {
+                      "explained_here_too": 1,
+                      "n": 6
                     }
                   },
-                  "explained_here_too": 33,
-                  "n": 92
+                  "explained_here_too": 51,
+                  "n": 135
                 },
-                "precision": 0.47761194029850745,
+                "precision": 0.3764705882352941,
                 "precision_ci": [
-                  0.3582089552238806,
-                  0.5970149253731343
+                  0.2823529411764706,
+                  0.4823529411764706
                 ],
-                "precision_in_rescued_isoforms": 0.45,
+                "precision_in_rescued_isoforms": 0.33962264150943394,
+                "read_fit": {
+                  "in_T": 0,
+                  "n": 18,
+                  "other_by_label": {
+                    "same-canonical": 15,
+                    "same-noncanonical": 2,
+                    "shifted-novel": 1
+                  },
+                  "precision": 0.0,
+                  "sensitivity_unspliced": 0.0,
+                  "unspliced": 0
+                },
                 "sensitivity": 0.5423728813559322,
                 "sensitivity_ci": [
                   0.4067796610169492,
@@ -493,10 +546,10 @@
                 ]
               },
               "B2": {
-                "V": 40,
-                "V_and_T": 37,
-                "V_rule": 67,
-                "V_rule_and_T": 62,
+                "V": 53,
+                "V_and_T": 49,
+                "V_rule": 85,
+                "V_rule_and_T": 79,
                 "contradicted_by_reads_by_label": {},
                 "created": {
                   "in_T_snv_class": 34,
@@ -521,6 +574,7 @@
                 "deletion_junctions_by_length": {
                   "100_to_299_bp": {
                     "found": 0,
+                    "found_by_read_fit": 0,
                     "missed": {
                       "no_deletion_overlaps": 13,
                       "other_coordinates_overlap_ge_80pct": 2,
@@ -530,6 +584,7 @@
                   },
                   "300_bp_or_more": {
                     "found": 0,
+                    "found_by_read_fit": 0,
                     "missed": {
                       "no_deletion_overlaps": 3,
                       "other_coordinates_overlap_ge_80pct": 5
@@ -538,6 +593,7 @@
                   },
                   "50_to_99_bp": {
                     "found": 5,
+                    "found_by_read_fit": 0,
                     "missed": {
                       "no_deletion_overlaps": 13,
                       "other_coordinates_overlap_ge_80pct": 1,
@@ -547,9 +603,10 @@
                   },
                   "under_50_bp": {
                     "found": 22,
+                    "found_by_read_fit": 3,
                     "missed": {
                       "no_deletion_overlaps": 14,
-                      "other_coordinates_overlap_lt_80pct": 5
+                      "other_coordinates_overlap_lt_80pct": 2
                     },
                     "n": 41
                   }
@@ -560,16 +617,20 @@
                     "n": 35
                   },
                   "deleted": {
-                    "found": 27,
+                    "found": 30,
                     "n": 86
                   },
-                  "explained_here_only": 1,
-                  "found": 61,
+                  "explained_here_only": 0,
+                  "found": 79,
                   "missed_by_state": {
-                    "a base at the motif unknown": 5,
-                    "no explaining variant in the call set": 55
+                    "a base at the motif unknown": 10,
+                    "no explaining variant in the call set": 78
                   },
-                  "n": 121
+                  "n": 167,
+                  "read_fit": {
+                    "found": 15,
+                    "n": 46
+                  }
                 },
                 "of_the_assembly_arm_unconfirmed": {
                   "by_kind_and_label": {
@@ -589,32 +650,45 @@
                   "explained_here_too": 4,
                   "n": 6
                 },
-                "precision": 0.9253731343283582,
+                "precision": 0.9294117647058824,
                 "precision_ci": [
-                  0.8656716417910447,
-                  0.9850746268656716
+                  0.8705882352941177,
+                  0.9764705882352941
                 ],
-                "precision_in_rescued_isoforms": 0.925,
-                "sensitivity": 0.2719298245614035,
+                "precision_in_rescued_isoforms": 0.9245283018867925,
+                "read_fit": {
+                  "in_T": 17,
+                  "n": 18,
+                  "other_by_label": {
+                    "unassessable": 1
+                  },
+                  "precision": 0.9444444444444444,
+                  "sensitivity_unspliced": 0.0918918918918919,
+                  "unspliced": 17
+                },
+                "sensitivity": 0.34649122807017546,
                 "sensitivity_ci": [
-                  0.21929824561403508,
-                  0.3333333333333333
+                  0.2894736842105263,
+                  0.41228070175438597
                 ]
               }
             },
             "summary": {
-              "V": 40,
-              "V_rule": 67,
+              "V": 53,
+              "V_rule": 85,
               "explained_junctions": {
                 "created": 38,
-                "deleted": 29
+                "deleted": 29,
+                "unspliced": 18
               },
               "held_phase_unknown": 0,
               "indels_applied_at_motifs": 53,
               "junction_phase": {
-                "phased": 67
+                "phased": 85
               },
+              "junctions_compared_with_the_reads": 6171,
               "junctions_unlinked": 0,
+              "junctions_unspliced_on_a_haplotype": 18,
               "read_phase": {
                 "created": {
                   "NA": 17,
@@ -625,17 +699,26 @@
                   "NA": 21,
                   "consistent": 5,
                   "uninformative": 3
+                },
+                "unspliced": {
+                  "NA": 16,
+                  "consistent": 2
                 }
               },
               "rescued_by_reason": {
                 "haplotype_deletion": 24,
+                "haplotype_unspliced": 15,
                 "haplotype_variant": 25
               },
-              "rescued_isoforms": 49,
+              "rescued_isoforms": 64,
               "rescued_sqanti3_rules": {
                 "haplotype_deletion": {
                   "Artifact": 22,
                   "Isoform": 2
+                },
+                "haplotype_unspliced": {
+                  "Artifact": 14,
+                  "Isoform": 1
                 },
                 "haplotype_variant": {
                   "Artifact": 25
@@ -654,9 +737,9 @@
           "1kgp_unphased": {
             "arms": {
               "B1": {
-                "V": 40,
+                "V": 50,
                 "V_and_T": 18,
-                "V_rule": 66,
+                "V_rule": 80,
                 "V_rule_and_T": 32,
                 "contradicted_by_reads_by_label": {},
                 "created": {
@@ -690,9 +773,13 @@
                   "explained_here_only": 0,
                   "found": 32,
                   "missed_by_state": {
-                    "no explaining variant in the call set": 3
+                    "no explaining variant in the call set": 6
                   },
-                  "n": 35
+                  "n": 38,
+                  "read_fit": {
+                    "found": 0,
+                    "n": 3
+                  }
                 },
                 "of_the_assembly_arm_unconfirmed": {
                   "by_kind_and_label": {
@@ -701,7 +788,7 @@
                       "n": 5
                     },
                     "deleted|same-canonical": {
-                      "explained_here_too": 14,
+                      "explained_here_too": 15,
                       "n": 42
                     },
                     "deleted|same-noncanonical": {
@@ -711,17 +798,40 @@
                     "deleted|shifted-novel": {
                       "explained_here_too": 0,
                       "n": 3
+                    },
+                    "unspliced|same-canonical": {
+                      "explained_here_too": 11,
+                      "n": 28
+                    },
+                    "unspliced|same-noncanonical": {
+                      "explained_here_too": 2,
+                      "n": 9
+                    },
+                    "unspliced|shifted-novel": {
+                      "explained_here_too": 0,
+                      "n": 6
                     }
                   },
-                  "explained_here_too": 32,
-                  "n": 92
+                  "explained_here_too": 46,
+                  "n": 135
                 },
-                "precision": 0.48484848484848486,
+                "precision": 0.4,
                 "precision_ci": [
-                  0.36363636363636365,
-                  0.6060606060606061
+                  0.3,
+                  0.5125
                 ],
-                "precision_in_rescued_isoforms": 0.45,
+                "precision_in_rescued_isoforms": 0.36,
+                "read_fit": {
+                  "in_T": 0,
+                  "n": 14,
+                  "other_by_label": {
+                    "same-canonical": 12,
+                    "same-noncanonical": 2
+                  },
+                  "precision": 0.0,
+                  "sensitivity_unspliced": 0.0,
+                  "unspliced": 0
+                },
                 "sensitivity": 0.5423728813559322,
                 "sensitivity_ci": [
                   0.4067796610169492,
@@ -729,10 +839,10 @@
                 ]
               },
               "B2": {
-                "V": 40,
-                "V_and_T": 37,
-                "V_rule": 66,
-                "V_rule_and_T": 61,
+                "V": 50,
+                "V_and_T": 46,
+                "V_rule": 80,
+                "V_rule_and_T": 74,
                 "contradicted_by_reads_by_label": {},
                 "created": {
                   "in_T_snv_class": 34,
@@ -760,17 +870,21 @@
                     "n": 35
                   },
                   "deleted": {
-                    "found": 26,
+                    "found": 27,
                     "n": 86
                   },
-                  "explained_here_only": 1,
-                  "found": 60,
+                  "explained_here_only": 0,
+                  "found": 74,
                   "missed_by_state": {
-                    "a base at the motif unknown": 5,
-                    "no explaining variant in the call set": 55,
-                    "phase not given (unlinked)": 1
+                    "a base at the motif unknown": 10,
+                    "no explaining variant in the call set": 78,
+                    "phase not given (unlinked)": 5
                   },
-                  "n": 121
+                  "n": 167,
+                  "read_fit": {
+                    "found": 13,
+                    "n": 46
+                  }
                 },
                 "of_the_assembly_arm_unconfirmed": {
                   "by_kind_and_label": {
@@ -790,33 +904,46 @@
                   "explained_here_too": 4,
                   "n": 6
                 },
-                "precision": 0.9242424242424242,
+                "precision": 0.925,
                 "precision_ci": [
-                  0.8636363636363636,
-                  0.9848484848484849
+                  0.8625,
+                  0.975
                 ],
-                "precision_in_rescued_isoforms": 0.925,
-                "sensitivity": 0.2675438596491228,
+                "precision_in_rescued_isoforms": 0.92,
+                "read_fit": {
+                  "in_T": 13,
+                  "n": 14,
+                  "other_by_label": {
+                    "unassessable": 1
+                  },
+                  "precision": 0.9285714285714286,
+                  "sensitivity_unspliced": 0.07027027027027027,
+                  "unspliced": 13
+                },
+                "sensitivity": 0.32456140350877194,
                 "sensitivity_ci": [
-                  0.2149122807017544,
-                  0.32894736842105265
+                  0.2719298245614035,
+                  0.38596491228070173
                 ]
               }
             },
             "summary": {
-              "V": 40,
-              "V_rule": 66,
+              "V": 50,
+              "V_rule": 80,
               "explained_junctions": {
                 "created": 38,
-                "deleted": 28
+                "deleted": 28,
+                "unspliced": 14
               },
               "held_phase_unknown": 0,
               "indels_applied_at_motifs": 53,
               "junction_phase": {
-                "phased": 32,
-                "unphased": 34
+                "phased": 40,
+                "unphased": 40
               },
-              "junctions_unlinked": 12,
+              "junctions_compared_with_the_reads": 6172,
+              "junctions_unlinked": 13,
+              "junctions_unspliced_on_a_haplotype": 14,
               "read_phase": {
                 "created": {
                   "NA": 17,
@@ -825,17 +952,26 @@
                 "deleted": {
                   "NA": 21,
                   "uninformative": 7
+                },
+                "unspliced": {
+                  "NA": 13,
+                  "uninformative": 1
                 }
               },
               "rescued_by_reason": {
                 "haplotype_deletion": 24,
+                "haplotype_unspliced": 12,
                 "haplotype_variant": 25
               },
-              "rescued_isoforms": 49,
+              "rescued_isoforms": 61,
               "rescued_sqanti3_rules": {
                 "haplotype_deletion": {
                   "Artifact": 22,
                   "Isoform": 2
+                },
+                "haplotype_unspliced": {
+                  "Artifact": 11,
+                  "Isoform": 1
                 },
                 "haplotype_variant": {
                   "Artifact": 25
@@ -897,7 +1033,7 @@
           },
           "C_1kgp": {
             "max_rss_gb": 0.6,
-            "wall": "10:59.79"
+            "wall": "10:22.45"
           },
           "C_adjudicate": {
             "max_rss_gb": 0.6,
@@ -905,7 +1041,7 @@
           },
           "C_vcf": {
             "max_rss_gb": 0.6,
-            "wall": "5:05.27"
+            "wall": "5:25.24"
           }
         },
         "firewall": {
@@ -918,18 +1054,21 @@
         "rescued_discarded_by_rules_filter": 22,
         "rescued_isoforms": 22,
         "vcf_route": {
-          "V": 71,
-          "V_rule": 127,
+          "V": 93,
+          "V_rule": 173,
           "explained_junctions": {
             "created": 40,
-            "deleted": 87
+            "deleted": 87,
+            "unspliced": 46
           },
           "held_phase_unknown": 0,
           "indels_applied_at_motifs": 166,
           "junction_phase": {
-            "phased": 127
+            "phased": 173
           },
+          "junctions_compared_with_the_reads": 6772,
           "junctions_unlinked": 0,
+          "junctions_unspliced_on_a_haplotype": 66,
           "read_phase": {
             "created": {
               "NA": 19,
@@ -940,16 +1079,25 @@
               "NA": 63,
               "consistent": 15,
               "uninformative": 9
+            },
+            "unspliced": {
+              "NA": 41,
+              "consistent": 5
             }
           },
           "rescued_by_reason": {
             "haplotype_deletion": 62,
+            "haplotype_unspliced": 26,
             "haplotype_variant": 26
           },
-          "rescued_isoforms": 88,
+          "rescued_isoforms": 114,
           "rescued_sqanti3_rules": {
             "haplotype_deletion": {
               "Artifact": 59,
+              "Isoform": 3
+            },
+            "haplotype_unspliced": {
+              "Artifact": 23,
               "Isoform": 3
             },
             "haplotype_variant": {
@@ -1014,9 +1162,9 @@
                 "chr17:5461351-5462264",
                 "chr1:192645368-192647924"
               ],
-              "V": 81,
+              "V": 108,
               "V_and_T": 22,
-              "V_rule": 179,
+              "V_rule": 244,
               "V_rule_and_T": 38,
               "contradicted_by_reads_by_label": {
                 "same-noncanonical": 1
@@ -1042,12 +1190,24 @@
                 "sensitivity_unspliced": 0.047619047619047616,
                 "unspliced": 1
               },
-              "precision": 0.2122905027932961,
+              "precision": 0.1557377049180328,
               "precision_ci": [
-                0.1564245810055866,
-                0.27932960893854747
+                0.11065573770491803,
+                0.20491803278688525
               ],
-              "precision_in_rescued_isoforms": 0.2716049382716049,
+              "precision_in_rescued_isoforms": 0.2037037037037037,
+              "read_fit": {
+                "in_T": 0,
+                "n": 65,
+                "other_by_label": {
+                  "same-canonical": 45,
+                  "same-noncanonical": 9,
+                  "shifted-novel": 11
+                },
+                "precision": 0.0,
+                "sensitivity_unspliced": 0.0,
+                "unspliced": 0
+              },
               "sensitivity": 0.5352112676056338,
               "sensitivity_ci": [
                 0.4084507042253521,
@@ -1056,6 +1216,7 @@
               "unspliced_junctions_by_length": {
                 "100_to_299_bp": {
                   "found": 0,
+                  "found_by_read_fit": 0,
                   "missed": {
                     "no_deletion_overlaps": 2,
                     "other_coordinates_overlap_lt_80pct": 3
@@ -1064,6 +1225,7 @@
                 },
                 "300_bp_or_more": {
                   "found": 0,
+                  "found_by_read_fit": 0,
                   "missed": {
                     "no_deletion_overlaps": 4,
                     "other_coordinates_overlap_ge_80pct": 1,
@@ -1073,6 +1235,7 @@
                 },
                 "50_to_99_bp": {
                   "found": 0,
+                  "found_by_read_fit": 0,
                   "missed": {
                     "no_deletion_overlaps": 1,
                     "other_coordinates_overlap_lt_80pct": 1
@@ -1081,6 +1244,7 @@
                 },
                 "under_50_bp": {
                   "found": 1,
+                  "found_by_read_fit": 0,
                   "missed": {
                     "no_deletion_overlaps": 1
                   },
@@ -1145,10 +1309,10 @@
                 "chr17:5461351-5462264",
                 "chr1:192645368-192647924"
               ],
-              "V": 81,
-              "V_and_T": 78,
-              "V_rule": 179,
-              "V_rule_and_T": 171,
+              "V": 108,
+              "V_and_T": 105,
+              "V_rule": 244,
+              "V_rule_and_T": 235,
               "contradicted_by_reads_by_label": {
                 "unassessable": 1
               },
@@ -1173,51 +1337,63 @@
                 "sensitivity_unspliced": 0.4797047970479705,
                 "unspliced": 130
               },
-              "precision": 0.9553072625698324,
+              "precision": 0.9631147540983607,
               "precision_ci": [
-                0.9217877094972067,
-                0.9832402234636871
+                0.9385245901639344,
+                0.9836065573770492
               ],
-              "precision_in_rescued_isoforms": 0.9629629629629629,
-              "sensitivity": 0.5277777777777778,
+              "precision_in_rescued_isoforms": 0.9722222222222222,
+              "read_fit": {
+                "in_T": 64,
+                "n": 65,
+                "other_by_label": {
+                  "shifted-novel": 1
+                },
+                "precision": 0.9846153846153847,
+                "sensitivity_unspliced": 0.23616236162361623,
+                "unspliced": 64
+              },
+              "sensitivity": 0.7253086419753086,
               "sensitivity_ci": [
-                0.47530864197530864,
-                0.5864197530864198
+                0.6759259259259259,
+                0.7716049382716049
               ],
               "unspliced_junctions_by_length": {
                 "100_to_299_bp": {
                   "found": 24,
+                  "found_by_read_fit": 15,
                   "missed": {
-                    "no_deletion_overlaps": 15,
-                    "other_coordinates_overlap_ge_80pct": 9,
-                    "other_coordinates_overlap_lt_80pct": 8
+                    "no_deletion_overlaps": 12,
+                    "other_coordinates_overlap_lt_80pct": 5
                   },
                   "n": 56
                 },
                 "300_bp_or_more": {
                   "found": 17,
+                  "found_by_read_fit": 9,
                   "missed": {
                     "no_deletion_overlaps": 16,
-                    "other_coordinates_overlap_ge_80pct": 10,
-                    "other_coordinates_overlap_lt_80pct": 25
+                    "other_coordinates_overlap_ge_80pct": 2,
+                    "other_coordinates_overlap_lt_80pct": 24
                   },
                   "n": 68
                 },
                 "50_to_99_bp": {
                   "found": 24,
+                  "found_by_read_fit": 21,
                   "missed": {
-                    "no_deletion_overlaps": 12,
-                    "other_coordinates_overlap_ge_80pct": 8,
-                    "other_coordinates_overlap_lt_80pct": 12
+                    "no_deletion_overlaps": 9,
+                    "other_coordinates_overlap_lt_80pct": 2
                   },
                   "n": 56
                 },
                 "under_50_bp": {
                   "found": 65,
+                  "found_by_read_fit": 19,
                   "missed": {
-                    "no_deletion_overlaps": 6,
-                    "other_coordinates_overlap_ge_80pct": 12,
-                    "other_coordinates_overlap_lt_80pct": 8
+                    "no_deletion_overlaps": 5,
+                    "other_coordinates_overlap_ge_80pct": 1,
+                    "other_coordinates_overlap_lt_80pct": 1
                   },
                   "n": 91
                 }
@@ -1229,10 +1405,10 @@
           "1kgp_phased": {
             "arms": {
               "B1": {
-                "V": 43,
-                "V_and_T": 18,
-                "V_rule": 90,
-                "V_rule_and_T": 34,
+                "V": 54,
+                "V_and_T": 19,
+                "V_rule": 116,
+                "V_rule_and_T": 35,
                 "contradicted_by_reads_by_label": {},
                 "created": {
                   "in_T_snv_class": 34,
@@ -1257,24 +1433,26 @@
                 "deletion_junctions_by_length": {
                   "100_to_299_bp": {
                     "found": 0,
+                    "found_by_read_fit": 0,
                     "missed": {},
                     "n": 0
                   },
                   "300_bp_or_more": {
                     "found": 0,
+                    "found_by_read_fit": 0,
                     "missed": {},
                     "n": 0
                   },
                   "50_to_99_bp": {
                     "found": 0,
+                    "found_by_read_fit": 0,
                     "missed": {},
                     "n": 0
                   },
                   "under_50_bp": {
                     "found": 0,
-                    "missed": {
-                      "other_coordinates_overlap_ge_80pct": 1
-                    },
+                    "found_by_read_fit": 1,
+                    "missed": {},
                     "n": 1
                   }
                 },
@@ -1284,15 +1462,19 @@
                     "n": 37
                   },
                   "deleted": {
-                    "found": 0,
+                    "found": 1,
                     "n": 1
                   },
                   "explained_here_only": 0,
-                  "found": 34,
+                  "found": 35,
                   "missed_by_state": {
-                    "no explaining variant in the call set": 4
+                    "no explaining variant in the call set": 3
                   },
-                  "n": 38
+                  "n": 38,
+                  "read_fit": {
+                    "found": 0,
+                    "n": 0
+                  }
                 },
                 "of_the_assembly_arm_unconfirmed": {
                   "by_kind_and_label": {
@@ -1301,7 +1483,7 @@
                       "n": 8
                     },
                     "deleted|same-canonical": {
-                      "explained_here_too": 26,
+                      "explained_here_too": 29,
                       "n": 78
                     },
                     "deleted|same-noncanonical": {
@@ -1315,28 +1497,52 @@
                     "deleted|unassessable": {
                       "explained_here_too": 1,
                       "n": 1
+                    },
+                    "unspliced|same-canonical": {
+                      "explained_here_too": 16,
+                      "n": 45
+                    },
+                    "unspliced|same-noncanonical": {
+                      "explained_here_too": 3,
+                      "n": 9
+                    },
+                    "unspliced|shifted-novel": {
+                      "explained_here_too": 3,
+                      "n": 11
                     }
                   },
-                  "explained_here_too": 55,
-                  "n": 141
+                  "explained_here_too": 80,
+                  "n": 206
                 },
-                "precision": 0.37777777777777777,
+                "precision": 0.3017241379310345,
                 "precision_ci": [
-                  0.2777777777777778,
-                  0.4777777777777778
+                  0.22413793103448276,
+                  0.3879310344827586
                 ],
-                "precision_in_rescued_isoforms": 0.4186046511627907,
-                "sensitivity": 0.4788732394366197,
+                "precision_in_rescued_isoforms": 0.35185185185185186,
+                "read_fit": {
+                  "in_T": 1,
+                  "n": 26,
+                  "other_by_label": {
+                    "same-canonical": 19,
+                    "same-noncanonical": 3,
+                    "shifted-novel": 3
+                  },
+                  "precision": 0.038461538461538464,
+                  "sensitivity_unspliced": 0.047619047619047616,
+                  "unspliced": 1
+                },
+                "sensitivity": 0.49295774647887325,
                 "sensitivity_ci": [
-                  0.352112676056338,
-                  0.5915492957746479
+                  0.36619718309859156,
+                  0.6056338028169014
                 ]
               },
               "B2": {
-                "V": 43,
-                "V_and_T": 40,
-                "V_rule": 90,
-                "V_rule_and_T": 85,
+                "V": 54,
+                "V_and_T": 51,
+                "V_rule": 116,
+                "V_rule_and_T": 110,
                 "contradicted_by_reads_by_label": {},
                 "created": {
                   "in_T_snv_class": 38,
@@ -1360,6 +1566,7 @@
                 "deletion_junctions_by_length": {
                   "100_to_299_bp": {
                     "found": 1,
+                    "found_by_read_fit": 0,
                     "missed": {
                       "no_deletion_overlaps": 20,
                       "other_coordinates_overlap_ge_80pct": 2,
@@ -1369,6 +1576,7 @@
                   },
                   "300_bp_or_more": {
                     "found": 0,
+                    "found_by_read_fit": 0,
                     "missed": {
                       "no_deletion_overlaps": 4,
                       "other_coordinates_overlap_ge_80pct": 10,
@@ -1378,6 +1586,7 @@
                   },
                   "50_to_99_bp": {
                     "found": 6,
+                    "found_by_read_fit": 0,
                     "missed": {
                       "no_deletion_overlaps": 12,
                       "other_coordinates_overlap_ge_80pct": 5,
@@ -1387,10 +1596,10 @@
                   },
                   "under_50_bp": {
                     "found": 40,
+                    "found_by_read_fit": 4,
                     "missed": {
                       "no_deletion_overlaps": 18,
-                      "other_coordinates_overlap_ge_80pct": 2,
-                      "other_coordinates_overlap_lt_80pct": 5
+                      "other_coordinates_overlap_lt_80pct": 3
                     },
                     "n": 65
                   }
@@ -1401,17 +1610,21 @@
                     "n": 41
                   },
                   "deleted": {
-                    "found": 47,
+                    "found": 51,
                     "n": 130
                   },
                   "explained_here_only": 0,
-                  "found": 85,
+                  "found": 110,
                   "missed_by_state": {
-                    "a base at the motif unknown": 9,
+                    "a base at the motif unknown": 19,
                     "disrupted": 1,
-                    "no explaining variant in the call set": 76
+                    "no explaining variant in the call set": 105
                   },
-                  "n": 171
+                  "n": 235,
+                  "read_fit": {
+                    "found": 21,
+                    "n": 64
+                  }
                 },
                 "of_the_assembly_arm_unconfirmed": {
                   "by_kind_and_label": {
@@ -1434,37 +1647,54 @@
                     "deleted|unassessable": {
                       "explained_here_too": 1,
                       "n": 1
+                    },
+                    "unspliced|shifted-novel": {
+                      "explained_here_too": 1,
+                      "n": 1
                     }
                   },
-                  "explained_here_too": 4,
-                  "n": 8
+                  "explained_here_too": 5,
+                  "n": 9
                 },
-                "precision": 0.9444444444444444,
+                "precision": 0.9482758620689655,
                 "precision_ci": [
-                  0.8888888888888888,
-                  0.9888888888888889
+                  0.9051724137931034,
+                  0.9913793103448276
                 ],
-                "precision_in_rescued_isoforms": 0.9302325581395349,
-                "sensitivity": 0.2623456790123457,
+                "precision_in_rescued_isoforms": 0.9444444444444444,
+                "read_fit": {
+                  "in_T": 25,
+                  "n": 26,
+                  "other_by_label": {
+                    "shifted-novel": 1
+                  },
+                  "precision": 0.9615384615384616,
+                  "sensitivity_unspliced": 0.09225092250922509,
+                  "unspliced": 25
+                },
+                "sensitivity": 0.3395061728395062,
                 "sensitivity_ci": [
-                  0.21604938271604937,
-                  0.30864197530864196
+                  0.29012345679012347,
+                  0.39197530864197533
                 ]
               }
             },
             "summary": {
-              "V": 43,
-              "V_rule": 90,
+              "V": 54,
+              "V_rule": 116,
               "explained_junctions": {
                 "created": 42,
-                "deleted": 48
+                "deleted": 48,
+                "unspliced": 26
               },
               "held_phase_unknown": 0,
               "indels_applied_at_motifs": 118,
               "junction_phase": {
-                "phased": 90
+                "phased": 116
               },
+              "junctions_compared_with_the_reads": 8989,
               "junctions_unlinked": 0,
+              "junctions_unspliced_on_a_haplotype": 26,
               "read_phase": {
                 "created": {
                   "NA": 15,
@@ -1475,17 +1705,27 @@
                   "NA": 36,
                   "consistent": 10,
                   "uninformative": 2
+                },
+                "unspliced": {
+                  "NA": 23,
+                  "consistent": 1,
+                  "uninformative": 2
                 }
               },
               "rescued_by_reason": {
                 "haplotype_deletion": 40,
+                "haplotype_unspliced": 12,
                 "haplotype_variant": 25
               },
-              "rescued_isoforms": 65,
+              "rescued_isoforms": 77,
               "rescued_sqanti3_rules": {
                 "haplotype_deletion": {
                   "Artifact": 37,
                   "Isoform": 3
+                },
+                "haplotype_unspliced": {
+                  "Artifact": 11,
+                  "Isoform": 1
                 },
                 "haplotype_variant": {
                   "Artifact": 25
@@ -1504,9 +1744,9 @@
           "1kgp_unphased": {
             "arms": {
               "B1": {
-                "V": 41,
+                "V": 48,
                 "V_and_T": 18,
-                "V_rule": 87,
+                "V_rule": 105,
                 "V_rule_and_T": 34,
                 "contradicted_by_reads_by_label": {},
                 "created": {
@@ -1544,7 +1784,11 @@
                     "no explaining variant in the call set": 3,
                     "phase not given (unlinked)": 1
                   },
-                  "n": 38
+                  "n": 38,
+                  "read_fit": {
+                    "found": 0,
+                    "n": 0
+                  }
                 },
                 "of_the_assembly_arm_unconfirmed": {
                   "by_kind_and_label": {
@@ -1553,7 +1797,7 @@
                       "n": 8
                     },
                     "deleted|same-canonical": {
-                      "explained_here_too": 25,
+                      "explained_here_too": 26,
                       "n": 78
                     },
                     "deleted|same-noncanonical": {
@@ -1567,17 +1811,41 @@
                     "deleted|unassessable": {
                       "explained_here_too": 1,
                       "n": 1
+                    },
+                    "unspliced|same-canonical": {
+                      "explained_here_too": 13,
+                      "n": 45
+                    },
+                    "unspliced|same-noncanonical": {
+                      "explained_here_too": 2,
+                      "n": 9
+                    },
+                    "unspliced|shifted-novel": {
+                      "explained_here_too": 2,
+                      "n": 11
                     }
                   },
-                  "explained_here_too": 52,
-                  "n": 141
+                  "explained_here_too": 70,
+                  "n": 206
                 },
-                "precision": 0.39080459770114945,
+                "precision": 0.3238095238095238,
                 "precision_ci": [
-                  0.2988505747126437,
-                  0.4942528735632184
+                  0.23809523809523808,
+                  0.41904761904761906
                 ],
-                "precision_in_rescued_isoforms": 0.43902439024390244,
+                "precision_in_rescued_isoforms": 0.375,
+                "read_fit": {
+                  "in_T": 0,
+                  "n": 18,
+                  "other_by_label": {
+                    "same-canonical": 14,
+                    "same-noncanonical": 2,
+                    "shifted-novel": 2
+                  },
+                  "precision": 0.0,
+                  "sensitivity_unspliced": 0.0,
+                  "unspliced": 0
+                },
                 "sensitivity": 0.4788732394366197,
                 "sensitivity_ci": [
                   0.352112676056338,
@@ -1585,10 +1853,10 @@
                 ]
               },
               "B2": {
-                "V": 41,
-                "V_and_T": 38,
-                "V_rule": 87,
-                "V_rule_and_T": 82,
+                "V": 48,
+                "V_and_T": 45,
+                "V_rule": 105,
+                "V_rule_and_T": 100,
                 "contradicted_by_reads_by_label": {},
                 "created": {
                   "in_T_snv_class": 37,
@@ -1615,18 +1883,22 @@
                     "n": 41
                   },
                   "deleted": {
-                    "found": 45,
+                    "found": 46,
                     "n": 130
                   },
                   "explained_here_only": 0,
-                  "found": 82,
+                  "found": 100,
                   "missed_by_state": {
-                    "a base at the motif unknown": 7,
+                    "a base at the motif unknown": 16,
                     "disrupted": 1,
-                    "no explaining variant in the call set": 71,
-                    "phase not given (unlinked)": 10
+                    "no explaining variant in the call set": 101,
+                    "phase not given (unlinked)": 17
                   },
-                  "n": 171
+                  "n": 235,
+                  "read_fit": {
+                    "found": 17,
+                    "n": 64
+                  }
                 },
                 "of_the_assembly_arm_unconfirmed": {
                   "by_kind_and_label": {
@@ -1649,38 +1921,53 @@
                     "deleted|unassessable": {
                       "explained_here_too": 1,
                       "n": 1
+                    },
+                    "unspliced|shifted-novel": {
+                      "explained_here_too": 0,
+                      "n": 1
                     }
                   },
                   "explained_here_too": 4,
-                  "n": 8
+                  "n": 9
                 },
-                "precision": 0.9425287356321839,
+                "precision": 0.9523809523809523,
                 "precision_ci": [
-                  0.896551724137931,
-                  0.9885057471264368
+                  0.9047619047619048,
+                  0.9904761904761905
                 ],
-                "precision_in_rescued_isoforms": 0.926829268292683,
-                "sensitivity": 0.25308641975308643,
+                "precision_in_rescued_isoforms": 0.9375,
+                "read_fit": {
+                  "in_T": 18,
+                  "n": 18,
+                  "other_by_label": {},
+                  "precision": 1.0,
+                  "sensitivity_unspliced": 0.06642066420664207,
+                  "unspliced": 18
+                },
+                "sensitivity": 0.30864197530864196,
                 "sensitivity_ci": [
-                  0.20679012345679013,
-                  0.30246913580246915
+                  0.25925925925925924,
+                  0.35802469135802467
                 ]
               }
             },
             "summary": {
-              "V": 41,
-              "V_rule": 87,
+              "V": 48,
+              "V_rule": 105,
               "explained_junctions": {
                 "created": 41,
-                "deleted": 46
+                "deleted": 46,
+                "unspliced": 18
               },
               "held_phase_unknown": 1,
               "indels_applied_at_motifs": 118,
               "junction_phase": {
-                "phased": 32,
-                "unphased": 55
+                "phased": 42,
+                "unphased": 63
               },
-              "junctions_unlinked": 25,
+              "junctions_compared_with_the_reads": 8992,
+              "junctions_unlinked": 30,
+              "junctions_unspliced_on_a_haplotype": 18,
               "read_phase": {
                 "created": {
                   "NA": 14,
@@ -1689,17 +1976,26 @@
                 "deleted": {
                   "NA": 36,
                   "uninformative": 10
+                },
+                "unspliced": {
+                  "NA": 17,
+                  "uninformative": 1
                 }
               },
               "rescued_by_reason": {
                 "haplotype_deletion": 39,
+                "haplotype_unspliced": 7,
                 "haplotype_variant": 25
               },
-              "rescued_isoforms": 64,
+              "rescued_isoforms": 71,
               "rescued_sqanti3_rules": {
                 "haplotype_deletion": {
                   "Artifact": 36,
                   "Isoform": 3
+                },
+                "haplotype_unspliced": {
+                  "Artifact": 6,
+                  "Isoform": 1
                 },
                 "haplotype_variant": {
                   "Artifact": 25
@@ -1761,7 +2057,7 @@
           },
           "C_1kgp": {
             "max_rss_gb": 0.6,
-            "wall": "20:15.15"
+            "wall": "12:05.56"
           },
           "C_adjudicate": {
             "max_rss_gb": 0.6,
@@ -1769,7 +2065,7 @@
           },
           "C_vcf": {
             "max_rss_gb": 0.6,
-            "wall": "5:52.03"
+            "wall": "6:24.41"
           }
         },
         "firewall": {
@@ -1782,18 +2078,21 @@
         "rescued_discarded_by_rules_filter": 28,
         "rescued_isoforms": 28,
         "vcf_route": {
-          "V": 81,
-          "V_rule": 179,
+          "V": 108,
+          "V_rule": 244,
           "explained_junctions": {
             "created": 45,
-            "deleted": 135
+            "deleted": 135,
+            "unspliced": 65
           },
           "held_phase_unknown": 0,
           "indels_applied_at_motifs": 256,
           "junction_phase": {
-            "phased": 180
+            "phased": 245
           },
+          "junctions_compared_with_the_reads": 9670,
           "junctions_unlinked": 0,
+          "junctions_unspliced_on_a_haplotype": 88,
           "read_phase": {
             "created": {
               "NA": 15,
@@ -1806,17 +2105,31 @@
               "contradicted": 1,
               "mixed": 2,
               "uninformative": 8
+            },
+            "unspliced": {
+              "NA": 55,
+              "consistent": 6,
+              "uninformative": 4
             }
           },
           "rescued_by_reason": {
             "haplotype_deletion": 80,
+            "haplotype_deletion;haplotype_unspliced": 2,
+            "haplotype_unspliced": 26,
             "haplotype_variant": 28
           },
-          "rescued_isoforms": 108,
+          "rescued_isoforms": 136,
           "rescued_sqanti3_rules": {
             "haplotype_deletion": {
               "Artifact": 76,
               "Isoform": 4
+            },
+            "haplotype_deletion;haplotype_unspliced": {
+              "Artifact": 2
+            },
+            "haplotype_unspliced": {
+              "Artifact": 23,
+              "Isoform": 3
             },
             "haplotype_variant": {
               "Artifact": 28
@@ -1879,10 +2192,10 @@
               "T_snv_missed": [
                 "chr1:6548256-6549178"
               ],
-              "V": 107,
+              "V": 161,
               "V_and_T": 12,
-              "V_rule": 265,
-              "V_rule_and_T": 33,
+              "V_rule": 401,
+              "V_rule_and_T": 35,
               "contradicted_by_reads_by_label": {
                 "same-noncanonical": 1
               },
@@ -1907,20 +2220,33 @@
                 "sensitivity_unspliced": 0.04081632653061224,
                 "unspliced": 2
               },
-              "precision": 0.12452830188679245,
+              "precision": 0.08728179551122195,
               "precision_ci": [
-                0.08679245283018867,
-                0.1660377358490566
+                0.06234413965087282,
+                0.11471321695760599
               ],
-              "precision_in_rescued_isoforms": 0.11214953271028037,
-              "sensitivity": 0.375,
+              "precision_in_rescued_isoforms": 0.07453416149068323,
+              "read_fit": {
+                "in_T": 2,
+                "n": 136,
+                "other_by_label": {
+                  "same-canonical": 103,
+                  "same-noncanonical": 11,
+                  "shifted-novel": 20
+                },
+                "precision": 0.014705882352941176,
+                "sensitivity_unspliced": 0.04081632653061224,
+                "unspliced": 2
+              },
+              "sensitivity": 0.3977272727272727,
               "sensitivity_ci": [
-                0.2727272727272727,
-                0.4772727272727273
+                0.29545454545454547,
+                0.5
               ],
               "unspliced_junctions_by_length": {
                 "100_to_299_bp": {
                   "found": 0,
+                  "found_by_read_fit": 0,
                   "missed": {
                     "no_deletion_overlaps": 3,
                     "other_coordinates_overlap_lt_80pct": 4
@@ -1929,6 +2255,7 @@
                 },
                 "300_bp_or_more": {
                   "found": 0,
+                  "found_by_read_fit": 0,
                   "missed": {
                     "no_deletion_overlaps": 4,
                     "other_coordinates_overlap_ge_80pct": 1,
@@ -1938,6 +2265,7 @@
                 },
                 "50_to_99_bp": {
                   "found": 1,
+                  "found_by_read_fit": 0,
                   "missed": {
                     "no_deletion_overlaps": 6,
                     "other_coordinates_overlap_lt_80pct": 3
@@ -1946,9 +2274,9 @@
                 },
                 "under_50_bp": {
                   "found": 1,
+                  "found_by_read_fit": 2,
                   "missed": {
-                    "no_deletion_overlaps": 6,
-                    "other_coordinates_overlap_ge_80pct": 1
+                    "no_deletion_overlaps": 5
                   },
                   "n": 8
                 }
@@ -2010,10 +2338,10 @@
                 "chr1:226399109-226399314",
                 "chr1:6548256-6549178"
               ],
-              "V": 107,
-              "V_and_T": 105,
-              "V_rule": 265,
-              "V_rule_and_T": 255,
+              "V": 161,
+              "V_and_T": 159,
+              "V_rule": 401,
+              "V_rule_and_T": 389,
               "contradicted_by_reads_by_label": {
                 "same-noncanonical": 1
               },
@@ -2038,51 +2366,65 @@
                 "sensitivity_unspliced": 0.44288577154308617,
                 "unspliced": 221
               },
-              "precision": 0.9622641509433962,
+              "precision": 0.970074812967581,
               "precision_ci": [
-                0.9358490566037736,
-                0.9849056603773585
+                0.9526184538653366,
+                0.9850374064837906
               ],
-              "precision_in_rescued_isoforms": 0.9813084112149533,
-              "sensitivity": 0.46703296703296704,
+              "precision_in_rescued_isoforms": 0.9875776397515528,
+              "read_fit": {
+                "in_T": 134,
+                "n": 136,
+                "other_by_label": {
+                  "shifted-novel": 2
+                },
+                "precision": 0.9852941176470589,
+                "sensitivity_unspliced": 0.2685370741482966,
+                "unspliced": 134
+              },
+              "sensitivity": 0.7124542124542125,
               "sensitivity_ci": [
-                0.4249084249084249,
-                0.5091575091575091
+                0.6721611721611722,
+                0.7490842490842491
               ],
               "unspliced_junctions_by_length": {
                 "100_to_299_bp": {
                   "found": 38,
+                  "found_by_read_fit": 24,
                   "missed": {
-                    "no_deletion_overlaps": 25,
-                    "other_coordinates_overlap_ge_80pct": 17,
-                    "other_coordinates_overlap_lt_80pct": 16
+                    "no_deletion_overlaps": 22,
+                    "other_coordinates_overlap_ge_80pct": 2,
+                    "other_coordinates_overlap_lt_80pct": 10
                   },
                   "n": 96
                 },
                 "300_bp_or_more": {
                   "found": 50,
+                  "found_by_read_fit": 22,
                   "missed": {
                     "no_deletion_overlaps": 18,
-                    "other_coordinates_overlap_ge_80pct": 25,
+                    "other_coordinates_overlap_ge_80pct": 3,
                     "other_coordinates_overlap_lt_80pct": 39
                   },
                   "n": 132
                 },
                 "50_to_99_bp": {
                   "found": 45,
+                  "found_by_read_fit": 39,
                   "missed": {
-                    "no_deletion_overlaps": 24,
-                    "other_coordinates_overlap_ge_80pct": 20,
-                    "other_coordinates_overlap_lt_80pct": 23
+                    "no_deletion_overlaps": 20,
+                    "other_coordinates_overlap_ge_80pct": 2,
+                    "other_coordinates_overlap_lt_80pct": 6
                   },
                   "n": 112
                 },
                 "under_50_bp": {
                   "found": 88,
+                  "found_by_read_fit": 49,
                   "missed": {
-                    "no_deletion_overlaps": 17,
-                    "other_coordinates_overlap_ge_80pct": 29,
-                    "other_coordinates_overlap_lt_80pct": 25
+                    "no_deletion_overlaps": 13,
+                    "other_coordinates_overlap_ge_80pct": 4,
+                    "other_coordinates_overlap_lt_80pct": 5
                   },
                   "n": 159
                 }
@@ -2094,10 +2436,10 @@
           "1kgp_phased": {
             "arms": {
               "B1": {
-                "V": 39,
+                "V": 65,
                 "V_and_T": 12,
-                "V_rule": 103,
-                "V_rule_and_T": 29,
+                "V_rule": 156,
+                "V_rule_and_T": 30,
                 "contradicted_by_reads_by_label": {
                   "same-noncanonical": 1
                 },
@@ -2125,16 +2467,19 @@
                 "deletion_junctions_by_length": {
                   "100_to_299_bp": {
                     "found": 0,
+                    "found_by_read_fit": 0,
                     "missed": {},
                     "n": 0
                   },
                   "300_bp_or_more": {
                     "found": 0,
+                    "found_by_read_fit": 0,
                     "missed": {},
                     "n": 0
                   },
                   "50_to_99_bp": {
                     "found": 0,
+                    "found_by_read_fit": 0,
                     "missed": {
                       "no_deletion_overlaps": 1
                     },
@@ -2142,6 +2487,7 @@
                   },
                   "under_50_bp": {
                     "found": 0,
+                    "found_by_read_fit": 0,
                     "missed": {
                       "no_deletion_overlaps": 1
                     },
@@ -2158,11 +2504,15 @@
                     "n": 2
                   },
                   "explained_here_only": 0,
-                  "found": 29,
+                  "found": 30,
                   "missed_by_state": {
-                    "no explaining variant in the call set": 4
+                    "no explaining variant in the call set": 5
                   },
-                  "n": 33
+                  "n": 35,
+                  "read_fit": {
+                    "found": 1,
+                    "n": 2
+                  }
                 },
                 "of_the_assembly_arm_unconfirmed": {
                   "by_kind_and_label": {
@@ -2171,11 +2521,11 @@
                       "n": 5
                     },
                     "deleted|same-canonical": {
-                      "explained_here_too": 40,
+                      "explained_here_too": 44,
                       "n": 140
                     },
                     "deleted|same-noncanonical": {
-                      "explained_here_too": 23,
+                      "explained_here_too": 24,
                       "n": 78
                     },
                     "deleted|shifted-novel": {
@@ -2185,28 +2535,52 @@
                     "deleted|unassessable": {
                       "explained_here_too": 1,
                       "n": 1
+                    },
+                    "unspliced|same-canonical": {
+                      "explained_here_too": 34,
+                      "n": 103
+                    },
+                    "unspliced|same-noncanonical": {
+                      "explained_here_too": 4,
+                      "n": 11
+                    },
+                    "unspliced|shifted-novel": {
+                      "explained_here_too": 7,
+                      "n": 20
                     }
                   },
-                  "explained_here_too": 71,
-                  "n": 232
+                  "explained_here_too": 121,
+                  "n": 366
                 },
-                "precision": 0.2815533980582524,
+                "precision": 0.19230769230769232,
                 "precision_ci": [
-                  0.1941747572815534,
-                  0.36893203883495146
+                  0.1346153846153846,
+                  0.2564102564102564
                 ],
-                "precision_in_rescued_isoforms": 0.3076923076923077,
-                "sensitivity": 0.32954545454545453,
+                "precision_in_rescued_isoforms": 0.18461538461538463,
+                "read_fit": {
+                  "in_T": 1,
+                  "n": 53,
+                  "other_by_label": {
+                    "same-canonical": 41,
+                    "same-noncanonical": 4,
+                    "shifted-novel": 7
+                  },
+                  "precision": 0.018867924528301886,
+                  "sensitivity_unspliced": 0.02040816326530612,
+                  "unspliced": 1
+                },
+                "sensitivity": 0.3409090909090909,
                 "sensitivity_ci": [
                   0.23863636363636365,
-                  0.42045454545454547
+                  0.4318181818181818
                 ]
               },
               "B2": {
-                "V": 39,
-                "V_and_T": 35,
-                "V_rule": 103,
-                "V_rule_and_T": 96,
+                "V": 65,
+                "V_and_T": 61,
+                "V_rule": 156,
+                "V_rule_and_T": 148,
                 "contradicted_by_reads_by_label": {
                   "same-noncanonical": 1
                 },
@@ -2232,6 +2606,7 @@
                 "deletion_junctions_by_length": {
                   "100_to_299_bp": {
                     "found": 1,
+                    "found_by_read_fit": 0,
                     "missed": {
                       "no_deletion_overlaps": 30,
                       "other_coordinates_overlap_ge_80pct": 6,
@@ -2241,6 +2616,7 @@
                   },
                   "300_bp_or_more": {
                     "found": 1,
+                    "found_by_read_fit": 0,
                     "missed": {
                       "no_deletion_overlaps": 18,
                       "other_coordinates_overlap_ge_80pct": 28,
@@ -2250,20 +2626,21 @@
                   },
                   "50_to_99_bp": {
                     "found": 10,
+                    "found_by_read_fit": 1,
                     "missed": {
                       "no_deletion_overlaps": 29,
                       "other_coordinates_overlap_ge_80pct": 3,
-                      "other_coordinates_overlap_lt_80pct": 2,
+                      "other_coordinates_overlap_lt_80pct": 1,
                       "same_extent_not_used": 1
                     },
                     "n": 45
                   },
                   "under_50_bp": {
                     "found": 52,
+                    "found_by_read_fit": 4,
                     "missed": {
                       "no_deletion_overlaps": 30,
-                      "other_coordinates_overlap_ge_80pct": 1,
-                      "other_coordinates_overlap_lt_80pct": 6
+                      "other_coordinates_overlap_lt_80pct": 3
                     },
                     "n": 89
                   }
@@ -2274,17 +2651,21 @@
                     "n": 33
                   },
                   "deleted": {
-                    "found": 64,
+                    "found": 69,
                     "n": 222
                   },
-                  "explained_here_only": 1,
-                  "found": 95,
+                  "explained_here_only": 3,
+                  "found": 145,
                   "missed_by_state": {
-                    "a base at the motif unknown": 13,
+                    "a base at the motif unknown": 20,
                     "disrupted": 1,
-                    "no explaining variant in the call set": 146
+                    "no explaining variant in the call set": 223
                   },
-                  "n": 255
+                  "n": 389,
+                  "read_fit": {
+                    "found": 45,
+                    "n": 134
+                  }
                 },
                 "of_the_assembly_arm_unconfirmed": {
                   "by_kind_and_label": {
@@ -2303,37 +2684,54 @@
                     "deleted|unassessable": {
                       "explained_here_too": 2,
                       "n": 3
+                    },
+                    "unspliced|shifted-novel": {
+                      "explained_here_too": 1,
+                      "n": 2
                     }
                   },
-                  "explained_here_too": 5,
-                  "n": 10
+                  "explained_here_too": 6,
+                  "n": 12
                 },
-                "precision": 0.9320388349514563,
+                "precision": 0.9487179487179487,
                 "precision_ci": [
-                  0.883495145631068,
-                  0.970873786407767
+                  0.9102564102564102,
+                  0.9807692307692307
                 ],
-                "precision_in_rescued_isoforms": 0.8974358974358975,
-                "sensitivity": 0.17582417582417584,
+                "precision_in_rescued_isoforms": 0.9384615384615385,
+                "read_fit": {
+                  "in_T": 52,
+                  "n": 53,
+                  "other_by_label": {
+                    "shifted-novel": 1
+                  },
+                  "precision": 0.9811320754716981,
+                  "sensitivity_unspliced": 0.10420841683366733,
+                  "unspliced": 52
+                },
+                "sensitivity": 0.27106227106227104,
                 "sensitivity_ci": [
-                  0.1446886446886447,
-                  0.20695970695970695
+                  0.2326007326007326,
+                  0.30952380952380953
                 ]
               }
             },
             "summary": {
-              "V": 39,
-              "V_rule": 103,
+              "V": 65,
+              "V_rule": 156,
               "explained_junctions": {
                 "created": 35,
-                "deleted": 69
+                "deleted": 69,
+                "unspliced": 53
               },
               "held_phase_unknown": 0,
               "indels_applied_at_motifs": 167,
               "junction_phase": {
-                "phased": 104
+                "phased": 157
               },
+              "junctions_compared_with_the_reads": 11501,
               "junctions_unlinked": 0,
+              "junctions_unspliced_on_a_haplotype": 53,
               "read_phase": {
                 "created": {
                   "NA": 14,
@@ -2345,16 +2743,26 @@
                   "NA": 57,
                   "consistent": 7,
                   "uninformative": 5
+                },
+                "unspliced": {
+                  "NA": 45,
+                  "consistent": 6,
+                  "uninformative": 2
                 }
               },
               "rescued_by_reason": {
                 "haplotype_deletion": 37,
+                "haplotype_unspliced": 36,
                 "haplotype_variant": 18
               },
-              "rescued_isoforms": 55,
+              "rescued_isoforms": 91,
               "rescued_sqanti3_rules": {
                 "haplotype_deletion": {
                   "Artifact": 37
+                },
+                "haplotype_unspliced": {
+                  "Artifact": 31,
+                  "Isoform": 5
                 },
                 "haplotype_variant": {
                   "Artifact": 18
@@ -2373,10 +2781,10 @@
           "1kgp_unphased": {
             "arms": {
               "B1": {
-                "V": 35,
+                "V": 52,
                 "V_and_T": 12,
-                "V_rule": 97,
-                "V_rule_and_T": 29,
+                "V_rule": 135,
+                "V_rule_and_T": 30,
                 "contradicted_by_reads_by_label": {},
                 "created": {
                   "in_T_snv_class": 29,
@@ -2409,11 +2817,15 @@
                     "n": 2
                   },
                   "explained_here_only": 0,
-                  "found": 29,
+                  "found": 30,
                   "missed_by_state": {
-                    "no explaining variant in the call set": 4
+                    "no explaining variant in the call set": 5
                   },
-                  "n": 33
+                  "n": 35,
+                  "read_fit": {
+                    "found": 1,
+                    "n": 2
+                  }
                 },
                 "of_the_assembly_arm_unconfirmed": {
                   "by_kind_and_label": {
@@ -2422,7 +2834,7 @@
                       "n": 5
                     },
                     "deleted|same-canonical": {
-                      "explained_here_too": 38,
+                      "explained_here_too": 40,
                       "n": 140
                     },
                     "deleted|same-noncanonical": {
@@ -2436,28 +2848,52 @@
                     "deleted|unassessable": {
                       "explained_here_too": 1,
                       "n": 1
+                    },
+                    "unspliced|same-canonical": {
+                      "explained_here_too": 27,
+                      "n": 103
+                    },
+                    "unspliced|same-noncanonical": {
+                      "explained_here_too": 3,
+                      "n": 11
+                    },
+                    "unspliced|shifted-novel": {
+                      "explained_here_too": 3,
+                      "n": 20
                     }
                   },
-                  "explained_here_too": 65,
-                  "n": 232
+                  "explained_here_too": 100,
+                  "n": 366
                 },
-                "precision": 0.29896907216494845,
+                "precision": 0.2222222222222222,
                 "precision_ci": [
-                  0.21649484536082475,
-                  0.3917525773195876
+                  0.15555555555555556,
+                  0.2962962962962963
                 ],
-                "precision_in_rescued_isoforms": 0.34285714285714286,
-                "sensitivity": 0.32954545454545453,
+                "precision_in_rescued_isoforms": 0.23076923076923078,
+                "read_fit": {
+                  "in_T": 1,
+                  "n": 38,
+                  "other_by_label": {
+                    "same-canonical": 31,
+                    "same-noncanonical": 3,
+                    "shifted-novel": 3
+                  },
+                  "precision": 0.02631578947368421,
+                  "sensitivity_unspliced": 0.02040816326530612,
+                  "unspliced": 1
+                },
+                "sensitivity": 0.3409090909090909,
                 "sensitivity_ci": [
                   0.23863636363636365,
-                  0.42045454545454547
+                  0.4318181818181818
                 ]
               },
               "B2": {
-                "V": 35,
-                "V_and_T": 31,
-                "V_rule": 97,
-                "V_rule_and_T": 89,
+                "V": 52,
+                "V_and_T": 48,
+                "V_rule": 135,
+                "V_rule_and_T": 126,
                 "contradicted_by_reads_by_label": {},
                 "created": {
                   "in_T_snv_class": 31,
@@ -2484,18 +2920,22 @@
                     "n": 33
                   },
                   "deleted": {
-                    "found": 58,
+                    "found": 60,
                     "n": 222
                   },
-                  "explained_here_only": 0,
-                  "found": 89,
+                  "explained_here_only": 2,
+                  "found": 124,
                   "missed_by_state": {
-                    "a base at the motif unknown": 8,
+                    "a base at the motif unknown": 16,
                     "disrupted": 1,
-                    "no explaining variant in the call set": 142,
-                    "phase not given (unlinked)": 15
+                    "no explaining variant in the call set": 217,
+                    "phase not given (unlinked)": 31
                   },
-                  "n": 255
+                  "n": 389,
+                  "read_fit": {
+                    "found": 33,
+                    "n": 134
+                  }
                 },
                 "of_the_assembly_arm_unconfirmed": {
                   "by_kind_and_label": {
@@ -2514,38 +2954,55 @@
                     "deleted|unassessable": {
                       "explained_here_too": 2,
                       "n": 3
+                    },
+                    "unspliced|shifted-novel": {
+                      "explained_here_too": 1,
+                      "n": 2
                     }
                   },
-                  "explained_here_too": 5,
-                  "n": 10
+                  "explained_here_too": 6,
+                  "n": 12
                 },
-                "precision": 0.9175257731958762,
+                "precision": 0.9333333333333333,
                 "precision_ci": [
-                  0.865979381443299,
-                  0.9690721649484536
+                  0.8888888888888888,
+                  0.9703703703703703
                 ],
-                "precision_in_rescued_isoforms": 0.8857142857142857,
-                "sensitivity": 0.163003663003663,
+                "precision_in_rescued_isoforms": 0.9230769230769231,
+                "read_fit": {
+                  "in_T": 37,
+                  "n": 38,
+                  "other_by_label": {
+                    "shifted-novel": 1
+                  },
+                  "precision": 0.9736842105263158,
+                  "sensitivity_unspliced": 0.07414829659318638,
+                  "unspliced": 37
+                },
+                "sensitivity": 0.23076923076923078,
                 "sensitivity_ci": [
-                  0.1336996336996337,
-                  0.19413919413919414
+                  0.19597069597069597,
+                  0.2673992673992674
                 ]
               }
             },
             "summary": {
-              "V": 35,
-              "V_rule": 97,
+              "V": 52,
+              "V_rule": 135,
               "explained_junctions": {
                 "created": 35,
-                "deleted": 62
+                "deleted": 62,
+                "unspliced": 38
               },
               "held_phase_unknown": 0,
               "indels_applied_at_motifs": 167,
               "junction_phase": {
-                "phased": 44,
-                "unphased": 53
+                "phased": 58,
+                "unphased": 77
               },
-              "junctions_unlinked": 49,
+              "junctions_compared_with_the_reads": 11508,
+              "junctions_unlinked": 57,
+              "junctions_unspliced_on_a_haplotype": 38,
               "read_phase": {
                 "created": {
                   "NA": 14,
@@ -2554,16 +3011,25 @@
                 "deleted": {
                   "NA": 53,
                   "uninformative": 9
+                },
+                "unspliced": {
+                  "NA": 34,
+                  "uninformative": 4
                 }
               },
               "rescued_by_reason": {
                 "haplotype_deletion": 30,
+                "haplotype_unspliced": 22,
                 "haplotype_variant": 18
               },
-              "rescued_isoforms": 48,
+              "rescued_isoforms": 70,
               "rescued_sqanti3_rules": {
                 "haplotype_deletion": {
                   "Artifact": 30
+                },
+                "haplotype_unspliced": {
+                  "Artifact": 20,
+                  "Isoform": 2
                 },
                 "haplotype_variant": {
                   "Artifact": 18
@@ -2625,7 +3091,7 @@
           },
           "C_1kgp": {
             "max_rss_gb": 0.6,
-            "wall": "15:20.35"
+            "wall": "7:24.39"
           },
           "C_adjudicate": {
             "max_rss_gb": 0.6,
@@ -2633,7 +3099,7 @@
           },
           "C_vcf": {
             "max_rss_gb": 0.6,
-            "wall": "3:34.51"
+            "wall": "4:13.87"
           }
         },
         "firewall": {
@@ -2646,18 +3112,21 @@
         "rescued_discarded_by_rules_filter": 18,
         "rescued_isoforms": 18,
         "vcf_route": {
-          "V": 107,
-          "V_rule": 265,
+          "V": 161,
+          "V_rule": 401,
           "explained_junctions": {
             "created": 37,
-            "deleted": 229
+            "deleted": 229,
+            "unspliced": 136
           },
           "held_phase_unknown": 0,
           "indels_applied_at_motifs": 410,
           "junction_phase": {
-            "phased": 266
+            "phased": 402
           },
+          "junctions_compared_with_the_reads": 12565,
           "junctions_unlinked": 0,
+          "junctions_unspliced_on_a_haplotype": 179,
           "read_phase": {
             "created": {
               "NA": 15,
@@ -2670,17 +3139,31 @@
               "consistent": 20,
               "mixed": 3,
               "uninformative": 17
+            },
+            "unspliced": {
+              "NA": 118,
+              "consistent": 16,
+              "uninformative": 2
             }
           },
           "rescued_by_reason": {
             "haplotype_deletion": 126,
+            "haplotype_deletion;haplotype_unspliced": 1,
+            "haplotype_unspliced": 61,
             "haplotype_variant": 18
           },
-          "rescued_isoforms": 144,
+          "rescued_isoforms": 206,
           "rescued_sqanti3_rules": {
             "haplotype_deletion": {
               "Artifact": 124,
               "Isoform": 2
+            },
+            "haplotype_deletion;haplotype_unspliced": {
+              "Artifact": 1
+            },
+            "haplotype_unspliced": {
+              "Artifact": 56,
+              "Isoform": 5
             },
             "haplotype_variant": {
               "Artifact": 18
@@ -2692,7 +3175,7 @@
       }
     }
   },
-  "notes": "Unit = GRCh38 novel junction of arm A, labelled by where the SAME reads splice on the personal genome. T = same-canonical (non-canonical on GRCh38) + shifted-known + unspliced; T_core drops unspliced. On the assembly (B2) the reads of every unspliced junction cross the position with no gap (unspliced_junctions: none has a deletion operation of the intron's length), so the assembly lacks those bases; they are short (median 82 bp in HG03516) and 308/499 there are spliced on the SNV genome B1, which cannot carry a deletion. R_rule = junctions meeting the rescue's own criterion (what the axis sees); R = junctions inside isoforms that got the REFERENCE_BIAS verdict (needs ALL of the isoform's novel junctions explained, NIC/NNC only). The gap R_rule -> R (35 -> 13 in HG03516) is the all-junctions rule and the category pass-throughs, not the motif criterion. Precision misses (4/35 there) are junctions whose reads come from the non-canonical haplotype. Firewall: 0 rescues under unknown provenance in every individual.",
+  "notes": "Unit = GRCh38 novel junction of arm A, labelled by where the SAME reads splice on the personal genome. T = same-canonical (non-canonical on GRCh38) + shifted-known + unspliced; T_core drops unspliced. On the assembly (B2) the reads of every unspliced junction cross the position with no gap (unspliced_junctions: none has a deletion operation of the intron's length), so the assembly lacks those bases; they are short (median 82 bp in HG03516) and 308/499 there are spliced on the SNV genome B1, which cannot carry a deletion. R_rule = junctions meeting the rescue's own criterion (what the axis sees); R = junctions inside isoforms that got the REFERENCE_BIAS verdict (needs ALL of the isoform's novel junctions explained, NIC/NNC only). The gap R_rule -> R (35 -> 13 in HG03516) is the all-junctions rule and the category pass-throughs, not the motif criterion. Precision misses (4/35 there) are junctions whose reads come from the non-canonical haplotype. Firewall: 0 rescues under unknown provenance in every individual. vcf_route and call_sets: V_rule = the novel junctions the tool's junction table marks created (a canonical motif the reference lacks), deleted (a deletion equal to the intron) or unspliced (read_fit: a haplotype carries a deletion near the junction that is not equal to it, and the junction reads fit that haplotype's sequence without a gap), less those the reads' haplotype contradicts.",
   "protocol": "refbias_3way",
   "ruleset_version": "builtin-0.0.8",
   "scope": "hprc_r2_grch38_vs_personalized_pipelines",

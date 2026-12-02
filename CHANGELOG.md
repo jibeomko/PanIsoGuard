@@ -52,22 +52,25 @@ this project uses [Semantic Versioning](https://semver.org) (pre-1.0: minor/patc
   the rule trace). Both thresholds are in the new `[axis_variant]` section of the rules TOML.
 - On HG03516 and HG02717, with every call of the HPRC assembly as haploid VCFs and judged by
   where the same reads splice on that assembly ([benchmark/refbias_3way](benchmark/refbias_3way)):
-  255 of 265 and 171 of 179 junctions the axis explains are confirmed (precision 0.96), 47 % and
-  53 % of the junctions the assembly accounts for. 33 of 35 and 41 of 43 splice-site variant
-  junctions are found (31 and 38 with SNV-consensus FASTAs), 221 and 130 junctions equal a
-  deletion and are `unspliced` on the assembly, and the one junction the phasing benchmark
-  found contradicted is no longer counted by the tool. `REFERENCE_BIAS` isoforms: 144 and 108
-  (18 and 28 with the FASTAs).
+  389 of 401 and 235 of 244 junctions the axis explains are confirmed (precision 0.97 and
+  0.96), 71 % and 73 % of the junctions the assembly accounts for. 33 of 35 and 41 of 43
+  splice-site variant junctions are found (31 and 38 with SNV-consensus FASTAs), 221 and 130
+  junctions equal a deletion and are `unspliced` on the assembly, at 134 and 64 more the
+  junction reads fit a haplotype and the junction is `unspliced` on the assembly (2 and 1 that
+  fit are not: the reads splice at another junction there), and the one junction the phasing
+  benchmark found contradicted is no longer counted by the tool. `REFERENCE_BIAS` isoforms:
+  206 and 136 (18 and 28 with the FASTAs).
 - The same benchmark with a call set that does not come from the assembly: the 1000 Genomes
-  high-coverage short-read calls of the two people (`fetch_1kgp.sh`, stage `C_1kgp`). 96 of 103
-  and 85 of 90 explained junctions are confirmed (0.93 and 0.94); 18 % and 26 % of the
-  assembly's are found, 31 of 35 and 38 of 43 splice-site junctions and about a third of the
-  deletions, which short reads rarely call above 50 bp. With the phase removed from every
-  genotype, 89 of 97 and 82 of 87.
+  high-coverage short-read calls of the two people (`fetch_1kgp.sh`, stage `C_1kgp`). 148 of
+  156 and 110 of 116 explained junctions are confirmed (0.95); 27 % and 34 % of the assembly's
+  are found, 31 of 35 and 38 of 43 splice-site junctions and about a quarter of the junctions
+  that have no intron on the assembly: short reads rarely call a deletion above 50 bp, and
+  most of these junctions have no insertion or deletion in the call set to compare the reads
+  with. With the phase removed from every genotype, 126 of 135 and 100 of 105.
 - A third individual in the reference-bias benchmarks: HG00621 (CHS, East Asian; the first two
-  are West African). 121 of 127 junctions explained from the assembly's calls are confirmed
-  (0.95), 53 % of those the assembly accounts for, and 62 of 67 with its 1000 Genomes calls
-  (0.93, 27 %). The SNV scan finds 47 reference-bias junctions, all rescued and none falsely
+  are West African). 167 of 173 junctions explained from the assembly's calls are confirmed
+  (0.97), 73 % of those the assembly accounts for, and 79 of 85 with its 1000 Genomes calls
+  (0.93, 35 %). The SNV scan finds 47 reference-bias junctions, all rescued and none falsely
   (133 in the three individuals; [benchmark/refbias_cohort](benchmark/refbias_cohort)), and
   the read-haplotype check passes at 8 of 8 testable junctions (35 of 36 in all;
   [benchmark/refbias_phasing](benchmark/refbias_phasing)). The East Asian individual yields as
@@ -108,15 +111,15 @@ this project uses [Semantic Versioning](https://semver.org) (pre-1.0: minor/patc
   FLAIR's output (3.0 % with thresholds chosen on the truth) and as seldom as the verdict on
   IsoQuant's.
 - Three checks on the standard of [benchmark/refbias_3way](benchmark/refbias_3way), in the
-  envelope for all three individuals. 241 of the 243 junctions confirmed from the 1000 Genomes
-  calls are confirmed from the assembly's calls too. Of the 24 calls the assembly does not
-  confirm, 13 rest on a variant that the 1000 Genomes calls hold as well (9 of them
-  heterozygous splice-site variants whose reads come from the other haplotype). And at all 955
+  envelope for all three individuals. 334 of the 337 junctions confirmed from the 1000 Genomes
+  calls are confirmed from the assembly's calls too. Of the 27 calls the assembly does not
+  confirm, 15 are explained from the 1000 Genomes calls as well (9 of them heterozygous
+  splice-site variants whose reads come from the other haplotype). And at all 955
   junctions that the reads cross without an intron on the assembly they cross with no gap
   (`classify_junctions.py`, new column `n_unspliced_deletion_op`): the assembly lacks those
   bases, and none is an intron that the aligner wrote as a deletion, as the README had allowed.
-  435 equal a called deletion, 167 overlap one with other coordinates by 80 % or more, and for
-  353 the calls hold no deletion of that extent.
+  435 equal a called deletion, at 244 the junction reads fit a haplotype of the calls, and 276
+  are not explained (19 overlap a called deletion with other coordinates by 80 % or more).
 - One reference-bias junction followed through the three individuals
   ([benchmark/refbias_3way](benchmark/refbias_3way), `case.py`, envelope block `cases`). In
   HSD17B7 a variant at 19 % in the African samples of the 1000 Genomes panel (rs74116796)
@@ -126,7 +129,9 @@ this project uses [Semantic Versioning](https://semver.org) (pre-1.0: minor/patc
   filter discards the isoform as non-canonical.
 - Ruleset `builtin-0.0.8` (TOML `default-0.0.8`). Every tracked benchmark envelope was
   regenerated with the 0.1.1 binary: no verdict and no score of 0.1.0 changed; `refbias_3way`
-  gains the VCF arm and `chain_support` the read-share analysis.
+  gains the VCF arm and `chain_support` the read-share analysis. Junction reads are compared
+  with a haplotype only when `--bam` comes with a VCF that has insertions or deletions, which
+  among the tracked benchmarks is `refbias_3way`'s VCF arms alone.
 
 ### Changed
 - What a VCF leaves open stays unknown, never reference, in every way of writing it:

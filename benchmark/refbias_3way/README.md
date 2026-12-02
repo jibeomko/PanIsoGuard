@@ -26,7 +26,9 @@ full personalized-genome re-analysis of the same reads retains or discards. It a
 Expected shape of the result: with SNV-consensus FASTAs (arm C) the rescue should recover most
 of the **splice-dinucleotide SNV** class (that is what a FASTA in reference coordinates can
 carry) and none of the rest; with the assembly's calls as VCFs (arm C-VCF, 0.1.1) it also reads
-insertions and deletions at the motif and deletions equal to a junction. Arm B1 below isolates the first;
+insertions and deletions at the motif and deletions equal to a junction, and compares the
+junction reads with a haplotype that has an insertion or deletion next to the junction. Arm B1
+below isolates the first;
 the difference B2 - B1 measures the second. A sensitivity well below 100 % against the full
 personalized pipeline is the expected, reportable scope of the method, not a failure.
 
@@ -89,8 +91,8 @@ what the variant axis sees; `R` = novel junctions inside isoforms that got the
 `REFERENCE_BIAS` verdict (the verdict needs every novel junction of the isoform explained,
 and only NIC/NNC isoforms are adjudicated). `R_unknown` (provenance `unknown`) must be
 empty: the firewall check. For arm C-VCF the sets are read from the tool's own junction table:
-`V_rule` = novel junctions it reports as `created` or `deleted` and that the junction reads do
-not contradict (`read_phase`), `V` = those inside `REFERENCE_BIAS` isoforms.
+`V_rule` = novel junctions it reports as `created`, `deleted` or `unspliced` and that the
+junction reads do not contradict (`read_phase`), `V` = those inside `REFERENCE_BIAS` isoforms.
 
 ## Metrics
 
@@ -174,11 +176,13 @@ there and so shows the same gap as GRCh38. On the assembly the reads cross every
 positions with no gap: not one unspliced read (6,991 in HG03516) has a deletion operation of
 the intron's length there (column `n_unspliced_deletion_op`), so the assembly lacks those
 bases at all 499 junctions and the GRCh38 pipeline reports a difference between the two
-genomes as an intron. 221 of them equal a deletion in the assembly's own calls (the VCF arm
-below); the others are written differently in the calls or are not in them
+genomes as an intron. 221 of them equal a deletion in the assembly's own calls, and at 134 more
+the junction reads fit a haplotype of those calls without a gap (the VCF arm below); the other
+144 are written differently in the calls or are not in them
 ([three checks](#three-checks-on-the-standard)). `T_core` keeps to the classes that do not
 depend on how a deletion is written.
-HG02717 shows the same (271 on B2, 21 on B1; 130 equal a deletion).
+HG02717 shows the same (271 on B2, 21 on B1; 130 equal a deletion, 64 more are found from the
+reads).
 
 ### Rule level and verdict level
 
@@ -219,18 +223,19 @@ an insertion or deletion, so it cannot label these):
 | | HG03516 | HG02717 |
 |---|---:|---:|
 | `T` on B2 (SNV class + shifted-known + unspliced) | 35 + 12 + 499 = 546 | 43 + 10 + 271 = 324 |
-| junctions the haplotypes explain: `created` / `deleted` | 37 / 229 | 45 / 135 |
+| junctions the haplotypes explain: `created` / `deleted` / `unspliced` (from the reads) | 37 / 229 / 136 | 45 / 135 / 65 |
 | of them contradicted by the junction reads | 1 | 1 |
-| `V_rule` | 265 | 179 |
-| `V_rule and T` | 255 | 171 |
-| precision (95 % CI) | 0.962 (0.94-0.98) | 0.955 (0.92-0.98) |
-| sensitivity over `T` (95 % CI) | 0.467 (0.42-0.51) | 0.528 (0.48-0.59) |
+| `V_rule` | 401 | 244 |
+| `V_rule and T` | 389 | 235 |
+| precision (95 % CI) | 0.970 (0.95-0.99) | 0.963 (0.94-0.98) |
+| sensitivity over `T` (95 % CI) | 0.712 (0.67-0.75) | 0.725 (0.68-0.77) |
 | `created`: in the SNV class / all | 33 / 36 = 0.917 | 41 / 45 = 0.911 |
 | SNV-class junctions found | 33 / 35 = 0.943 | 41 / 43 = 0.953 |
 | `deleted`: `unspliced` on B2 / all | 221 / 229 = 0.965 | 130 / 134 = 0.970 |
-| `unspliced` junctions found | 221 / 499 = 0.443 | 130 / 271 = 0.480 |
-| `V` (junctions in `REFERENCE_BIAS` isoforms) | 107 (144 isoforms) | 81 (108 isoforms) |
-| `V and T` | 105 = 0.981 | 78 = 0.963 |
+| found from the reads: `unspliced` on B2 / all | 134 / 136 = 0.985 | 64 / 65 = 0.985 |
+| `unspliced` junctions of B2 found | 355 / 499 = 0.711 | 194 / 271 = 0.716 |
+| `V` (junctions in `REFERENCE_BIAS` isoforms) | 161 (206 isoforms) | 108 (136 isoforms) |
+| `V and T` | 159 = 0.988 | 105 = 0.972 |
 
 - **The motif class.** Two more SNV-class junctions per individual than the FASTA route
   (33 and 41 against 31 and 38 on B2): one made canonical by a 1-2 bp insertion or deletion
@@ -257,14 +262,31 @@ an insertion or deletion, so it cannot label these):
   label for them says only that B1 has GRCh38's sequence there. The other 278 and 141
   `unspliced` junctions have no equal deletion in the call set, although the reads cross them
   with no gap on the assembly too ([three checks](#three-checks-on-the-standard)).
-- **Verdicts.** 144 and 108 isoforms are `REFERENCE_BIAS` (18 and 28 with the FASTAs): 126 and
-  80 by `haplotype_deletion`, 18 and 28 by `haplotype_variant`. SQANTI3's rules filter in arm A
-  discards 142 and 104 of them (all of the `haplotype_variant` ones; 124 of 126 and 76 of 80 of
-  the deletions).
+- **Junctions the reads explain.** Where no called deletion equals the intron but a haplotype
+  of the calls has an insertion or deletion within 100 bases of it, the tool compares each
+  junction read with that haplotype's sequence, without a gap, and with the same stretch with
+  the gap. A haplotype explains the junction when at least 2 reads are compared with it and
+  80 % of them are within 3 edits of it and nearer to it than to either sequence with the gap.
+  136 and 65 junctions are `unspliced` in the tool's table this way, and 134 and 64 of them are
+  `unspliced` on the assembly. The three others are `shifted-novel` there, the reads splice at
+  another unannotated junction: chr7:1,089,401-1,089,432 in both individuals and
+  chr1:24,799,645-24,800,043 in HG03516, with 2 to 4 reads each. With these, 355 of 499 and 194
+  of 271 junctions of the class are found (71 % and 72 %). The `created` and `deleted` junctions
+  are the ones the tool reported before it compared the reads, and the only isoforms whose
+  verdict differs are the 62 and 28 that became `REFERENCE_BIAS` (49 and 20 were `UNCONFIRMED`,
+  9 and 2 `UNRESOLVED`, 4 and 6 `NOVEL_PROBABLE`). Where one haplotype of two holds the reads
+  and at least 3 reads can be assigned by the person's other heterozygous sites, they come
+  from that haplotype at 16 of 16 and 6 of 6 junctions.
+- **Verdicts.** 206 and 136 isoforms are `REFERENCE_BIAS` (18 and 28 with the FASTAs): 126 and
+  80 by `haplotype_deletion`, 61 and 26 by `haplotype_unspliced`, 1 and 2 by both, 18 and 28 by
+  `haplotype_variant`. SQANTI3's rules filter in arm A discards 199 and 129 of them (all of the
+  `haplotype_variant` ones; 124 of 126 and 76 of 80 of the deletions; 56 of 61 and 23 of 26 of
+  those found from the reads).
 - **Not seen.** `shifted-known` (12 and 10: the reads use an annotated junction at another
   position in the person) stays out of reach: 1 of them equals a deletion, the rest need the
   alignment on the personal genome.
-- **Cost.** One run, genome-wide with `--bam` and the two VCFs: 3.6 and 5.9 min, 0.6 GB.
+- **Cost.** One run, genome-wide with `--bam` and the two VCFs: 4.2 and 6.4 min, 0.6 GB
+  (comparing the reads adds 5-13 % of CPU time).
 
 ### With a call set that does not come from the assembly: 1000 Genomes short reads (0.1.1)
 
@@ -281,55 +303,70 @@ assembly (B2).
 
 | | HG03516: assembly calls | 1000 Genomes, phased | phase removed | HG02717: assembly calls | 1000 Genomes, phased | phase removed |
 |---|---:|---:|---:|---:|---:|---:|
-| `V_rule` (junctions explained, not contradicted by the reads) | 265 | 103 | 97 | 179 | 90 | 87 |
-| `V_rule and T` | 255 | 96 | 89 | 171 | 85 | 82 |
-| precision (95 % CI) | 0.962 (0.94-0.98) | 0.932 (0.88-0.97) | 0.918 (0.87-0.97) | 0.955 (0.92-0.98) | 0.944 (0.89-0.99) | 0.943 (0.90-0.99) |
-| sensitivity over `T` (95 % CI) | 47 % (42-51 %) | 18 % (14-21 %) | 16 % (13-19 %) | 53 % (48-59 %) | 26 % (22-31 %) | 25 % (21-30 %) |
+| `V_rule` (junctions explained, not contradicted by the reads) | 401 | 156 | 135 | 244 | 116 | 105 |
+| `V_rule and T` | 389 | 148 | 126 | 235 | 110 | 100 |
+| precision (95 % CI) | 0.970 (0.95-0.99) | 0.949 (0.91-0.98) | 0.933 (0.89-0.97) | 0.963 (0.94-0.98) | 0.948 (0.91-0.99) | 0.952 (0.90-0.99) |
+| sensitivity over `T` (95 % CI) | 71 % (67-75 %) | 27 % (23-31 %) | 23 % (20-27 %) | 73 % (68-77 %) | 34 % (29-39 %) | 31 % (26-36 %) |
 | splice-site class found | 33 / 35 | 31 / 35 | 31 / 35 | 41 / 43 | 38 / 43 | 37 / 43 |
-| `unspliced` found | 221 / 499 | 65 / 499 | 58 / 499 | 130 / 271 | 47 / 271 | 45 / 271 |
-| novel junctions left `unlinked` | 0 | 0 | 49 | 0 | 0 | 25 |
-| `REFERENCE_BIAS` isoforms (variant / deletion) | 144 (18 / 126) | 55 (18 / 37) | 48 (18 / 30) | 108 (28 / 80) | 65 (25 / 40) | 64 (25 / 39) |
+| `unspliced` found: an equal deletion + from the reads, of all | 221 + 134 / 499 | 65 + 52 / 499 | 58 + 37 / 499 | 130 + 64 / 271 | 47 + 25 / 271 | 45 + 18 / 271 |
+| novel junctions left `unlinked` | 0 | 0 | 57 | 0 | 0 | 30 |
+| `REFERENCE_BIAS` isoforms (variant / deletion / reads / deletion and reads) | 206 (18 / 126 / 61 / 1) | 91 (18 / 37 / 36 / 0) | 70 (18 / 30 / 22 / 0) | 136 (28 / 80 / 26 / 2) | 77 (25 / 40 / 12 / 0) | 71 (25 / 39 / 7 / 0) |
 
-- **What it calls is as often right.** 96 of 103 and 85 of 90 junctions are confirmed on the
-  assembly (precision 0.93 and 0.94, against 0.96 and 0.96 with the assembly's own calls; the
+- **What it calls is as often right.** 148 of 156 and 110 of 116 junctions are confirmed on the
+  assembly (precision 0.95 and 0.95, against 0.97 and 0.96 with the assembly's own calls; the
   intervals overlap). The junctions outside `T` are the same kind as before:
-  `same-noncanonical` in the person, or not assessable on the assembly.
+  `same-noncanonical` in the person, or not assessable on the assembly, and
+  chr7:1,089,401-1,089,432 in both individuals, which the reads explain here as well.
 - **The splice-site class is nearly all there.** 31 of 35 and 38 of 43 are found
   (33 and 41 with the assembly's calls).
 - **Most deletions are not.** Of the junctions that equal a deletion in the assembly's calls,
-  64 of 222 and 47 of 130 are found, and the share falls with length:
+  69 of 222 and 51 of 130 are found (5 and 4 of them from the reads, where the call set writes
+  the deletion with other coordinates), and the share falls with length:
 
 | length of the junction | HG03516: found | no deletion in the call set | a deletion with other coordinates, overlap ≥ 80 % | other | HG02717: found | no deletion in the call set | other coordinates, overlap ≥ 80 % | other |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| under 50 bp | 52 / 89 | 30 | 1 | 6 | 40 / 65 | 18 | 2 | 5 |
-| 50-99 bp | 10 / 45 | 29 | 3 | 3 | 6 / 24 | 12 | 5 | 1 |
+| under 50 bp | 56 / 89 | 30 | 0 | 3 | 44 / 65 | 18 | 0 | 3 |
+| 50-99 bp | 11 / 45 | 29 | 3 | 2 | 6 / 24 | 12 | 5 | 1 |
 | 100-299 bp | 1 / 38 | 30 | 6 | 1 | 1 / 24 | 20 | 2 | 1 |
 | 300 bp or more | 1 / 50 | 18 | 28 | 3 | 0 / 17 | 4 | 10 | 3 |
 
-  Under 50 bp the tool finds 6 in 10. Above that the call set mostly has no deletion there
+  Under 50 bp the tool finds 6 to 7 in 10. Above that the call set mostly has no deletion there
   (107 and 54 junctions over all lengths). Where it has one, usually a `<DEL>` from an SV
-  caller, its coordinates differ from the junction's (38 and 19 overlap it by 80 % or more,
-  some by 2 bp): the tool asks for a deletion equal to the intron, and it gives no credit to
-  one that is nearly so. So overall sensitivity is 18 % and 26 % of `T`, against 47 % and 53 %.
-- **At 13 and 9 of the missed junctions the motif is not evaluable.** 8 and 7 have a `<DEL>` of
-  the call set at the junction that is not equal to it: a deletion that starts at the exon
-  boundary and is longer than the 64 bp read on either side leaves no base to read on that
-  haplotype. At the other 5 and 2 the call set writes the region as a cluster of small records.
-- **Without phase little changes.** With every genotype unphased, 89 of 97 and 82 of 87 are
-  confirmed. 49 and 25 novel junctions are `unlinked` (two heterozygous records near the
-  junction whose relation the file does not give), which costs 15 and 10 of the assembly arm's
-  junctions; 1 isoform is held for `haplotype_phase_unknown`. The read-haplotype check needs
-  phased sites, so it reports `uninformative` throughout and the one contradicted junction is
-  counted.
-- **Verdicts.** 55 and 65 isoforms are `REFERENCE_BIAS` (48 and 64 unphased); SQANTI3's rules
-  filter discards 55 and 62 of them.
+  caller, its extent differs from the junction's (37 and 17 overlap it by 80 % or more). Such
+  a deletion counts only when the junction reads fit the haplotype that carries it within 3
+  edits, and a `<DEL>` whose length is off by more does not: at chr1:116,535,553-116,535,874
+  the assembly's calls have a deletion of 321 bases and the short-read calls a `<DEL>` of 304,
+  and none of the 72 junction reads of HG03516 fits it.
+- **The reads explain fewer junctions than with the assembly's calls.** 53 and 26 junctions are
+  `unspliced` in the tool's table (136 and 65 with the assembly's calls), and 52 and 25 of them
+  are `unspliced` on the assembly. Of the `unspliced` junctions left unexplained, 272 of 382
+  and 139 of 199 have no insertion or deletion of the call set inside the stretch the reads
+  are compared over, so there is no haplotype to compare them with; at 89 and 50 a haplotype
+  is compared and no read fits it. So overall sensitivity is 27 % and 34 % of `T`, against
+  71 % and 73 %.
+- **At 20 and 19 of the junctions confirmed with the assembly's calls a base at the motif is
+  unknown.** The call set has a `<DEL>` at the junction that is not equal to it (a deletion that
+  starts at the exon boundary and is longer than the 64 bp read on either side leaves no base
+  to read on that haplotype), or it writes the region as a cluster of small records.
+- **Without phase.** With every genotype unphased, 126 of 135 and 100 of 105 are confirmed. 57
+  and 30 novel junctions are `unlinked` (two heterozygous records near the junction, or under
+  its reads, whose relation the file does not give), which costs 31 and 17 of the assembly
+  arm's junctions; 1 isoform is held for `haplotype_phase_unknown`. Among the `unlinked` ones
+  are 15 and 8 junctions that the reads explain with the phased file: two or more unlinked
+  records lie under the reads, whether a haplotype fits depends on how they are arranged, and
+  the tool does not take the reads as evidence for an arrangement. All 15 and 7 of the 8 are
+  `unspliced` on the assembly. The read-haplotype check needs phased sites, so it reports
+  `uninformative` throughout and the one contradicted junction is counted.
+- **Verdicts.** 91 and 77 isoforms are `REFERENCE_BIAS` (70 and 71 unphased); SQANTI3's rules
+  filter discards 86 and 73 of them.
 
 So with the variant calls a WGS study has, the axis keeps its precision and its splice-site
-class, and finds about a third of the deletions an assembly shows. Two things would raise that
-and are not done: accepting a deletion that is nearly, not exactly, the intron (it would have to
-be weighed against the exactness the verdict rests on), and reading a haplotype's motif across
-a long deletion that is not the intron. The two runs of `C_1kgp` took 15 min (HG03516) and
-20 min (HG02717) in all, 0.6 GB.
+class, and finds a quarter of the `unspliced` class (117 of 499 and 72 of 271), against seven
+in ten with the assembly's calls. What limits it is the call set: most of these junctions have
+no insertion or deletion in it at all. Two things would raise the share and are not done: a
+tolerance for the extent of a `<DEL>` (it would have to be weighed against the exactness the
+verdict rests on), and reading a haplotype's motif across a long deletion that is not the
+intron. The two runs of `C_1kgp` took 7.4 min (HG03516) and 12.1 min (HG02717) in all, 0.6 GB.
 
 ### Isoform level, firewall, and what the rescue changes for a user
 
@@ -369,7 +406,7 @@ with `circularity_flag`.
 | B2 | IsoQuant | 22 min (resumed after an OOM kill next to B1) | 5.9 GB | 1 h 37 min | 17 GB |
 | B2 | SQANTI3 | 8.9 min | 9.5 GB | 3.7 min | 9.4 GB |
 | C | `adjudicate` × 3 provenance runs, genome-wide with `--bam` | 10.9 min | 0.6 GB | 18.0 min | 0.6 GB |
-| C-VCF | `adjudicate`, one run with `--bam` and the two haploid VCFs | 3.6 min | 0.6 GB | 5.9 min | 0.6 GB |
+| C-VCF | `adjudicate`, one run with `--bam` and the two haploid VCFs | 4.2 min | 0.6 GB | 6.4 min | 0.6 GB |
 
 HG03516's B1 and B2 ran partly concurrently, so its walls are upper bounds; HG02717 ran
 sequentially (B1 7.0 h, B2 6.9 h end to end). The personalized pipelines cost 7-12 h and
@@ -419,27 +456,27 @@ With variant calls as VCFs, against the assembly arm B2 (`T` = 36 + 7 + 185 = 22
 
 | | assembly calls | 1000 Genomes, phased | phase removed |
 |---|---:|---:|---:|
-| junctions the haplotypes explain: `created` / `deleted` | 40 / 87 | 38 / 29 | 38 / 28 |
-| `V_rule` (not contradicted by the reads) | 127 | 67 | 66 |
-| `V_rule and T` | 121 | 62 | 61 |
-| precision (95 % CI) | 0.953 (0.91-0.98) | 0.925 (0.87-0.99) | 0.924 (0.86-0.98) |
-| sensitivity over `T` (95 % CI) | 53 % (46-60 %) | 27 % (22-33 %) | 27 % (21-33 %) |
+| junctions the haplotypes explain: `created` / `deleted` / `unspliced` (from the reads) | 40 / 87 / 46 | 38 / 29 / 18 | 38 / 28 / 14 |
+| `V_rule` (not contradicted by the reads) | 173 | 85 | 80 |
+| `V_rule and T` | 167 | 79 | 74 |
+| precision (95 % CI) | 0.965 (0.94-0.99) | 0.929 (0.87-0.98) | 0.925 (0.86-0.97) |
+| sensitivity over `T` (95 % CI) | 73 % (68-79 %) | 35 % (29-41 %) | 32 % (27-39 %) |
 | splice-site class found | 35 / 36 | 34 / 36 | 34 / 36 |
-| `unspliced` found | 84 / 185 | 27 / 185 | 26 / 185 |
-| novel junctions left `unlinked` | 0 | 0 | 12 |
-| `REFERENCE_BIAS` isoforms (variant / deletion) | 88 (26 / 62) | 49 (25 / 24) | 49 (25 / 24) |
-| of them discarded by SQANTI3's rules filter | 85 | 47 | 47 |
+| `unspliced` found: an equal deletion + from the reads, of all | 84 + 46 / 185 | 27 + 17 / 185 | 26 + 13 / 185 |
+| novel junctions left `unlinked` | 0 | 0 | 13 |
+| `REFERENCE_BIAS` isoforms (variant / deletion / reads) | 114 (26 / 62 / 26) | 64 (25 / 24 / 15) | 61 (25 / 24 / 12) |
+| of them discarded by SQANTI3's rules filter | 108 | 61 | 58 |
 
 | length of the junction | found with the 1000 Genomes calls | no deletion in the call set | a deletion with other coordinates, overlap ≥ 80 % | other |
 |---|---:|---:|---:|---:|
-| under 50 bp | 22 / 41 | 14 | 0 | 5 |
+| under 50 bp | 25 / 41 | 14 | 0 | 2 |
 | 50-99 bp | 5 / 21 | 13 | 1 | 2 |
 | 100-299 bp | 0 / 16 | 13 | 2 | 1 |
 | 300 bp or more | 0 / 8 | 3 | 5 | 0 |
 
-- **The same picture.** 121 of 127 junctions explained from the assembly's calls are confirmed
-  (0.95; 0.96 and 0.96 in the first two), 53 % of those the assembly accounts for (47 % and
-  53 %). With the person's 1000 Genomes calls, 62 of 67 (0.93) and 27 % (18 % and 26 %). On
+- **The same picture.** 167 of 173 junctions explained from the assembly's calls are confirmed
+  (0.97; 0.97 and 0.96 in the first two), 73 % of those the assembly accounts for (71 % and
+  73 %). With the person's 1000 Genomes calls, 79 of 85 (0.93) and 35 % (27 % and 34 %). On
   chr22, 99.1 % of the call set's SNV alleles are in the assembly's calls.
 - **The splice-site class.** 35 of 36 with the assembly's calls and 34 with the short-read
   calls; with the FASTAs 35 of 36 on B1 at the rule level. As isoform verdicts 19 of 36: 13
@@ -447,17 +484,23 @@ With variant calls as VCFs, against the assembly arm B2 (`T` = 36 + 7 + 185 = 22
   that are not adjudicated, 1 is a criterion miss. `R minus T` is one junction
   (chr12:68,312,533-68,313,508, `same-noncanonical` in the person).
 - **Deletions.** 87 novel junctions equal a deletion in the assembly's calls and 84 of them
-  are `unspliced` on the assembly (of 185 in that class). The short-read call set shows 27 of
-  the 86 confirmed ones: 22 of 41 under 50 bp, 5 of 45 above.
+  are `unspliced` on the assembly (of 185 in that class). With the short-read call set 30 of
+  the 86 confirmed ones are found: 25 of 41 under 50 bp (3 of them from the reads), 5 of 45
+  above.
+- **Junctions the reads explain.** At 46 more junctions the reads fit a haplotype of the
+  assembly's calls without a gap, and all 46 are `unspliced` on the assembly: 130 of 185 in
+  that class are found. With the short-read calls 18, of which 17 are `unspliced` on the
+  assembly and 1 cannot be assessed there.
 - **The reads' haplotype.** No junction is contradicted. Where one haplotype explains the
   junction and at least 3 reads can be assigned, they come from that haplotype at 9 of 9
-  `created` and 15 of 15 `deleted` junctions.
-- **Without phase.** 61 of 66 confirmed; 12 novel junctions are `unlinked`, which costs 1 of
-  the assembly arm's junctions.
-- **Verdicts and firewall.** 88 isoforms are `REFERENCE_BIAS` with the assembly's calls (26 by
-  `haplotype_variant`, 62 by `haplotype_deletion`); SQANTI3's rules filter discards 85. With
-  the FASTAs 22, all of them discarded by that filter; 22 rescued under `wgs` provenance, 0
-  under `unknown`.
+  `created`, 15 of 15 `deleted` and 5 of 5 `unspliced` junctions.
+- **Without phase.** 74 of 80 confirmed; 13 novel junctions are `unlinked`, which costs 5 of
+  the assembly arm's junctions. 4 of the `unlinked` ones are junctions the reads explain with
+  the phased file.
+- **Verdicts and firewall.** 114 isoforms are `REFERENCE_BIAS` with the assembly's calls (26 by
+  `haplotype_variant`, 62 by `haplotype_deletion`, 26 by `haplotype_unspliced`); SQANTI3's
+  rules filter discards 108. With the FASTAs 22, all of them discarded by that filter; 22
+  rescued under `wgs` provenance, 0 under `unknown`.
 - **Ancestry.** The splice-site class is as large as in the two West African individuals (36
   against 35 and 43). The deletion class is smaller (84 against 221 and 130), as is the number
   of novel junctions arm A reports (12,409 against 21,099 and 16,014).
@@ -470,8 +513,8 @@ With variant calls as VCFs, against the assembly arm B2 (`T` = 36 + 7 + 185 = 22
 | B1 | build, minimap2, IsoQuant, SQANTI3 | 0.7 min, 7 h 15 min, 2 h 25 min, 5.6 min | 37 GB |
 | B2 | asm5 PAF, liftoff, build, minimap2, IsoQuant, SQANTI3 | 24 min, 55 min, 1.1 min, 5 h 25 min, 1 h 51 min, 5.6 min | 78 GB |
 | C | `adjudicate` × 3 provenance runs | 16.7 min | 0.6 GB |
-| C-VCF | `adjudicate`, the two haploid VCFs | 5.1 min | 0.6 GB |
-| C-1kGP | `adjudicate` × 2 (phased, phase removed) | 11.0 min | 0.6 GB |
+| C-VCF | `adjudicate`, the two haploid VCFs | 5.4 min | 0.6 GB |
+| C-1kGP | `adjudicate` × 2 (phased, phase removed) | 10.4 min | 0.6 GB |
 
 B2 and B1 ran one after the other: 8.7 h and 9.8 h end to end. The June IsoQuant run of arm A
 had stopped before it wrote its models, so arm A's IsoQuant was run again; the 1000 Genomes
@@ -483,45 +526,51 @@ All three individuals, against the assembly (B2); `score.py` writes them into th
 
 | | HG03516 | HG02717 | HG00621 | all |
 |---|---:|---:|---:|---:|
-| confirmed junctions, the assembly's calls | 255 | 171 | 121 | 547 |
-| confirmed junctions, 1000 Genomes calls | 96 | 85 | 62 | 243 |
-| confirmed from both call sets | 95 | 85 | 61 | 241 |
-| confirmed from the 1000 Genomes calls only | 1 | 0 | 1 | 2 |
-| called from the assembly's calls, not confirmed | 10 | 8 | 6 | 24 |
-| of them, the variant is in the 1000 Genomes calls too | 5 | 4 | 4 | 13 |
+| confirmed junctions, the assembly's calls | 389 | 235 | 167 | 791 |
+| confirmed junctions, 1000 Genomes calls | 148 | 110 | 79 | 337 |
+| confirmed from both call sets | 145 | 110 | 79 | 334 |
+| confirmed from the 1000 Genomes calls only | 3 | 0 | 0 | 3 |
+| called from the assembly's calls, not confirmed | 12 | 9 | 6 | 27 |
+| of them, explained from the 1000 Genomes calls too | 6 | 5 | 4 | 15 |
 | `unspliced` junctions | 499 | 271 | 185 | 955 |
 | of them, the reads cross with no gap on the assembly | 499 | 271 | 185 | 955 |
 | equal to a deletion in the assembly's calls (explained) | 221 | 130 | 84 | 435 |
-| a called deletion with other coordinates overlaps 80 % or more | 91 | 39 | 37 | 167 |
-| no called deletion of that extent | 187 | 102 | 64 | 353 |
+| the junction reads fit a haplotype of the assembly's calls (explained) | 134 | 64 | 46 | 244 |
+| not explained: a called deletion with other coordinates overlaps 80 % or more | 11 | 3 | 5 | 19 |
+| not explained: no called deletion of that extent | 133 | 74 | 50 | 257 |
 
 - **Two sources of DNA on the same junctions.** The 1000 Genomes calls do not come from the
-  assembly. 241 of the 243 junctions they confirm are confirmed from the assembly's calls as
-  well (`of_the_assembly_arm_confirmed`): 103 splice-site junctions and 138 deletions. For
-  those 241 an error of the assembly would have to be repeated by short-read calls of the same
-  person.
-- **The 24 calls the assembly does not confirm** (`of_the_assembly_arm_unconfirmed`). In 13
-  the 1000 Genomes calls hold the variant too, so the variant is not an artifact of the
+  assembly. 334 of the 337 junctions they confirm are confirmed from the assembly's calls as
+  well (`of_the_assembly_arm_confirmed`): 103 splice-site junctions, 150 that equal a deletion
+  in the assembly's calls and 81 that the reads explain with them. For those 334 an error of
+  the assembly would have to be repeated by short-read calls of the same person.
+- **The 27 calls the assembly does not confirm** (`of_the_assembly_arm_unconfirmed`). 15 are
+  explained from the 1000 Genomes calls too, so the variant is not an artifact of the
   assembly: 9 are heterozygous splice-site variants whose junction reads sit at a still
   non-canonical intron on the assembly, that is, reads of the other haplotype, at junctions
   with no read that a heterozygous site assigns; 4 are deletions whose reads cannot be
-  assessed on the assembly. In the other 11 only the assembly's calls hold the variant: at 7
-  the reads splice at another intron nearby (one in the IGK locus, two in the FCGR locus), at
-  3 a deletion on one haplotype equals an intron that the reads splice at on the other, and 1
-  is not assessable. A second assembly or the DNA reads would be needed to say more about
-  those 11; neither was examined.
+  assessed on the assembly; 2 are chr7:1,089,401-1,089,432 in the two individuals where the
+  reads fit a haplotype and splice at another junction on the assembly. In the other 12 only
+  the assembly's calls hold the variant: at 8 the reads splice at another intron nearby (one
+  in the IGK locus, two in the FCGR locus, and chr1:24,799,645-24,800,043 in HG03516, where 2
+  reads fit a haplotype), at 3 a deletion on one haplotype equals an intron that the reads
+  splice at on the other, and 1 is not assessable. A second assembly or the DNA reads would be
+  needed to say more about those 12; neither was examined.
 - **The deletions not found.** Every `unspliced` junction is a place where the assembly lacks
   the bases (`unspliced_junctions`: no read with a deletion operation of the intron's length),
   so none is an intron that the aligner wrote as a deletion. The tool explains a junction when
-  a called deletion equals it, wherever the reference lets that deletion be written: 435 of
-  955. For 167 more the calls hold a deletion with other coordinates that overlaps the
-  junction by 80 % or more, and for 353 no deletion of that extent
-  (`unspliced_junctions_by_length`). Why the calls and the reads differ at those junctions is
-  not broken down in the envelope. One of them, looked at by hand: at
-  chr11:43,855,769-43,855,894 in HG03516 the reads carry a 443-base insertion next to the
-  126-base gap on GRCh38 and are continuous on the assembly, so the person has other sequence
-  there and no single deletion equals the gap. The share explained falls with
-  length, from 55 % under 50 bp to 38 % at 300 bp or more in HG03516.
+  a called deletion equals it, wherever the reference lets that deletion be written (435 of
+  955), or when the junction reads fit a haplotype of the calls that has an insertion or
+  deletion next to it (244 more). Of the 276 left, the calls hold a deletion with other
+  coordinates that overlaps the junction by 80 % or more at 19 and no deletion of that extent
+  at 257 (`unspliced_junctions_by_length`). In the tool's junction tables, 74 of the 276 have
+  no insertion or deletion of the calls inside the stretch the reads are compared over, at 31
+  fewer than 2 reads can be compared, at 156 no compared read fits a haplotype and at 15 some
+  fit but under 80 %. One the reads now explain: at chr11:43,855,769-43,855,894 in HG03516
+  the reads carry a 443-base insertion next to the 126-base gap on GRCh38 and are continuous
+  on the assembly, so the person has other sequence there and no single deletion equals the
+  gap; 144 of 167 compared reads fit the haplotype. The share explained falls with length,
+  from 86 % under 50 bp to 55 % at 300 bp or more in HG03516.
 
 ## One junction followed through: HSD17B7
 
