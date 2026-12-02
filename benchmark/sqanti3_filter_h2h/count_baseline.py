@@ -19,7 +19,7 @@ whole-chain read carries every intron of the chain at exact coordinates in one a
 import argparse, csv, datetime, json, os, random, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from score_h2h import build_labels, load, metrics  # noqa: E402
+from score_h2h import at_share, band, build_labels, hold_frontier, load, metrics, pig_decisions, point, risk  # noqa: E402
 
 THRESHOLDS = (3, 5, 10, 20)
 
@@ -44,14 +44,32 @@ def write_fl(cls, counts, out):
 def summary(m): return {"TP": m["tp"], "FP": m["fp"], "prec": round(m["prec"], 3), "rec": round(m["rec"], 3), "auprc": round(m["auprc"], 3)}
 
 
-def precision_at_recall(score, ids, label, recall):
-    """Precision of the ranking at the loosest threshold that still gives at most `recall`."""
-    n_pos = sum(label[t] == "genuine_novel" for t in ids); best = None
+def around(score, ids, label, target, of):
+    """The two thresholds of a count around a target it cannot hit exactly (counts are tied): the loosest that
+    stays below it and the tightest that reaches it. `of` is "rec", the share of the genuine isoforms kept, or
+    "coverage", the share of all isoforms kept."""
+    n_pos = sum(label[t] == "genuine_novel" for t in ids); out = {}
     for thr in sorted({score[t] for t in ids}, reverse=True):
         kept = [t for t in ids if score[t] >= thr]; tp = sum(label[t] == "genuine_novel" for t in kept)
-        if tp / n_pos > recall: break
-        best = {"threshold": thr, "TP": tp, "FP": len(kept) - tp, "prec": round(tp / len(kept), 3), "rec": round(tp / n_pos, 3)}
-    return best
+        row = {"threshold": thr, "TP": tp, "FP": len(kept) - tp, "prec": round(tp / len(kept), 3), "rec": round(tp / n_pos, 3),
+               "coverage": round(len(kept) / len(ids), 3), "selective_risk": round((len(kept) - tp) / len(kept), 3)}
+        if (tp / n_pos if of == "rec" else len(kept) / len(ids)) >= target: out["at_or_above"] = row; break
+        out["below"] = row
+    return out
+
+
+def holding(score, pig, ids, label, resamples):
+    """A count that may hold against PanIsoGuard at the share PanIsoGuard decides: the count's two thresholds
+    around that share, and the best pair of thresholds chosen on the truth."""
+    def ci(dec):
+        d = sorted(risk(pig, r, label) - risk(dec, r, label) for r in resamples)
+        return [round(d[int(0.025 * len(d))], 3), round(d[int(0.975 * len(d)) - 1], 3)]
+    front = hold_frontier(score, ids, label); best = at_share(front, len(ids), len(pig) / len(ids))
+    out = {"best_thresholds_on_truth_at_the_share_of_PIG+bam": {**best, "risk_diff_PIG+bam_minus_this_95ci": ci(band(score, ids, best["reject_le"], best["accept_ge"]))},
+           "frontier": [[b["coverage"], b["selective_risk"]] for b in front]}
+    for side, row in around(score, ids, label, len(pig) / len(ids), "coverage").items():
+        out[side] = {**row, "risk_diff_PIG+bam_minus_this_95ci": ci(band(score, ids, None, row["threshold"]))}
+    return out
 
 
 def one(work, spec, resamples_of):
@@ -73,11 +91,12 @@ def one(work, spec, resamples_of):
            "SQ3rules": summary(metrics(preds["SQ3rules"], ids, label)), "PIG+bam": summary(metrics(preds["PIG+bam"], ids, label))}
     for k, path in zip((3, 10), f[5:7]):
         p = load("rules", path); preds[f"SQ3rules_FL{k}"] = p; res[f"SQ3rules_FL{k}"] = summary(metrics(p, ids, label))
-    pig_rec = res["PIG+bam"]["rec"]
-    res["at_the_recall_of_PIG+bam"] = {"caller_count": precision_at_recall(c, ids, label, pig_rec), "whole_chain": precision_at_recall(w, ids, label, pig_rec)}
+    pig_rec = res["PIG+bam"]["TP"] / len(gen)
+    res["around_the_recall_of_PIG+bam"] = {"caller_count": around(c, ids, label, pig_rec, "rec"), "whole_chain": around(w, ids, label, pig_rec, "rec")}
     res["same_threshold_3"] = {"false_passed_by_caller_count": sum(c[t] >= 3 for t in fal), "false_passed_by_whole_chain": sum(w[t] >= 3 for t in fal),
                                "genuine_passed_by_caller_count": sum(c[t] >= 3 for t in gen), "genuine_passed_by_whole_chain": sum(w[t] >= 3 for t in gen)}
-    resamples = resamples_of(ids)
+    resamples = resamples_of(ids); pig_dec = pig_decisions(pig + ".adjudicated.tsv", ids)
+    res["holding"] = {"PIG+bam": point(pig_dec, ids, label), "caller_count": holding(c, pig_dec, ids, label, resamples), "whole_chain": holding(w, pig_dec, ids, label, resamples)}
     def ci(a, b):
         d = sorted(metrics(preds[a], r, label)["auprc"] - metrics(preds[b], r, label)["auprc"] for r in resamples)
         return [round(d[int(0.025 * len(d))], 3), round(d[int(0.975 * len(d)) - 1], 3)]
@@ -102,7 +121,9 @@ def main():
         print(f"  caller count as a ranking     AUPRC {cc['auprc']:.3f}")
         for m in ("SQ3rules", "SQ3rules_FL3", "SQ3rules_FL10", "whole_chain_ge3", "PIG+bam"):
             if m in r: print(f"  {m:28s}  TP {r[m]['TP']:4d} FP {r[m]['FP']:4d}  prec {r[m]['prec']:.3f}  rec {r[m]['rec']:.3f}  AUPRC {r[m]['auprc']:.3f}")
-        print(f"  at the recall of PIG+bam: {r['at_the_recall_of_PIG+bam']}")
+        print(f"  around the recall of PIG+bam: {r['around_the_recall_of_PIG+bam']}")
+        print(f"  at the share PIG+bam decides: {r['holding']['PIG+bam']}")
+        for k in ("caller_count", "whole_chain"): print(f"    {k}: " + "; ".join(f"{s}: {v}" for s, v in r["holding"][k].items() if s != "frontier"))
         print(f"  three reads: {r['same_threshold_3']}")
         print(f"  AUPRC difference, 95 % CI: {r['bootstrap_auprc_diff_95ci']}")
     if a.emit_metrics:

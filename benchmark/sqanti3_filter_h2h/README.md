@@ -80,6 +80,31 @@ Coverage = share of the 870 isoforms given a decisive class (`NOVEL_CONFIRMED`,
 
 Every setting's point is in the envelope (`coverage`, `selective_risk` per method).
 
+### Is the lower risk only the holding?
+
+The rows above set a method that holds against methods that decide everything. The one-line
+rule, made to hold as well, is the like-for-like comparison (envelope block `holding_rules`):
+`allSJ3` accepts where it does now and holds what it would reject. As the most a short-read
+count could do, the block also has the pair of thresholds on `min_cov` (accept at or above
+one, reject at or below another, hold between) that is wrong least among the pairs deciding
+at least PanIsoGuard's share, chosen on the truth.
+
+| 1 M pairs | decided | wrong among them | difference from PIG+bam, 95 % CI |
+|---|---:|---:|---|
+| allSJ3, decides all | 870 (100 %) | 57 (6.6 %) | |
+| allSJ3, holding what it would reject | 707 (81.3 %) | 17 (2.4 %) | [-0.022, +0.003] |
+| best thresholds on the truth (accept ≥ 1, never reject) | 709 (81.5 %) | 17 (2.4 %) | |
+| PIG+bam | 641 (73.7 %) | 9 (1.4 %) | |
+
+Most of the gap to the one-line rule is the holding. The 40 genuine isoforms that rule
+rejects are 40 of its 57 errors; a rule that holds them instead is wrong 2.4 % of the time
+and decides more isoforms than PanIsoGuard does. The difference that remains (1.4 % against
+2.4 %) is inside the bootstrap interval, at 250 k and 4 M pairs too ([-0.022, +0.005] and
+[-0.021, +0.005]). With short reads, then, PanIsoGuard adds a held class to filters that have
+none; it does not hold better than a short-read count would. Without short reads the same
+comparison comes out differently
+([below](#is-this-a-read-count-filter-no-short-reads)).
+
 ## Is this a read-count filter? (no short reads)
 
 Without short reads PanIsoGuard's positive calls rest on reads that carry the whole intron
@@ -117,13 +142,21 @@ row has one operating point. Envelope block `read_count_baseline`.
   whole-chain read has every intron of the chain at exact coordinates in one alignment. The
   count needs a threshold near 20 to come close (precision 0.944 against 0.947), and that
   number moves with depth.
-- **The verdict is a stricter operating point than any count threshold.** PanIsoGuard keeps
-  546 genuine and 4 false isoforms (precision 0.993 at recall 0.748). Raising the caller's count
-  until recall falls to that level keeps 518 and 19 (count ≥ 64, precision 0.965); the
-  whole-chain count alone, 537 and 14 (precision 0.975). The difference comes from the rules around the
-  count: an artifact sign holds the call, and an incomplete splice match is a known fragment,
-  not a novel call. On IsoQuant, whose output has 11 false isoforms, every method is within
-  about 0.01 of the others.
+- **The verdict is a stricter operating point than a count threshold.** PanIsoGuard keeps
+  546 genuine and 4 false isoforms (precision 0.993 at recall 0.748). The caller's count cannot
+  be set to that recall, because many isoforms share a count: at ≥ 64 it keeps 518 and 19
+  (recall 0.710) and at ≥ 63, 586 and 20 (recall 0.803). The whole-chain count alone keeps 537
+  and 14 at ≥ 40 and 554 and 14 at ≥ 39 (`around_the_recall_of_PIG+bam`).
+- **At an equal share decided the count is wrong more often.** Without short reads
+  PanIsoGuard decides 63.2 % of the isoforms and 0.7 % of those calls are wrong. The caller's
+  count at its two thresholds around that share is wrong 3.5 % (≥ 64, 61.7 % decided) and
+  3.3 % (≥ 63, 69.7 %) of the time, and 3.0 % with an accept and a reject threshold chosen on
+  the truth; the whole-chain count, 2.4 %, 2.5 % and 2.0 %. Each of those differences is below
+  zero in the bootstrap (block `holding` of `read_count_baseline`). The difference comes from
+  the rules around the count: an artifact sign holds the call, and an incomplete splice match
+  is a known fragment, not a novel call. On IsoQuant, whose output has 11 false isoforms,
+  every method is within about 0.01 of the others, and at an equal share the count is wrong as
+  seldom as the verdict (0.8-0.9 % against 0.9 %).
 - **SQANTI3's rules with a count are a sound filter.** With `FL ≥ 10` they reach precision
   0.950 at recall 0.885 on FLAIR. A user who wants one keep-or-discard list without short reads
   and tunes that threshold on their own data gets most of the precision. What PanIsoGuard adds

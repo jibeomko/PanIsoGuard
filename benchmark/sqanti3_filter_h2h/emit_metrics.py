@@ -9,25 +9,27 @@ Usage: emit_metrics.py <sqanti_sim work> <h2h work (run.sh OUT)> --emit-metrics 
 """
 import datetime, json, os, random, sys
 
-from score_h2h import build_labels, load, metrics, table
+from score_h2h import at_share, band, build_labels, hold_frontier, load, metrics, pig_decisions, point, risk, table
 
 SETTINGS = ["none", "oracle", "sr_250000", "sr_1000000", "sr_4000000"]
-# risk-coverage: PanIsoGuard abstains (UNRESOLVED / UNCONFIRMED / KNOWN pass-through), the other
-# methods decide every isoform. Decisive positive = NOVEL_CONFIRMED / NOVEL_PROBABLE / REFERENCE_BIAS,
-# decisive negative = ARTIFACT; selective risk = wrong decisive calls / decisive calls.
-POSITIVE = {"NOVEL_CONFIRMED", "NOVEL_PROBABLE", "REFERENCE_BIAS"}
-DECISIVE = POSITIVE | {"ARTIFACT"}
 
 
 def risk_coverage(kind, path, pred, ids, label):
-    if kind == "pig":
-        cls = {r["isoform_id"]: r["confidence_class"] for r in table(path)}
-        dec = [t for t in ids if cls[t] in DECISIVE]
-        wrong = sum(1 for t in dec if (cls[t] in POSITIVE) != (label[t] == "genuine_novel"))
-    else:
-        dec = ids
-        wrong = sum(1 for t in dec if pred[t][0] != (label[t] == "genuine_novel"))
-    return {"coverage": round(len(dec) / len(ids), 3), "selective_risk": round(wrong / len(dec), 3) if dec else None}
+    """PanIsoGuard holds some isoforms; the other methods decide every one."""
+    p = point(pig_decisions(path, ids) if kind == "pig" else {t: pred[t][0] for t in ids}, ids, label)
+    return {"coverage": p["coverage"], "selective_risk": p["selective_risk"]}
+
+
+def holding_rules(cls, pig_path, ids, label, resamples):
+    """Is PanIsoGuard wrong less often only because it holds? The short-read rule made to hold too: `allSJ3` that
+    holds what it would reject, and the best pair of thresholds on the same count chosen on the truth."""
+    cov = {r["isoform"]: float(r["min_cov"]) if r["min_cov"] not in ("NA", "") else 0.0 for r in table(cls)}
+    pig = pig_decisions(pig_path, ids); hold3 = band(cov, ids, None, 3); front = hold_frontier(cov, ids, label)
+    d = sorted(risk(pig, r, label) - risk(hold3, r, label) for r in resamples)
+    return {"PIG+bam": point(pig, ids, label), "allSJ3_holding": point(hold3, ids, label),
+            "risk_diff_PIG+bam_minus_allSJ3_holding_95ci": [round(d[int(0.025 * len(d))], 3), round(d[int(0.975 * len(d)) - 1], 3)],
+            "best_thresholds_on_truth_at_the_share_of_PIG+bam": at_share(front, len(ids), len(pig) / len(ids)),
+            "frontier": [[b["coverage"], b["selective_risk"]] for b in front]}
 
 
 def methods_for(h2h, s, cls):
@@ -54,7 +56,7 @@ def main():
         d = sorted(metrics(pred_a, r, label)["auprc"] - metrics(pred_b, r, label)["auprc"] for r in resamples)
         return [round(d[int(0.025 * len(d))], 3), round(d[int(0.975 * len(d)) - 1], 3)]
 
-    env_metrics = {"bootstrap_auprc_diff_vs_allSJ3_95ci": {}, "bootstrap_auprc_diff_vs_SQ3rules_95ci_no_short_reads": {}}
+    env_metrics = {"bootstrap_auprc_diff_vs_allSJ3_95ci": {}, "bootstrap_auprc_diff_vs_SQ3rules_95ci_no_short_reads": {}, "holding_rules": {}}
     for s in SETTINGS:
         cls = base_cls if s == "none" else f"{h2h}/{s}/sq/flair_classification.txt"
         specs = methods_for(h2h, s, cls)
@@ -65,6 +67,7 @@ def main():
             env_metrics[s][n] = {"TP": m["tp"], "FP": m["fp"],
                                  **{k: (None if m[k] != m[k] else round(m[k], 3)) for k in ("prec", "rec", "spec", "f1", "auprc")},
                                  **risk_coverage(specs[n][0], specs[n][1], pred, ids, label)}
+        if s.startswith("sr_"): env_metrics["holding_rules"][s] = holding_rules(cls, specs["PIG+bam"][1], ids, label, resamples)
         ref = "SQ3rules" if s == "none" else "allSJ3"
         cis = {n: ci(preds[n], preds[ref]) for n in ("PIG", "PIG+bam")}
         if s == "none":
@@ -101,7 +104,13 @@ def main():
                  "spanning reads). With no short reads and no BAM it confirms nothing; with the BAM it ranks above "
                  "SQANTI3's default rules and level with the caller's own read count (read_count_baseline: the "
                  "caller's count as a filter and a ranking, SQANTI3's rules with FL >= k required, the whole-chain "
-                 "read count alone; count_baseline.py).",
+                 "read count alone; count_baseline.py). holding_rules: the comparison at an equal share decided. "
+                 "allSJ3_holding accepts where allSJ3 does and holds the rest; best_thresholds_on_truth is the pair "
+                 "of thresholds on the same count (accept at or above one, reject at or below another, hold between) "
+                 "that is wrong least among the pairs deciding at least PanIsoGuard's share, chosen on the truth; "
+                 "frontier lists [coverage, selective risk] of the pairs no other pair beats. With short reads the "
+                 "holding rule is within the bootstrap interval of PanIsoGuard; without them the caller's read "
+                 "count is not (read_count_baseline, block `holding`).",
     }
     json.dump(env, open(out, "w"), indent=2, sort_keys=True); open(out, "a").write("\n")
     print("wrote", out, file=sys.stderr)

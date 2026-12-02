@@ -74,10 +74,19 @@ this project uses [Semantic Versioning](https://semver.org) (pre-1.0: minor/patc
   (AUPRC 0.958 against 0.953, both above SQANTI3's default rules at 0.909), and SQANTI3's rules
   filter run with `FL >= 10` required reaches precision 0.950 at recall 0.885. The whole-chain
   evidence differs at the operating point: at three reads the caller's count passes all 140
-  false isoforms and whole-chain reads pass 41, and the verdict passes 4 where the count raised
-  to the same recall passes 19. The documents now say "above SQANTI3's default rules" where
+  false isoforms and whole-chain reads pass 41, and the verdict passes 4 at recall 0.75, where
+  the count passes 19 at recall 0.71 and 20 at 0.80, its two nearest thresholds (many isoforms
+  share a count). The documents now say "above SQANTI3's default rules" where
   they said "above SQANTI3's rules filter", and docs/relationship_to_sqanti3.md notes that
   SQANTI3's rules filter records why it discards an isoform.
+- The same head-to-head at an equal share decided (`holding_rules` and the `holding` block of
+  `read_count_baseline` in the envelope). With 1 M short-read pairs the one-line rule, holding
+  what it would reject, decides 81 % of the isoforms with 2.4 % wrong against PanIsoGuard's
+  74 % with 1.4 %. The difference is inside the bootstrap interval, so most of the gap to the
+  rule that decides everything (6.6 % wrong) is the holding itself. Without short reads the
+  caller's read count at PanIsoGuard's share is wrong 3.3-3.5 % of the time against 0.7 % on
+  FLAIR's output (3.0 % with thresholds chosen on the truth) and as seldom as the verdict on
+  IsoQuant's.
 - Ruleset `builtin-0.0.8` (TOML `default-0.0.8`). Every tracked benchmark envelope was
   regenerated with the 0.1.1 binary: no verdict and no score of 0.1.0 changed; `refbias_3way`
   gains the VCF arm and `chain_support` the read-share analysis.

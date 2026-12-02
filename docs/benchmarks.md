@@ -84,8 +84,9 @@ Full tables, bootstrap confidence intervals and caveats are in
 - A read count does as well at ranking. The caller's own count per isoform ranks them at
   0.958, and SQANTI3's rules with `FL ≥ 10` added reach precision 0.950 at recall 0.885. The
   whole-chain evidence differs at the operating point: at three reads the caller's count
-  passes all 140 false isoforms and whole-chain reads pass 41, and the verdict passes 4
-  where the count, raised to the same recall, passes 19
+  passes all 140 false isoforms and whole-chain reads pass 41, and the verdict passes 4 at
+  recall 0.75, where the count passes 19 at recall 0.71 and 20 at 0.80, its two nearest
+  thresholds
   ([benchmark/sqanti3_filter_h2h](../benchmark/sqanti3_filter_h2h#is-this-a-read-count-filter-no-short-reads)).
 - The same thresholds on two chromosomes they never saw (chr20, chr19) give the same picture:
   without short reads AUPRC 0.962 and 0.957 against 0.946 and 0.928 for SQANTI3's rules filter,
@@ -102,7 +103,11 @@ Full tables, bootstrap confidence intervals and caveats are in
   own read-count filter but stacks on it ([benchmark/caller_filters](../benchmark/caller_filters)).
 - It decides fewer isoforms and is wrong less often on those it decides: at 1 M pairs with
   the BAM it gives a decisive class to 74 % of the isoforms and 1.4 % of those are wrong;
-  the one-line rule decides all of them and 6.6 % are wrong
+  the one-line rule decides all of them and 6.6 % are wrong. Most of that gap is the holding
+  itself: the same rule, holding what it would reject, decides 81 % with 2.4 % wrong, inside
+  the bootstrap interval of PanIsoGuard. Without short reads, at the share PanIsoGuard decides
+  (63 %, 0.7 % wrong), the caller's read count is wrong 3.3-3.5 % of the time on FLAIR's
+  output and as seldom as the verdict on IsoQuant's
   ([benchmark/sqanti3_filter_h2h](../benchmark/sqanti3_filter_h2h), risk-coverage).
 - On real data with experimentally validated isoforms (LRGASP WTC11, PacBio and ONT), none
   of the validated isoforms the caller reconstructed is called an artifact, and without

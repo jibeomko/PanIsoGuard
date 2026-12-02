@@ -129,6 +129,8 @@ simulated Illumina read pairs; PanIsoGuard also receives the long-read BAM:
 The default operating point favors precision over recall. AUPRC is similar to the simple
 short-read rule within bootstrap uncertainty. In this setting, 641 of 870 candidates
 (73.7 %) receive a supported-novel or artifact class, with 1.4 % errors within that group.
+The simple rule decides all 870 with 6.6 % errors, and 81.3 % with 2.4 % when it holds what
+it would reject; the latter is within bootstrap uncertainty of PanIsoGuard.
 Another 164 are known fragments, and 65 are held for review. These are simulation results,
 not an estimate of accuracy on every sample.
 

@@ -22,6 +22,11 @@ from sklearn.metrics import average_precision_score
 
 RANK = {"NOVEL_CONFIRMED": 1.0, "NOVEL_PROBABLE": 0.75, "UNRESOLVED": 0.5, "UNCONFIRMED": 0.25,
         "KNOWN": 0.1, "KNOWN_FRAGMENT": 0.1, "ARTIFACT": 0.0, "REFERENCE_BIAS": 0.0}
+# risk-coverage: PanIsoGuard holds some isoforms (UNRESOLVED / UNCONFIRMED / the KNOWN pass-through). A decision is
+# a call of genuine (NOVEL_CONFIRMED / NOVEL_PROBABLE / REFERENCE_BIAS) or of false (ARTIFACT); coverage is the
+# share of isoforms decided, selective risk the share of decisions that are wrong.
+POSITIVE = {"NOVEL_CONFIRMED", "NOVEL_PROBABLE", "REFERENCE_BIAS"}
+DECISIVE = POSITIVE | {"ARTIFACT"}
 
 
 def table(path):
@@ -76,6 +81,53 @@ def load(kind, path):
     else:
         sys.exit(f"unknown kind {kind}")
     return out
+
+
+def pig_decisions(path, ids):
+    """-> {isoform: called genuine?} over the isoforms PanIsoGuard decides."""
+    cls = {r["isoform_id"]: r["confidence_class"] for r in table(path)}
+    return {t: cls[t] in POSITIVE for t in ids if cls[t] in DECISIVE}
+
+
+def risk(dec, sample, label):
+    """Share of the decisions that are wrong, over a list of isoforms (a resample may repeat one)."""
+    d = [t for t in sample if t in dec]
+    return sum(dec[t] != (label[t] == "genuine_novel") for t in d) / len(d) if d else float("nan")
+
+
+def point(dec, ids, label):
+    wrong = sum(pos != (label[t] == "genuine_novel") for t, pos in dec.items())
+    return {"decided": len(dec), "wrong": wrong, "coverage": round(len(dec) / len(ids), 3), "selective_risk": round(wrong / len(dec), 3) if dec else None}
+
+
+def band(score, ids, reject_le, accept_ge):
+    """A count rule that may hold: genuine at or above one threshold, false at or below a lower one (None: it never
+    rejects), held between. -> {isoform: called genuine?}"""
+    dec = {t: True for t in ids if score[t] >= accept_ge}
+    if reject_le is not None: dec.update({t: False for t in ids if score[t] <= reject_le})
+    return dec
+
+
+def hold_frontier(score, ids, label):
+    """Every pair of thresholds of `band`, reduced to the pairs no other pair beats on both the share decided and
+    the share of decisions that are wrong; by rising share. The thresholds are chosen on the truth, so this is the
+    best a count that may hold can do, not a rule anyone could have fixed beforehand."""
+    vals = sorted({score[t] for t in ids}); n = len(ids)
+    acc, rej = {}, {None: (0, 0)}
+    for v in vals:
+        a = [t for t in ids if score[t] >= v]; acc[v] = (len(a), sum(label[t] != "genuine_novel" for t in a))
+        r = [t for t in ids if score[t] <= v]; rej[v] = (len(r), sum(label[t] == "genuine_novel" for t in r))
+    bands = [(acc[hi][0] + rej[lo][0], acc[hi][1] + rej[lo][1], lo, hi) for hi in vals for lo in [None] + [v for v in vals if v < hi]]
+    out, best = [], None
+    for d, w, lo, hi in sorted(bands, key=lambda b: (-b[0], b[1] / b[0])):
+        if best is None or w / d < best:
+            best = w / d; out.append({"reject_le": lo, "accept_ge": hi, "decided": d, "wrong": w, "coverage": round(d / n, 3), "selective_risk": round(w / d, 3)})
+    return out[::-1]
+
+
+def at_share(frontier, n, share):
+    """The pair of thresholds that is wrong least among those deciding at least `share` of the isoforms."""
+    return next(b for b in frontier if b["decided"] / n >= share)
 
 
 def metrics(pred, ids, label):

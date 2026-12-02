@@ -1,7 +1,7 @@
 {
   "command": "bash benchmark/sqanti3_filter_h2h/run.sh (after benchmark/sqanti_sim/run.sh); benchmark/sqanti3_filter_h2h/emit_metrics.py <work> <h2h> --emit-metrics ...; bootstrap CIs: 2000 resamples of the non-FSM isoforms, seed 1",
   "data_provenance": "SQANTI-SIM GENCODE v49 chr22 truth set of benchmark/sqanti_sim (FLAIR + SQANTI3 6.0.1); non-FSM multi-exon isoforms, 730 genuine / 140 false. Short reads: none, the oracle truth SJ.tab, or wgsim 2x100 pairs (250k/1M/4M) from the simulated transcripts weighted by long-read counts -> STAR 2.7.4a 2-pass. Public/simulated.",
-  "generated_utc": "2026-11-19T03:32:22Z",
+  "generated_utc": "2026-12-02T05:31:35Z",
   "metrics": {
     "bootstrap_auprc_diff_vs_SQ3rules_95ci_no_short_reads": {
       "PIG": [
@@ -52,6 +52,176 @@
         "PIG+bam": [
           -0.004,
           0.017
+        ]
+      }
+    },
+    "holding_rules": {
+      "sr_1000000": {
+        "PIG+bam": {
+          "coverage": 0.737,
+          "decided": 641,
+          "selective_risk": 0.014,
+          "wrong": 9
+        },
+        "allSJ3_holding": {
+          "coverage": 0.813,
+          "decided": 707,
+          "selective_risk": 0.024,
+          "wrong": 17
+        },
+        "best_thresholds_on_truth_at_the_share_of_PIG+bam": {
+          "accept_ge": 1.0,
+          "coverage": 0.815,
+          "decided": 709,
+          "reject_le": null,
+          "selective_risk": 0.024,
+          "wrong": 17
+        },
+        "frontier": [
+          [
+            0.005,
+            0.0
+          ],
+          [
+            0.126,
+            0.009
+          ],
+          [
+            0.14,
+            0.016
+          ],
+          [
+            0.249,
+            0.018
+          ],
+          [
+            0.325,
+            0.021
+          ],
+          [
+            0.815,
+            0.024
+          ],
+          [
+            1.0,
+            0.063
+          ]
+        ],
+        "risk_diff_PIG+bam_minus_allSJ3_holding_95ci": [
+          -0.022,
+          0.003
+        ]
+      },
+      "sr_250000": {
+        "PIG+bam": {
+          "coverage": 0.729,
+          "decided": 634,
+          "selective_risk": 0.016,
+          "wrong": 10
+        },
+        "allSJ3_holding": {
+          "coverage": 0.791,
+          "decided": 688,
+          "selective_risk": 0.025,
+          "wrong": 17
+        },
+        "best_thresholds_on_truth_at_the_share_of_PIG+bam": {
+          "accept_ge": 1.0,
+          "coverage": 0.803,
+          "decided": 699,
+          "reject_le": null,
+          "selective_risk": 0.024,
+          "wrong": 17
+        },
+        "frontier": [
+          [
+            0.005,
+            0.0
+          ],
+          [
+            0.125,
+            0.009
+          ],
+          [
+            0.14,
+            0.016
+          ],
+          [
+            0.155,
+            0.022
+          ],
+          [
+            0.803,
+            0.024
+          ],
+          [
+            1.0,
+            0.075
+          ]
+        ],
+        "risk_diff_PIG+bam_minus_allSJ3_holding_95ci": [
+          -0.022,
+          0.005
+        ]
+      },
+      "sr_4000000": {
+        "PIG+bam": {
+          "coverage": 0.736,
+          "decided": 640,
+          "selective_risk": 0.016,
+          "wrong": 10
+        },
+        "allSJ3_holding": {
+          "coverage": 0.811,
+          "decided": 706,
+          "selective_risk": 0.024,
+          "wrong": 17
+        },
+        "best_thresholds_on_truth_at_the_share_of_PIG+bam": {
+          "accept_ge": 1.0,
+          "coverage": 0.814,
+          "decided": 708,
+          "reject_le": null,
+          "selective_risk": 0.024,
+          "wrong": 17
+        },
+        "frontier": [
+          [
+            0.005,
+            0.0
+          ],
+          [
+            0.067,
+            0.017
+          ],
+          [
+            0.236,
+            0.02
+          ],
+          [
+            0.321,
+            0.022
+          ],
+          [
+            0.37,
+            0.022
+          ],
+          [
+            0.407,
+            0.023
+          ],
+          [
+            0.814,
+            0.024
+          ],
+          [
+            1.0,
+            0.064
+          ]
+        ],
+        "risk_diff_PIG+bam_minus_allSJ3_holding_95ci": [
+          -0.021,
+          0.005
         ]
       }
     },
@@ -199,20 +369,46 @@
           "prec": 0.918,
           "rec": 0.886
         },
-        "at_the_recall_of_PIG+bam": {
+        "around_the_recall_of_PIG+bam": {
           "caller_count": {
-            "FP": 19,
-            "TP": 518,
-            "prec": 0.965,
-            "rec": 0.71,
-            "threshold": 64.0
+            "at_or_above": {
+              "FP": 20,
+              "TP": 586,
+              "coverage": 0.697,
+              "prec": 0.967,
+              "rec": 0.803,
+              "selective_risk": 0.033,
+              "threshold": 63.0
+            },
+            "below": {
+              "FP": 19,
+              "TP": 518,
+              "coverage": 0.617,
+              "prec": 0.965,
+              "rec": 0.71,
+              "selective_risk": 0.035,
+              "threshold": 64.0
+            }
           },
           "whole_chain": {
-            "FP": 14,
-            "TP": 537,
-            "prec": 0.975,
-            "rec": 0.736,
-            "threshold": 40
+            "at_or_above": {
+              "FP": 14,
+              "TP": 554,
+              "coverage": 0.653,
+              "prec": 0.975,
+              "rec": 0.759,
+              "selective_risk": 0.025,
+              "threshold": 39
+            },
+            "below": {
+              "FP": 14,
+              "TP": 537,
+              "coverage": 0.633,
+              "prec": 0.975,
+              "rec": 0.736,
+              "selective_risk": 0.025,
+              "threshold": 40
+            }
           }
         },
         "bootstrap_auprc_diff_95ci": {
@@ -258,6 +454,266 @@
         },
         "false": 140,
         "genuine": 730,
+        "holding": {
+          "PIG+bam": {
+            "coverage": 0.632,
+            "decided": 550,
+            "selective_risk": 0.007,
+            "wrong": 4
+          },
+          "caller_count": {
+            "at_or_above": {
+              "FP": 20,
+              "TP": 586,
+              "coverage": 0.697,
+              "prec": 0.967,
+              "rec": 0.803,
+              "risk_diff_PIG+bam_minus_this_95ci": [
+                -0.04,
+                -0.012
+              ],
+              "selective_risk": 0.033,
+              "threshold": 63.0
+            },
+            "below": {
+              "FP": 19,
+              "TP": 518,
+              "coverage": 0.617,
+              "prec": 0.965,
+              "rec": 0.71,
+              "risk_diff_PIG+bam_minus_this_95ci": [
+                -0.044,
+                -0.013
+              ],
+              "selective_risk": 0.035,
+              "threshold": 64.0
+            },
+            "best_thresholds_on_truth_at_the_share_of_PIG+bam": {
+              "accept_ge": 62.0,
+              "coverage": 0.801,
+              "decided": 697,
+              "reject_le": 6.0,
+              "risk_diff_PIG+bam_minus_this_95ci": [
+                -0.035,
+                -0.011
+              ],
+              "selective_risk": 0.03,
+              "wrong": 21
+            },
+            "frontier": [
+              [
+                0.086,
+                0.0
+              ],
+              [
+                0.124,
+                0.009
+              ],
+              [
+                0.133,
+                0.017
+              ],
+              [
+                0.14,
+                0.025
+              ],
+              [
+                0.161,
+                0.029
+              ],
+              [
+                0.199,
+                0.029
+              ],
+              [
+                0.801,
+                0.03
+              ],
+              [
+                0.839,
+                0.03
+              ],
+              [
+                0.871,
+                0.03
+              ],
+              [
+                0.88,
+                0.031
+              ],
+              [
+                0.895,
+                0.032
+              ],
+              [
+                0.914,
+                0.033
+              ],
+              [
+                0.923,
+                0.034
+              ],
+              [
+                0.929,
+                0.035
+              ],
+              [
+                0.934,
+                0.036
+              ],
+              [
+                0.938,
+                0.037
+              ],
+              [
+                0.944,
+                0.038
+              ],
+              [
+                0.952,
+                0.039
+              ],
+              [
+                0.957,
+                0.04
+              ],
+              [
+                0.963,
+                0.041
+              ],
+              [
+                0.968,
+                0.042
+              ],
+              [
+                0.974,
+                0.043
+              ],
+              [
+                0.976,
+                0.044
+              ],
+              [
+                0.982,
+                0.044
+              ],
+              [
+                0.987,
+                0.045
+              ],
+              [
+                0.991,
+                0.046
+              ],
+              [
+                0.993,
+                0.049
+              ],
+              [
+                0.997,
+                0.05
+              ],
+              [
+                1.0,
+                0.051
+              ]
+            ]
+          },
+          "whole_chain": {
+            "at_or_above": {
+              "FP": 14,
+              "TP": 537,
+              "coverage": 0.633,
+              "prec": 0.975,
+              "rec": 0.736,
+              "risk_diff_PIG+bam_minus_this_95ci": [
+                -0.03,
+                -0.007
+              ],
+              "selective_risk": 0.025,
+              "threshold": 40
+            },
+            "below": {
+              "FP": 13,
+              "TP": 528,
+              "coverage": 0.622,
+              "prec": 0.976,
+              "rec": 0.723,
+              "risk_diff_PIG+bam_minus_this_95ci": [
+                -0.029,
+                -0.006
+              ],
+              "selective_risk": 0.024,
+              "threshold": 41
+            },
+            "best_thresholds_on_truth_at_the_share_of_PIG+bam": {
+              "accept_ge": 41,
+              "coverage": 0.757,
+              "decided": 659,
+              "reject_le": 7,
+              "risk_diff_PIG+bam_minus_this_95ci": [
+                -0.022,
+                -0.003
+              ],
+              "selective_risk": 0.02,
+              "wrong": 13
+            },
+            "frontier": [
+              [
+                0.141,
+                0.0
+              ],
+              [
+                0.154,
+                0.007
+              ],
+              [
+                0.156,
+                0.015
+              ],
+              [
+                0.184,
+                0.019
+              ],
+              [
+                0.234,
+                0.02
+              ],
+              [
+                0.757,
+                0.02
+              ],
+              [
+                0.871,
+                0.02
+              ],
+              [
+                0.899,
+                0.02
+              ],
+              [
+                0.923,
+                0.021
+              ],
+              [
+                0.962,
+                0.023
+              ],
+              [
+                0.972,
+                0.024
+              ],
+              [
+                0.994,
+                0.024
+              ],
+              [
+                1.0,
+                0.025
+              ]
+            ]
+          }
+        },
         "isoforms_without_a_count": 0,
         "n": 870,
         "same_threshold_3": {
@@ -303,20 +759,46 @@
           "prec": 0.984,
           "rec": 0.886
         },
-        "at_the_recall_of_PIG+bam": {
+        "around_the_recall_of_PIG+bam": {
           "caller_count": {
-            "FP": 3,
-            "TP": 373,
-            "prec": 0.992,
-            "rec": 0.614,
-            "threshold": 64.0
+            "at_or_above": {
+              "FP": 4,
+              "TP": 436,
+              "coverage": 0.712,
+              "prec": 0.991,
+              "rec": 0.718,
+              "selective_risk": 0.009,
+              "threshold": 63.0
+            },
+            "below": {
+              "FP": 3,
+              "TP": 373,
+              "coverage": 0.608,
+              "prec": 0.992,
+              "rec": 0.614,
+              "selective_risk": 0.008,
+              "threshold": 64.0
+            }
           },
           "whole_chain": {
-            "FP": 4,
-            "TP": 420,
-            "prec": 0.991,
-            "rec": 0.692,
-            "threshold": 44
+            "at_or_above": {
+              "FP": 4,
+              "TP": 430,
+              "coverage": 0.702,
+              "prec": 0.991,
+              "rec": 0.708,
+              "selective_risk": 0.009,
+              "threshold": 43
+            },
+            "below": {
+              "FP": 4,
+              "TP": 420,
+              "coverage": 0.686,
+              "prec": 0.991,
+              "rec": 0.692,
+              "selective_risk": 0.009,
+              "threshold": 44
+            }
           }
         },
         "bootstrap_auprc_diff_95ci": {
@@ -362,6 +844,142 @@
         },
         "false": 11,
         "genuine": 607,
+        "holding": {
+          "PIG+bam": {
+            "coverage": 0.702,
+            "decided": 434,
+            "selective_risk": 0.009,
+            "wrong": 4
+          },
+          "caller_count": {
+            "at_or_above": {
+              "FP": 4,
+              "TP": 436,
+              "coverage": 0.712,
+              "prec": 0.991,
+              "rec": 0.718,
+              "risk_diff_PIG+bam_minus_this_95ci": [
+                -0.009,
+                0.009
+              ],
+              "selective_risk": 0.009,
+              "threshold": 63.0
+            },
+            "below": {
+              "FP": 3,
+              "TP": 373,
+              "coverage": 0.608,
+              "prec": 0.992,
+              "rec": 0.614,
+              "risk_diff_PIG+bam_minus_this_95ci": [
+                -0.007,
+                0.009
+              ],
+              "selective_risk": 0.008,
+              "threshold": 64.0
+            },
+            "best_thresholds_on_truth_at_the_share_of_PIG+bam": {
+              "accept_ge": 62.0,
+              "coverage": 0.782,
+              "decided": 483,
+              "reject_le": 4.0,
+              "risk_diff_PIG+bam_minus_this_95ci": [
+                -0.008,
+                0.01
+              ],
+              "selective_risk": 0.008,
+              "wrong": 4
+            },
+            "frontier": [
+              [
+                0.028,
+                0.0
+              ],
+              [
+                0.288,
+                0.006
+              ],
+              [
+                0.476,
+                0.007
+              ],
+              [
+                0.615,
+                0.008
+              ],
+              [
+                0.782,
+                0.008
+              ],
+              [
+                0.942,
+                0.009
+              ],
+              [
+                0.995,
+                0.01
+              ],
+              [
+                1.0,
+                0.011
+              ]
+            ]
+          },
+          "whole_chain": {
+            "at_or_above": {
+              "FP": 4,
+              "TP": 430,
+              "coverage": 0.702,
+              "prec": 0.991,
+              "rec": 0.708,
+              "risk_diff_PIG+bam_minus_this_95ci": [
+                -0.007,
+                0.007
+              ],
+              "selective_risk": 0.009,
+              "threshold": 43
+            },
+            "below": {
+              "FP": 4,
+              "TP": 420,
+              "coverage": 0.686,
+              "prec": 0.991,
+              "rec": 0.692,
+              "risk_diff_PIG+bam_minus_this_95ci": [
+                -0.007,
+                0.007
+              ],
+              "selective_risk": 0.009,
+              "threshold": 44
+            },
+            "best_thresholds_on_truth_at_the_share_of_PIG+bam": {
+              "accept_ge": 34,
+              "coverage": 0.838,
+              "decided": 518,
+              "reject_le": 5,
+              "risk_diff_PIG+bam_minus_this_95ci": [
+                -0.005,
+                0.008
+              ],
+              "selective_risk": 0.008,
+              "wrong": 4
+            },
+            "frontier": [
+              [
+                0.063,
+                0.0
+              ],
+              [
+                0.838,
+                0.008
+              ],
+              [
+                1.0,
+                0.008
+              ]
+            ]
+          }
+        },
         "isoforms_without_a_count": 0,
         "n": 618,
         "same_threshold_3": {
@@ -584,7 +1202,7 @@
       }
     }
   },
-  "notes": "Per setting: non-FSM genuine-vs-false metrics per method. allSJ3 = keep an isoform iff every junction has >= 3 unique short reads (SQANTI3 min_cov). SQ3strict = SQANTI3 rules filter with min_cov >= 3 required. SQ3ml uses SQANTI3's default TP/TN (FSM vs NNC) which is mismatched to this simulation (most NNC are genuine), so it is reported but not used for conclusions. Conclusion: PanIsoGuard is not more accurate than a one-line short-read rule; PIG+bam's small AUPRC gain is within the bootstrap CI at every depth since 0.0.6 (the BAM gate needs >= 3 spanning reads). With no short reads and no BAM it confirms nothing; with the BAM it ranks above SQANTI3's default rules and level with the caller's own read count (read_count_baseline: the caller's count as a filter and a ranking, SQANTI3's rules with FL >= k required, the whole-chain read count alone; count_baseline.py).",
+  "notes": "Per setting: non-FSM genuine-vs-false metrics per method. allSJ3 = keep an isoform iff every junction has >= 3 unique short reads (SQANTI3 min_cov). SQ3strict = SQANTI3 rules filter with min_cov >= 3 required. SQ3ml uses SQANTI3's default TP/TN (FSM vs NNC) which is mismatched to this simulation (most NNC are genuine), so it is reported but not used for conclusions. Conclusion: PanIsoGuard is not more accurate than a one-line short-read rule; PIG+bam's small AUPRC gain is within the bootstrap CI at every depth since 0.0.6 (the BAM gate needs >= 3 spanning reads). With no short reads and no BAM it confirms nothing; with the BAM it ranks above SQANTI3's default rules and level with the caller's own read count (read_count_baseline: the caller's count as a filter and a ranking, SQANTI3's rules with FL >= k required, the whole-chain read count alone; count_baseline.py). holding_rules: the comparison at an equal share decided. allSJ3_holding accepts where allSJ3 does and holds the rest; best_thresholds_on_truth is the pair of thresholds on the same count (accept at or above one, reject at or below another, hold between) that is wrong least among the pairs deciding at least PanIsoGuard's share, chosen on the truth; frontier lists [coverage, selective risk] of the pairs no other pair beats. With short reads the holding rule is within the bootstrap interval of PanIsoGuard; without them the caller's read count is not (read_count_baseline, block `holding`).",
   "protocol": "sqanti3_filter_h2h",
   "ruleset_version": "builtin-0.0.8",
   "scope": "gencode_v49_chr22_sqanti_sim",
