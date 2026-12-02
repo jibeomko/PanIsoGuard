@@ -16,7 +16,11 @@ PAF otherwise, --paf). Each read gets one class:
                      intron differs, and the personal-genome intron is annotated (lifted GENCODE)
   shifted-novel      as above, not annotated
   unspliced          the read aligns through that position at j's locus with no intron within
-                     --window bp (the GRCh38 "intron" is not a splice in the person)
+                     --window bp (the GRCh38 "intron" is not a splice in the person). Column
+                     n_unspliced_deletion_op counts the reads of this class that have, at that
+                     position, a deletion operation of the intron's length (80 % of the longer of
+                     the two): the personal genome holds those bases and the aligner wrote the gap
+                     as a deletion. The others cross it with no gap: the personal genome lacks them.
   unassessable       read unmapped / not primary on the personal genome, aligned at another
                      locus, position outside its aligned span, or coordinates that cannot be
                      verified
@@ -50,8 +54,9 @@ CLASSES = ["same-canonical", "same-noncanonical", "shifted-known", "shifted-nove
 
 def introns_with_offsets(aln):
     """[(start0, end, q)] per N op (reference coords + read offset of the splice, in the ORIGINAL
-    read orientation), the aligned query span in that orientation, and the read length."""
-    out, q, r = [], 0, aln.reference_start
+    read orientation), the aligned query span in that orientation, the read length, and
+    [(length, q)] per D op."""
+    out, dels, q, r = [], [], 0, aln.reference_start
     qa0 = qa1 = None
     for op, n in aln.cigartuples:
         if op in (M, EQ, X):
@@ -60,7 +65,7 @@ def introns_with_offsets(aln):
         elif op == I:
             q += n
         elif op == D:
-            r += n
+            dels.append((n, q)); r += n
         elif op == N:
             out.append((r, r + n, q)); r += n
         elif op in (S, H):
@@ -68,8 +73,9 @@ def introns_with_offsets(aln):
     L = q
     if aln.is_reverse:
         out = [(a, b, L - qq) for a, b, qq in out]
+        dels = [(n, L - qq) for n, qq in dels]
         qa0, qa1 = L - qa1, L - qa0
-    return out, (qa0, qa1), L
+    return out, (qa0, qa1), L, dels
 
 
 def motif(fa, contig, start0, end, strand):
@@ -193,7 +199,7 @@ def main():
             if name not in want: continue
             seen.add(name)
             contig = aln.reference_name
-            introns, (qa0, qa1), L = introns_with_offsets(aln)
+            introns, (qa0, qa1), L, dels = introns_with_offsets(aln)
             for k, qA, revA in want[name]:
                 strand = J[k]["strand"] if aln.is_reverse == revA else ("-" if J[k]["strand"] == "+" else "+")
                 best = None
@@ -201,7 +207,8 @@ def main():
                     d = abs(qB - qA)
                     if d <= a.window and (best is None or d < best[0]): best = (d, s0, e)
                 inside = qa0 is not None and qa0 + 20 <= qA <= qa1 - 20
-                obs.append((k, contig, strand, best, (aln.reference_start, aln.reference_end), inside))
+                gap = max((n for n, qD in dels if abs(qD - qA) <= a.window), default=0)   # the longest deletion written at that read position
+                obs.append((k, contig, strand, best, (aln.reference_start, aln.reference_end), inside, gap))
     print(f"[4] {len(seen)} of {len(want)} spanning reads found on the personal genome; {len(obs)} observations", file=sys.stderr)
 
     # 4. verify genomic identity in GRCh38 coordinates
@@ -210,7 +217,7 @@ def main():
     lifted, lifted_partial = {}, {}
     if not a.same_coordinates:
         ivs = set()
-        for k, contig, strand, best, span, inside in obs:
+        for k, contig, strand, best, span, inside, gap in obs:
             if best is not None: ivs.add((contig, best[1], best[2]))
             ivs.add((contig, span[0], span[1]))
         lifted, lifted_partial = liftover(ivs, a.paf, a.paftools)
@@ -223,8 +230,9 @@ def main():
     # 5. classify observations
     fa = pysam.FastaFile(a.fasta_b)
     per_j = collections.defaultdict(collections.Counter)
+    gapped = collections.Counter()
     detail = collections.defaultdict(list)
-    for k, contig, strand, best, span, inside in obs:
+    for k, contig, strand, best, span, inside, gap in obs:
         if best is not None:
             g = to_grch38(contig, best[1], best[2])
             if g is None:
@@ -246,6 +254,7 @@ def main():
             if at_locus and inside:
                 cls = "unspliced"
                 detail[k].append((cls, contig, -1, -1, "NA", False))
+                if min(gap, k[2] - k[1]) >= 0.8 * max(gap, k[2] - k[1]): gapped[k] += 1
             else:
                 cls = "unassessable"
         per_j[k][cls] += 1
@@ -257,7 +266,7 @@ def main():
     summary = collections.Counter()
     with open(a.out, "w") as out:
         out.write("\t".join(["chrom", "start0", "end", "strand", "canonical_A", "motif_A", "n_isoforms_A", "n_reads_A",
-                             "label"] + ["n_" + c for c in CLASSES] + ["B_contig", "B_start0", "B_end", "B_motif", "B_known"]) + "\n")
+                             "label"] + ["n_" + c for c in CLASSES] + ["B_contig", "B_start0", "B_end", "B_motif", "B_known", "n_unspliced_deletion_op"]) + "\n")
         for k, j in sorted(J.items()):
             c = per_j.get(k, collections.Counter())
             n_A = sum(c.values())
@@ -272,7 +281,7 @@ def main():
             bcol = [rep[1], str(rep[2]), str(rep[3]), rep[4], str(rep[5])] if rep else ["NA"] * 5
             summary[(label, "canonical_A" if j["canonical_A"] else "noncanonical_A")] += 1
             out.write("\t".join([k[0], str(k[1]), str(k[2]), j["strand"], str(j["canonical_A"]), j["motif_A"],
-                                 str(len(j["isoforms"])), str(n_A), label] + [str(c.get(cl, 0)) for cl in CLASSES] + bcol) + "\n")
+                                 str(len(j["isoforms"])), str(n_A), label] + [str(c.get(cl, 0)) for cl in CLASSES] + bcol + [str(gapped[k])]) + "\n")
     js = {"n_novel_junctions_A": len(J), "n_spanning_reads_A": len(want), "n_reads_found_B": len(seen),
           "labels": {f"{l}|{ca}": n for (l, ca), n in sorted(summary.items())}}
     json.dump(js, open(a.out + ".summary.json", "w"), indent=1)

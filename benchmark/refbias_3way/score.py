@@ -161,6 +161,11 @@ def main():
                 "deleted": {"n": sum(reference["explained"][k] == "deleted" for k in ref_ok), "found": sum(reference["explained"][k] == "deleted" and k in V_rule for k in ref_ok)},
                 "missed_by_state": dict(collections.Counter(state(k) for k in ref_ok - V_rule)),
                 "explained_here_only": len((V_rule & T) - ref_ok)}
+            bad = reference["V_rule"] - T; cnt = collections.defaultdict(lambda: [0, 0])   # called there and not confirmed: is the variant in this call set too?
+            for k in bad:
+                c = cnt[f'{reference["explained"][k]}|{lab[k]["label"] if k in lab else "absent"}']; c[0] += 1; c[1] += k in V_rule
+            res["of_the_assembly_arm_unconfirmed"] = {"n": len(bad), "explained_here_too": len(bad & V_rule),
+                                                      "by_kind_and_label": {x: {"n": n, "explained_here_too": m} for x, (n, m) in sorted(cnt.items())}}
         return res
 
     main_run = vcf_run(a.vcf_arm) if a.vcf_arm else None
@@ -216,6 +221,10 @@ def main():
                 if len(f[3]) == 1 and len(f[4]) == 1: asm.add((int(f[1]), f[4]))
         return {"chrom": chrom, "snv_alleles": len(mine), "also_in_the_assembly_calls": len(mine & asm), "share": round(len(mine & asm) / len(mine), 3) if mine else None}
 
+    asm_dels = collections.defaultdict(list)   # the deletions of the assembly's own calls, both haplotypes
+    if main_run is not None:
+        for h in ("mat", "pat"):
+            for c, v in deletions_of(f"{D}/{h}.hap.vcf.gz").items(): asm_dels[c] += v
     call_sets = {}; call_vcf = {}; identity = {}
     for spec in a.call_set:
         cname, rest = spec.split("=", 1); prefix, _, vcf_path = rest.partition(",")
@@ -242,8 +251,8 @@ def main():
                 lab[(p["chrom"], int(p["start0"]), int(p["end"]))] = p
         T = {k for k, p in lab.items() if p["label"] in T_LABELS and not (p["label"] == "same-canonical" and p["canonical_A"] == "True")}
         T_snv = {k for k in T if lab[k]["label"] == "same-canonical"}
-        # 'unspliced' in an SNV-only arm is mostly 1-2 read alignment instability at short
-        # introns, not reference bias; T_core leaves it out and keeps the two solid classes.
+        # 'unspliced' depends on how a difference between the genomes is written (an SNV-only arm
+        # cannot hold a deletion at all); T_core leaves it out and keeps the two other classes.
         T_core = {k for k in T if lab[k]["label"] != "unspliced"}
         RT = R & T
         def pr(num, den): return len(num) / len(den) if den else float("nan")
@@ -264,7 +273,14 @@ def main():
             "R_minus_T": sorted(f'{k[0]}:{k[1]}-{k[2]} label={lab[k]["label"] if k in lab else "absent"}' for k in R - T),
             "motif_disrupted_in_person": sum(1 for p in lab.values() if p["label"] == "same-noncanonical" and p["canonical_A"] == "True"),
         }
-        if main_run is not None: arm["vcf_route"] = vcf_against(main_run, lab, T, T_snv)
+        T_unspliced = {k for k in T if lab[k]["label"] == "unspliced"}
+        if lab and "n_unspliced_deletion_op" in next(iter(lab.values())):   # how the reads cross those positions on the personal genome
+            gap = {k for k in T_unspliced if 2 * int(lab[k]["n_unspliced_deletion_op"]) > int(lab[k]["n_unspliced"])}
+            arm["unspliced_junctions"] = {"n": len(T_unspliced), "reads_cross_with_no_gap": len(T_unspliced - gap), "reads_have_a_deletion_of_the_introns_length": len(gap)}
+        if main_run is not None:
+            arm["vcf_route"] = vcf_against(main_run, lab, T, T_snv)
+            # the unspliced junctions against the deletions the assembly's calls hold: explained, or what is there instead
+            arm["vcf_route"]["unspliced_junctions_by_length"] = deletion_lookup(main_run, asm_dels, T_unspliced)
         for cname, r in call_sets.items():
             out["call_sets"][cname]["arms"][name] = vcf_against(r, lab, T, T_snv, reference=main_run)
             if cname in call_vcf and main_run is not None:
@@ -327,9 +343,10 @@ def main():
                           "benchmark/refbias_3way/case.py for metrics.cases",
                "metrics": metrics,
                "notes": "Unit = GRCh38 novel junction of arm A, labelled by where the SAME reads splice on the personal genome. "
-                        "T = same-canonical (non-canonical on GRCh38) + shifted-known + unspliced; T_core drops unspliced (short "
-                        "introns that minimap2 renders as a deletion on the diploid assembly, median 82 bp; 308/499 of B2's are "
-                        "spliced on the SNV genome B1). R_rule = junctions meeting the rescue's own criterion (what the axis sees); "
+                        "T = same-canonical (non-canonical on GRCh38) + shifted-known + unspliced; T_core drops unspliced. On the "
+                        "assembly (B2) the reads of every unspliced junction cross the position with no gap (unspliced_junctions: none "
+                        "has a deletion operation of the intron's length), so the assembly lacks those bases; they are short (median "
+                        "82 bp in HG03516) and 308/499 there are spliced on the SNV genome B1, which cannot carry a deletion. R_rule = junctions meeting the rescue's own criterion (what the axis sees); "
                         "R = junctions inside isoforms that got the REFERENCE_BIAS verdict (needs ALL of the isoform's novel "
                         "junctions explained, NIC/NNC only). The gap R_rule -> R (35 -> 13 in HG03516) is the all-junctions rule and "
                         "the category pass-throughs, not the motif criterion. Precision misses (4/35 there) are junctions whose reads "

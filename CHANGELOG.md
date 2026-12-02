@@ -87,6 +87,16 @@ this project uses [Semantic Versioning](https://semver.org) (pre-1.0: minor/patc
   caller's read count at PanIsoGuard's share is wrong 3.3-3.5 % of the time against 0.7 % on
   FLAIR's output (3.0 % with thresholds chosen on the truth) and as seldom as the verdict on
   IsoQuant's.
+- Three checks on the standard of [benchmark/refbias_3way](benchmark/refbias_3way), in the
+  envelope for all three individuals. 241 of the 243 junctions confirmed from the 1000 Genomes
+  calls are confirmed from the assembly's calls too. Of the 24 calls the assembly does not
+  confirm, 13 rest on a variant that the 1000 Genomes calls hold as well (9 of them
+  heterozygous splice-site variants whose reads come from the other haplotype). And at all 955
+  junctions that the reads cross without an intron on the assembly they cross with no gap
+  (`classify_junctions.py`, new column `n_unspliced_deletion_op`): the assembly lacks those
+  bases, and none is an intron that the aligner wrote as a deletion, as the README had allowed.
+  435 equal a called deletion, 167 overlap one with other coordinates by 80 % or more, and for
+  353 the calls hold no deletion of that extent.
 - One reference-bias junction followed through the three individuals
   ([benchmark/refbias_3way](benchmark/refbias_3way), `case.py`, envelope block `cases`). In
   HSD17B7 a variant at 19 % in the African samples of the 1000 Genomes panel (rs74116796)

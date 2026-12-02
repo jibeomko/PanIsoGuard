@@ -75,7 +75,7 @@ one class, and the junction takes the majority class:
 | `same-noncanonical` | Same junction, still non-canonical: not reference bias |
 | `shifted-known` | the reads splice at a different, GENCODE-annotated junction in the person: the novelty was a mapping artifact of reference bias (indel, SV) |
 | `shifted-novel` | different junction, still novel: ambiguous |
-| `unspliced` | the reads align through the position without an intron in the person (B2: mostly short introns that minimap2 renders as a deletion on the assembly, see Results) |
+| `unspliced` | the reads align through the position without an intron in the person (B2: with no gap at all, so the assembly lacks those bases, see Results) |
 | `no-reads` | No read spans the junction exactly in arm A (model coordinate displaced from the reads) |
 | `unassessable` | read unaligned, or region not lifted |
 
@@ -170,10 +170,14 @@ and assembly-specific sequence at the splice site.
 `unspliced` is left out of `T_core`. B2's 499 (HG03516) are short (median 82 bp, 55 % ≤ 100
 bp; median 4 reads): on the diploid assembly the reads run through the position without an
 intron. 308 of them are `same-canonical` on the SNV genome (B1), which has GRCh38's sequence
-there and so shows the same gap as GRCh38. The class holds two things: a deletion in the
-person that the GRCh38 pipeline reports as an intron (221 of the 499 equal a deletion in the
-assembly's own calls; the VCF arm below), and short introns that minimap2 renders as a deletion
-on the assembly. `T_core` keeps to the classes whose reading does not depend on that split.
+there and so shows the same gap as GRCh38. On the assembly the reads cross every one of these
+positions with no gap: not one unspliced read (6,991 in HG03516) has a deletion operation of
+the intron's length there (column `n_unspliced_deletion_op`), so the assembly lacks those
+bases at all 499 junctions and the GRCh38 pipeline reports a difference between the two
+genomes as an intron. 221 of them equal a deletion in the assembly's own calls (the VCF arm
+below); the others are written differently in the calls or are not in them
+([three checks](#three-checks-on-the-standard)). `T_core` keeps to the classes that do not
+depend on how a deletion is written.
 HG02717 shows the same (271 on B2, 21 on B1; 130 equal a deletion).
 
 ### Rule level and verdict level
@@ -249,9 +253,10 @@ an insertion or deletion, so it cannot label these):
   heterozygous and at least 3 junction reads can be assigned, they come from the deletion
   haplotype only at 20 of 23 (HG03516) and 21 of 24 (HG02717) junctions; 3 and 2 are `mixed`
   and 1 (HG02717, in the IGH locus) is `contradicted`. This revises the reading of
-  `unspliced` above: 44-48 % of that class is a deletion in the person, not alignment
-  instability, and B1's `same-canonical` label for them says only that B1 has GRCh38's sequence
-  there. The other 278 and 141 `unspliced` junctions have no equal deletion in the call set.
+  `unspliced` above: 44-48 % of that class equals a called deletion, and B1's `same-canonical`
+  label for them says only that B1 has GRCh38's sequence there. The other 278 and 141
+  `unspliced` junctions have no equal deletion in the call set, although the reads cross them
+  with no gap on the assembly too ([three checks](#three-checks-on-the-standard)).
 - **Verdicts.** 144 and 108 isoforms are `REFERENCE_BIAS` (18 and 28 with the FASTAs): 126 and
   80 by `haplotype_deletion`, 18 and 28 by `haplotype_variant`. SQANTI3's rules filter in arm A
   discards 142 and 104 of them (all of the `haplotype_variant` ones; 124 of 126 and 76 of 80 of
@@ -472,6 +477,51 @@ B2 and B1 ran one after the other: 8.7 h and 9.8 h end to end. The June IsoQuant
 had stopped before it wrote its models, so arm A's IsoQuant was run again; the 1000 Genomes
 genotypes took another 33 min to fetch (5,574 regions, 293 Mb, 401,030 records).
 
+## Three checks on the standard
+
+All three individuals, against the assembly (B2); `score.py` writes them into the envelope.
+
+| | HG03516 | HG02717 | HG00621 | all |
+|---|---:|---:|---:|---:|
+| confirmed junctions, the assembly's calls | 255 | 171 | 121 | 547 |
+| confirmed junctions, 1000 Genomes calls | 96 | 85 | 62 | 243 |
+| confirmed from both call sets | 95 | 85 | 61 | 241 |
+| confirmed from the 1000 Genomes calls only | 1 | 0 | 1 | 2 |
+| called from the assembly's calls, not confirmed | 10 | 8 | 6 | 24 |
+| of them, the variant is in the 1000 Genomes calls too | 5 | 4 | 4 | 13 |
+| `unspliced` junctions | 499 | 271 | 185 | 955 |
+| of them, the reads cross with no gap on the assembly | 499 | 271 | 185 | 955 |
+| equal to a deletion in the assembly's calls (explained) | 221 | 130 | 84 | 435 |
+| a called deletion with other coordinates overlaps 80 % or more | 91 | 39 | 37 | 167 |
+| no called deletion of that extent | 187 | 102 | 64 | 353 |
+
+- **Two sources of DNA on the same junctions.** The 1000 Genomes calls do not come from the
+  assembly. 241 of the 243 junctions they confirm are confirmed from the assembly's calls as
+  well (`of_the_assembly_arm_confirmed`): 103 splice-site junctions and 138 deletions. For
+  those 241 an error of the assembly would have to be repeated by short-read calls of the same
+  person.
+- **The 24 calls the assembly does not confirm** (`of_the_assembly_arm_unconfirmed`). In 13
+  the 1000 Genomes calls hold the variant too, so the variant is not an artifact of the
+  assembly: 9 are heterozygous splice-site variants whose junction reads sit at a still
+  non-canonical intron on the assembly, that is, reads of the other haplotype, at junctions
+  with no read that a heterozygous site assigns; 4 are deletions whose reads cannot be
+  assessed on the assembly. In the other 11 only the assembly's calls hold the variant: at 7
+  the reads splice at another intron nearby (one in the IGK locus, two in the FCGR locus), at
+  3 a deletion on one haplotype equals an intron that the reads splice at on the other, and 1
+  is not assessable. A second assembly or the DNA reads would be needed to say more about
+  those 11; neither was examined.
+- **The deletions not found.** Every `unspliced` junction is a place where the assembly lacks
+  the bases (`unspliced_junctions`: no read with a deletion operation of the intron's length),
+  so none is an intron that the aligner wrote as a deletion. The tool explains a junction when
+  a called deletion equals it, wherever the reference lets that deletion be written: 435 of
+  955. For 167 more the calls hold a deletion with other coordinates that overlaps the
+  junction by 80 % or more, and for 353 no deletion of that extent
+  (`unspliced_junctions_by_length`). These are differences that are not one clean deletion.
+  At chr11:43,855,769-43,855,894 in HG03516, for example, the reads carry a 443-base insertion
+  next to the 126-base gap on GRCh38 and are continuous on the assembly: the person has other
+  sequence there, and no single deletion equals the gap. The share explained falls with
+  length, from 55 % under 50 bp to 38 % at 300 bp or more in HG03516.
+
 ## One junction followed through: HSD17B7
 
 The tables above count junctions. `case.py` follows one of them through every individual, to
@@ -524,4 +574,5 @@ junction table and `--call-set NAME=PREFIX[,VCF]` a run with another call set;
 `--label <ID> --emit-metrics` adds the individual to the tracked envelope checked by
 `benchmark/results/collect.py --check`), `fetch_1kgp.sh` and `novel_isoform_regions.py` (the
 1000 Genomes genotypes of the regions that hold a novel junction), `case.py` (one junction
-through every individual).
+through every individual). `classify_junctions.py` also counts, per junction, the unspliced
+reads that have a deletion operation of the intron's length (`n_unspliced_deletion_op`).
