@@ -29,6 +29,10 @@ struct RuleConfig {
   // Variant (reference-bias) axis: which haplotype the reads of an explained junction come from
   int variant_phase_margin = 2;             // a read is assigned to a haplotype it agrees with at >= this many more sites
   int variant_phase_min_reads = 3;          // assigned reads needed before the reads can contradict the haplotype
+  // ... and whether the reads of an unexplained junction run through a haplotype without a gap (VCF input)
+  int variant_fit_min_reads = 2;            // reads that can be compared with the haplotype
+  double variant_fit_min_share = 0.8;       // the share of them that must fit it
+  int variant_fit_max_distance = 3;         // a read fits within this many edits of the haplotype's sequence
   // Pangenome (reference-bias) axis
   int pangenome_min_haplotypes = 1;         // a novel junction must be on >= this many graph haplotypes to rescue
   // Whole-chain long-read support (--bam): reads carrying the isoform's entire intron chain

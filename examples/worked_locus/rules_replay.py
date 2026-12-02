@@ -27,7 +27,7 @@ def evaluate(cat, e, perc_a, min_callers=2, min_chain=3):
         return "UNRESOLVED"
     n, k = e["n_novel_junctions"], e["n_novel_jx_sr_supported"]
     pan = e["pangenome_evaluable"] and e["pangenome_rescue"]
-    var_all = e["variant_evaluable"] and n > 0 and e["n_novel_jx_variant_created"] + e["n_novel_jx_variant_deleted"] == n   # each explained
+    var_all = e["variant_evaluable"] and n > 0 and e["n_novel_jx_variant_created"] + e["n_novel_jx_variant_deleted"] + e["n_novel_jx_variant_unspliced"] == n   # each explained
     if pan and not e["pangenome_circular"]:                    # reference-bias rescue first: independent evidence promotes
         return "REFERENCE_BIAS"
     if var_all and not e["variant_circular"] and e["variant_rescue"] and not e.get("haplotype_phase_unknown", False):

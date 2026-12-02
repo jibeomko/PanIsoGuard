@@ -7,6 +7,7 @@
 #include <utility>
 #include <vector>
 
+#include "panisoguard/bam_features.hpp"   // JunctionRead
 #include "panisoguard/types.hpp"
 
 namespace panisoguard {
@@ -172,6 +173,7 @@ class VcfHaplotypes {
   // Counted over the records a junction's verdict rested on (count_used).
   void count_used(const VcfLocal& local, const std::vector<int>& used) const;
   void count_deletion_match() const;
+  void count_unspliced() const;
   long n_unphased_het_applied() const;
   long n_unapplied_alleles() const;      // symbolic or `*` alleles that cannot be applied
   long n_indels_applied() const;
@@ -179,6 +181,7 @@ class VcfHaplotypes {
   long n_conflicting_records() const;    // sites written twice with another genotype, or two alleles on one base
   long n_ref_mismatches() const;         // records whose REF is not the reference
   long n_deletions_equal_to_junctions() const;
+  long n_junctions_unspliced() const;    // junctions whose reads fit one of the file's haplotypes without a gap
 
  private:
   struct Impl;
@@ -200,6 +203,11 @@ enum class VariantVerdict {
   kDisrupted,  // canonical on reference, non-canonical on all haplotypes
   kDeleted,    // a haplotype carries a deletion equal to the intron: the reads lack those bases
                // because the genome does, no splice is needed (reference bias)
+  kUnspliced,  // the junction's reads fit a haplotype's own sequence without a gap, and better than
+               // with the junction's gap: an insertion or deletion of the haplotype that is not a
+               // deletion equal to the intron (other coordinates, another length, an insertion the
+               // aligner wrote as an insertion and a gap) holds them without a splice (reference
+               // bias; needs the reads)
 };
 
 // Whether the haplotype alleles behind a junction's motifs are placed with certainty: unknown
@@ -212,6 +220,8 @@ enum class MotifPhase { kUnknown, kPhased, kUnphased };
 // The oracle is asked per side (left = the 5' genomic end of the intron) and inserted length.
 enum class BoundaryReads { kUnknown, kWithout, kWith };
 using BoundaryOracle = std::function<BoundaryReads(bool left, int insertion_len)>;
+// The reads that splice exactly at the junction, fetched when first asked for.
+using JunctionReads = std::function<const std::vector<JunctionRead>&()>;
 
 // The motif of one intron on the reference and on every haplotype, with the verdict. For VCF
 // input, `phase_set` is the phase set of the heterozygous alleles that shaped the motifs
@@ -221,6 +231,9 @@ struct JunctionMotifs {
   SpliceMotif ref;
   std::vector<SpliceMotif> haps;  // in --reference-haplotype / --haplotype-vcf order
   std::vector<bool> deleted;      // per haplotype: carries a deletion equal to the intron
+  std::vector<bool> unspliced;    // per haplotype: the junction's reads fit it without a gap (read_fit)
+  int fit_reads = -1;             // read_fit: reads compared with the haplotype most of them fit, and how many
+  int fit_reads_fitting = 0;      // of them fit it; -1 when no haplotype was compared with the reads
   VariantVerdict verdict = VariantVerdict::kNotEvaluable;
   MotifPhase phase = MotifPhase::kUnknown;
   long phase_set = kNoPhaseSet;
@@ -247,6 +260,19 @@ class HaplotypeProvider {
   // it such a haplotype's motif stays unknown.
   JunctionMotifs motifs(const std::string& chrom, const Junction& intron, Strand strand,
                         const BoundaryOracle& reads = nullptr) const;
+  // For a junction that `m` leaves unexplained, with VCF input: whether its reads fit a haplotype
+  // of the sample without a gap. Each read is taken over its aligned stretch around the junction,
+  // up to 100 reference bases on either side, and compared with the haplotype's own sequence over
+  // that interval (the reference with the haplotype's alleles). A read fits when that sequence is
+  // within `max_distance` edits of it and closer than the same interval with the junction's bases
+  // left out, on that haplotype and on the reference. A haplotype explains the junction when at
+  // least `min_reads` reads can be compared with it and `min_share` of them fit. Only a file
+  // with an insertion or deletion there is compared, under every placement of its phase groups
+  // (as `motifs` reads them): with two or more groups that decide which haplotypes hold the
+  // reads, the junction stays unexplained and `phase_unlinked` is set. Sets `unspliced`, the fit
+  // counts and, when a haplotype explains the junction, the verdict and the phase fields of `m`.
+  void read_fit(const std::string& chrom, const Junction& intron, const JunctionReads& reads, int min_reads,
+                double min_share, int max_distance, JunctionMotifs& m) const;
   std::size_t n_haplotypes() const;
   // Single-base sites of [lo, hi) at which the haplotypes differ and every haplotype's base is
   // known, usable to tell which haplotype a read comes from for the junction `jm` describes.

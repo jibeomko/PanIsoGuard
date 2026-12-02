@@ -470,6 +470,247 @@ JunctionMotifs HaplotypeProvider::motifs(const std::string& chrom, const Junctio
   return m;
 }
 
+// ---- junction reads against a haplotype's own sequence ------------------------------------
+
+namespace {
+
+constexpr int64_t kFitFlank = 100;     // reference bases of a read compared on either side of the junction
+constexpr int64_t kFitMinFlank = 15;   // a read aligned over fewer on one side is not compared
+
+// The part of a junction read that is compared: its aligned stretch around the intron, at most
+// kFitFlank reference bases on either side, from one aligned base to another.
+struct ReadWindow {
+  int64_t lo = 0, hi = 0;   // reference interval [lo, hi)
+  std::string bases;        // the read's bases over it, its own insertions included
+};
+
+bool read_window(const JunctionRead& r, const Junction& intron, ReadWindow& w) {
+  const int64_t want_lo = std::max(r.seg_start, intron.start - kFitFlank);
+  const int64_t want_hi = std::min(r.seg_end, intron.end + kFitFlank);
+  int64_t qlo = -1, qhi = -1;
+  for (const JunctionRead::Block& b : r.blocks) {   // the first aligned base at or after want_lo
+    if (b.ref >= intron.start) break;
+    if (b.ref + b.len <= want_lo) continue;
+    w.lo = std::max(b.ref, want_lo);
+    qlo = b.qry + (w.lo - b.ref);
+    break;
+  }
+  for (auto b = r.blocks.rbegin(); b != r.blocks.rend(); ++b) {   // the last aligned base before want_hi
+    if (b->ref < intron.end) break;
+    if (b->ref >= want_hi) continue;
+    w.hi = std::min(b->ref + b->len, want_hi);
+    qhi = b->qry + (w.hi - b->ref);
+    break;
+  }
+  if (qlo < 0 || qhi <= qlo || qhi > static_cast<int64_t>(r.seq.size())) return false;
+  if (intron.start - w.lo < kFitMinFlank || w.hi - intron.end < kFitMinFlank) return false;
+  w.bases = r.seq.substr(static_cast<std::size_t>(qlo), static_cast<std::size_t>(qhi - qlo));
+  return true;
+}
+
+// Haplotype `h` of L over the reference interval [lo, hi): the reference with the haplotype's
+// edits (h == L.edits.size() gives the reference itself). With `gap`, the bases of that intron
+// are left out together with the edits that touch them. False when a base of the interval is
+// unknown or an edit reaches over one of its ends. `len` is the length of the sequence, `out`
+// (may be null) the sequence, `indel` whether an insertion, deletion or replacement shaped it.
+bool hap_over(const VcfLocal& L, std::size_t h, int64_t lo, int64_t hi, const Junction* gap, std::string* out,
+              int64_t& len, bool& indel) {
+  len = 0;
+  indel = false;
+  int64_t cur = lo;
+  auto piece = [&](int64_t a, int64_t b) {
+    if (b <= a) return;
+    len += b - a;
+    if (out != nullptr) out->append(L.ref, static_cast<std::size_t>(a - L.lo), static_cast<std::size_t>(b - a));
+  };
+  auto ref_to = [&](int64_t to) {   // the reference from `cur` up to `to`
+    if (gap != nullptr && gap->start < to && gap->end > cur) { piece(cur, gap->start); piece(std::max(cur, gap->end), to); }
+    else piece(cur, to);
+    cur = std::max(cur, to);
+  };
+  static const std::vector<VcfLocal::Edit> no_edits;
+  for (const VcfLocal::Edit& e : h < L.edits.size() ? L.edits[h] : no_edits) {
+    const bool point = e.q0 == e.q1;   // an insertion before q0
+    if (point ? (e.q0 <= lo || e.q0 >= hi) : (e.q1 <= lo || e.q0 >= hi)) continue;
+    if (gap != nullptr && (point ? (e.q0 >= gap->start && e.q0 <= gap->end) : (e.q0 < gap->end && e.q1 > gap->start))) continue;
+    if (e.kind == 'u') return false;
+    if (e.kind == 's') {
+      const int64_t a = std::max({e.q0, lo, cur}), b = std::min(e.q1, hi);
+      if (b <= a) continue;
+      ref_to(a);
+      len += b - a;
+      if (out != nullptr) out->append(e.ins, static_cast<std::size_t>(a - e.q0), static_cast<std::size_t>(b - a));
+      cur = b;
+      continue;
+    }
+    if (e.q0 < lo || e.q1 > hi || e.q0 < cur) return false;
+    ref_to(e.q0);
+    len += static_cast<int64_t>(e.ins.size());
+    if (out != nullptr) *out += e.ins;
+    cur = e.q1;
+    indel = true;
+  }
+  ref_to(hi);
+  return true;
+}
+
+// The edit distance of a and b when it is at most k, else k + 1.
+int edit_distance_within(const std::string& a, const std::string& b, int k) {
+  const int n = static_cast<int>(a.size()), m = static_cast<int>(b.size());
+  if (std::abs(n - m) > k) return k + 1;
+  // cell (i, j) with j - i = d in [-k, k] is kept at d + k
+  std::vector<int> prev(static_cast<std::size_t>(2 * k + 1), k + 1), row(prev);
+  for (int d = 0; d <= k && d <= m; ++d) prev[static_cast<std::size_t>(d + k)] = d;
+  for (int i = 1; i <= n; ++i) {
+    std::fill(row.begin(), row.end(), k + 1);
+    for (int d = -k; d <= k; ++d) {
+      const int j = i + d;
+      if (j < 0 || j > m) continue;
+      int best = k + 1;
+      if (j == 0) best = i;
+      if (j > 0) best = std::min(best, prev[static_cast<std::size_t>(d + k)] + (a[static_cast<std::size_t>(i - 1)] != b[static_cast<std::size_t>(j - 1)] ? 1 : 0));
+      if (j > 0 && d > -k) best = std::min(best, row[static_cast<std::size_t>(d - 1 + k)] + 1);
+      if (d < k) best = std::min(best, prev[static_cast<std::size_t>(d + 1 + k)] + 1);
+      row[static_cast<std::size_t>(d + k)] = std::min(best, k + 1);
+    }
+    prev.swap(row);
+  }
+  return prev[static_cast<std::size_t>(m - n + k)];
+}
+
+}  // namespace
+
+void HaplotypeProvider::read_fit(const std::string& chrom, const Junction& intron, const JunctionReads& junction_reads,
+                                 int min_reads, double min_share, int max_distance, JunctionMotifs& m) const {
+  m.unspliced.assign(m.haps.size(), false);
+  const int64_t ref_len = ref_->length(chrom);
+  if (vcfs_.empty() || !junction_reads || ref_len < 0 || intron.start < 1 || intron.end >= ref_len) return;
+  const int64_t lo = std::max<int64_t>(0, intron.start - kFitFlank), hi = std::min(ref_len, intron.end + kFitFlank);
+  std::string refw;
+  std::vector<ReadWindow> windows;
+  bool windows_read = false, explained = false;
+  int64_t span_lo = hi, span_hi = lo;   // the reference interval the compared reads cover
+  MotifPhase phase = MotifPhase::kUnknown;
+  std::size_t first = 0;
+  for (std::size_t f = 0; f < vcfs_.size(); first += vcfs_[f]->n_haplotypes(), ++f) {
+    const VcfHaplotypes& vcf = *vcfs_[f];
+    const std::size_t nh = vcf.n_haplotypes();
+    if (!vcf.has_chrom(chrom)) continue;
+    if (refw.empty()) refw = ref_->fetch(chrom, lo, hi);
+    if (static_cast<int64_t>(refw.size()) != hi - lo) return;
+    const VcfLocal L = vcf.local(chrom, lo, hi, refw, ref_.get(), 0);
+    // only a haplotype with an insertion or deletion here can hold the reads in another way than the reference
+    bool differs = false;
+    for (const auto& edits : L.edits)
+      for (const VcfLocal::Edit& e : edits)
+        if ((e.kind == 'i' || e.kind == 'd' || e.kind == 'c') && e.q0 >= lo && e.q1 <= hi) differs = true;
+    if (!differs) continue;
+    if (!windows_read) {
+      windows_read = true;
+      for (const JunctionRead& r : junction_reads()) {
+        ReadWindow w;
+        if (!read_window(r, intron, w)) continue;
+        span_lo = std::min(span_lo, w.lo);
+        span_hi = std::max(span_hi, w.hi);
+        windows.push_back(std::move(w));
+      }
+      m.fit_reads = 0;
+    }
+    // The reads against each haplotype of one reading of the file: reads compared, reads that
+    // fit, and per haplotype whether it explains the junction (U) or not (-).
+    struct Fit { std::vector<int> n, n_fit; std::string key; };
+    auto fit_of = [&](const VcfLocal& loc) {
+      Fit r;
+      std::string with, without, plain;
+      for (std::size_t h = 0; h < nh; ++h) {
+        int n = 0, n_fit = 0;
+        for (const ReadWindow& w : windows) {
+          int64_t len = 0;
+          bool indel = false;
+          if (!hap_over(loc, h, w.lo, w.hi, nullptr, nullptr, len, indel)) continue;   // this haplotype is not known over the read
+          ++n;
+          if (!indel || std::llabs(len - static_cast<int64_t>(w.bases.size())) > max_distance) continue;
+          with.clear(); without.clear(); plain.clear();
+          hap_over(loc, h, w.lo, w.hi, nullptr, &with, len, indel);
+          const int d = edit_distance_within(w.bases, with, max_distance);
+          if (d > max_distance) continue;
+          hap_over(loc, h, w.lo, w.hi, &intron, &without, len, indel);
+          hap_over(loc, nh, w.lo, w.hi, &intron, &plain, len, indel);
+          if (edit_distance_within(w.bases, without, d) <= d || edit_distance_within(w.bases, plain, d) <= d) continue;
+          ++n_fit;
+        }
+        r.n.push_back(n);
+        r.n_fit.push_back(n_fit);
+        r.key += n_fit > 0 && n >= min_reads && n_fit >= min_share * n - 1e-9 ? 'U' : '-';
+      }
+      return r;
+    };
+    const Fit base = fit_of(L);
+    for (std::size_t h = 0; h < nh; ++h)
+      if (base.n_fit[h] > m.fit_reads_fitting || (base.n_fit[h] == m.fit_reads_fitting && base.n[h] > m.fit_reads)) {
+        m.fit_reads = base.n[h];
+        m.fit_reads_fitting = base.n_fit[h];
+      }
+    // Heterozygous records are placed by haplotype index, and the file links two of them only
+    // inside one phase set. As for the motifs, every placement of the groups under the compared
+    // reads is read: a group matters when turning it over changes which haplotypes hold the reads
+    // under some placement of the others. With two or more that matter, the sequence the reads
+    // would fit is a composition by allele order, not something the file says.
+    std::vector<std::string> groups, matter;
+    const VcfLocal::Rec* of_group = nullptr;
+    auto group_of = [&](int r) {
+      if (r < 0) return;
+      const VcfLocal::Rec& rec = L.recs[static_cast<std::size_t>(r)];
+      if (!rec.group.empty() && std::find(groups.begin(), groups.end(), rec.group) == groups.end()) groups.push_back(rec.group);
+    };
+    for (const auto& edits : L.edits)
+      for (const VcfLocal::Edit& e : edits) {
+        if (e.q1 < span_lo || e.q0 > span_hi) continue;
+        group_of(e.rec);
+        for (const int r : e.also) group_of(r);
+      }
+    bool open = false, some = base.key.find('U') != std::string::npos;
+    if (nh == 2 && groups.size() <= kMaxGroups) {
+      const unsigned n = 1u << groups.size();
+      std::vector<std::string> keys(n);
+      keys[0] = base.key;
+      std::vector<std::string> flipped;
+      for (unsigned o = 1; o < n; ++o) {
+        flipped.clear();
+        for (std::size_t g = 0; g < groups.size(); ++g) if ((o >> g) & 1u) flipped.push_back(groups[g]);
+        keys[o] = fit_of(vcf.local(chrom, lo, hi, refw, ref_.get(), 0, &flipped)).key;
+        if (keys[o].find('U') != std::string::npos) some = true;
+      }
+      for (std::size_t g = 0; g < groups.size(); ++g)
+        for (unsigned o = 0; o < n; ++o)
+          if (keys[o] != keys[o ^ (1u << g)]) { matter.push_back(groups[g]); break; }
+    } else if (groups.size() >= 2) {
+      open = true;   // more groups than are tried, or more than two haplotypes to permute
+    } else {
+      matter = groups;
+    }
+    if (open || matter.size() >= 2) {
+      if (some) m.phase_unlinked = true;   // a reading of the file holds the reads; the file does not say it is the one
+      continue;
+    }
+    if (base.key.find('U') == std::string::npos) continue;
+    for (std::size_t h = 0; h < nh && first + h < m.unspliced.size(); ++h) m.unspliced[first + h] = base.key[h] == 'U';
+    explained = true;
+    vcf.count_unspliced();
+    if (!matter.empty())
+      for (const VcfLocal::Rec& rec : L.recs) if (rec.group == matter[0]) of_group = &rec;
+    const bool unphased = of_group != nullptr && !of_group->phased;
+    if (f < m.file_set.size()) m.file_set[f] = of_group == nullptr ? kNoPhaseSet : unphased ? kUnusableSet : of_group->set;
+    if (unphased) phase = MotifPhase::kUnphased;
+    else if (phase == MotifPhase::kUnknown) phase = MotifPhase::kPhased;
+  }
+  if (!explained) return;
+  m.verdict = VariantVerdict::kUnspliced;
+  m.indel = true;
+  m.phase = phase;
+  m.phase_unlinked = false;
+}
+
 std::vector<PhaseSite> HaplotypeProvider::phase_sites(const std::string& chrom, int64_t lo, int64_t hi,
                                                       const JunctionMotifs& jm) const {
   std::vector<PhaseSite> out;

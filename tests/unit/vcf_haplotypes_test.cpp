@@ -631,6 +631,124 @@ TEST_CASE("adjudicator: indels, a deletion equal to a junction, and the haplotyp
   }
 }
 
+// fit_ref.fa, fit.vcf.gz and fit.bam: four 60-bp introns on chrU whose reads are compared with the
+// haplotypes' own sequence (tests/data/tiny/make_indel_fixtures.py)
+TEST_CASE("adjudicator: junction reads that run through a haplotype without a gap", "[vcf][indel][adjudicator]") {
+  const Catalog cat = build_catalog_from_gtf(tiny("mini.gtf"));
+  auto ref = std::make_shared<FastaFetcher>(tiny("fit_ref.fa"));
+  BamReader bam(tiny("fit.bam"));
+  SqantiTable sqanti;
+  std::map<std::string, IntronChain> chains;
+  for (const auto& kv : std::vector<std::pair<std::string, int64_t>>{{"X", 100}, {"Y", 300}, {"Z", 500}, {"W", 700}}) {
+    SqantiRecord r; r.isoform = kv.first; r.chrom = "chrU"; r.strand = Strand::kPlus;
+    r.structural_category = "novel_not_in_catalog"; r.all_canonical = "non_canonical";
+    sqanti.records.push_back(r);
+    IntronChain c; c.chrom = "chrU"; c.strand = Strand::kPlus; c.introns = {{kv.second, kv.second + 60}};
+    chains[kv.first] = c;
+  }
+  AdjudicateInputs in;
+  in.sqanti = &sqanti; in.chains = &chains; in.catalog = &cat;
+  std::vector<JunctionRow> jx;   // in genomic order: X Y Z W
+  auto traced = [](const AdjudicationResult& r, const char* what) {
+    for (const auto& t : r.verdict.rule_trace) if (t.find(what) != std::string::npos) return true;
+    return false;
+  };
+
+  SECTION("phased calls") {
+    auto vcf = std::make_shared<VcfHaplotypes>(tiny("fit.vcf.gz"));
+    HaplotypeProvider hp(ref, std::vector<std::shared_ptr<VcfHaplotypes>>{vcf});
+    in.haplotype = &hp;
+    SECTION("with the reads") {
+      in.bam = &bam;
+      const auto out = adjudicate(in, RuleEngine(), &jx);
+      REQUIRE(out.size() == 4);
+      REQUIRE(jx.size() == 4);
+      // X: a deletion of the intron's length eight bases to the right; four of five reads carry it
+      CHECK(out[0].verdict.confidence == ConfidenceClass::kReferenceBias);
+      CHECK(out[0].verdict.verdict_reason == "haplotype_unspliced");
+      CHECK(out[0].evidence.n_novel_jx_variant_unspliced == 1);
+      CHECK(out[0].evidence.n_novel_jx_variant_deleted == 0);
+      CHECK(traced(out[0], "fit a haplotype of the sample without a gap"));
+      CHECK(jx[0].variant == "unspliced");
+      CHECK(jx[0].hap_motifs == std::vector<std::string>{"UNSPLICED", "CA-TC"});
+      CHECK(jx[0].variant_phase == "phased");
+      CHECK(jx[0].read_fit_n == 5);
+      CHECK(jx[0].read_fit_n_fit == 4);
+      CHECK(jx[0].read_phase == "uninformative");   // on one haplotype, and no heterozygous site to tell the reads by
+      // Y: 72 bases replaced by 12 on both haplotypes; the reads carry the 12
+      CHECK(out[1].verdict.confidence == ConfidenceClass::kReferenceBias);
+      CHECK(jx[1].variant == "unspliced");
+      CHECK(jx[1].hap_motifs == std::vector<std::string>{"UNSPLICED", "UNSPLICED"});
+      CHECK(jx[1].read_fit_n == 4);
+      CHECK(jx[1].read_fit_n_fit == 4);
+      CHECK(jx[1].read_phase == "NA");
+      // Z: a deletion of the intron's length nearby that the reads do not carry
+      CHECK(out[2].verdict.confidence != ConfidenceClass::kReferenceBias);
+      CHECK(out[2].evidence.n_novel_jx_variant_unspliced == 0);
+      CHECK(jx[2].variant == "NA");
+      CHECK(jx[2].read_fit_n == 4);
+      CHECK(jx[2].read_fit_n_fit == 0);
+      // W: 40 bases inserted three bases to the right on the second haplotype; the reads carry them
+      // with the intron's own bases as one insertion before the gap, which is a mapping sign
+      CHECK(out[3].verdict.confidence == ConfidenceClass::kReferenceBias);
+      CHECK(out[3].verdict.verdict_reason == "haplotype_unspliced;mapping_sign");
+      CHECK(jx[3].variant == "unspliced");
+      CHECK(jx[3].hap_motifs == std::vector<std::string>{"CA-TC", "UNSPLICED"});
+      CHECK(jx[3].read_fit_n == 4);
+      CHECK(jx[3].read_fit_n_fit == 4);
+      CHECK(vcf->n_junctions_unspliced() == 3);
+      CHECK(vcf->n_deletions_equal_to_junctions() == 0);
+    }
+    SECTION("a larger share of the reads asked for") {
+      in.bam = &bam;
+      const std::string toml = scratch("fit_share.toml");
+      { std::ofstream f(toml); f << "[axis_variant]\nfit_min_share = 0.9\n"; }
+      const auto out = adjudicate(in, RuleEngine::from_toml(toml), &jx);
+      std::remove(toml.c_str());
+      CHECK(out[0].verdict.confidence != ConfidenceClass::kReferenceBias);   // X: four of five is 80 %
+      CHECK(jx[0].variant == "NA");
+      CHECK(jx[0].read_fit_n_fit == 4);
+      CHECK(out[1].verdict.confidence == ConfidenceClass::kReferenceBias);   // Y: all four
+    }
+    SECTION("without reads nothing is compared") {
+      const auto out = adjudicate(in, RuleEngine(), &jx);
+      for (std::size_t i = 0; i < 4; ++i) {
+        CHECK(out[i].verdict.confidence != ConfidenceClass::kReferenceBias);
+        CHECK(jx[i].variant == (i < 3 ? "NA" : "none"));   // W's insertion leaves the motif as the reference has it
+        CHECK(jx[i].read_fit_n == -1);
+      }
+      CHECK(vcf->n_junctions_unspliced() == 0);
+    }
+  }
+  SECTION("one haploid file per haplotype") {
+    auto h1 = std::make_shared<VcfHaplotypes>(tiny("fit_hap1.vcf.gz"));
+    auto h2 = std::make_shared<VcfHaplotypes>(tiny("fit_hap2.vcf.gz"));
+    HaplotypeProvider hp(ref, std::vector<std::shared_ptr<VcfHaplotypes>>{h2, h1});
+    in.haplotype = &hp;
+    in.bam = &bam;
+    const auto out = adjudicate(in, RuleEngine(), &jx);
+    CHECK(out[0].verdict.confidence == ConfidenceClass::kReferenceBias);
+    CHECK(jx[0].hap_motifs == std::vector<std::string>{"CA-TC", "UNSPLICED"});   // the second file's haplotype
+    CHECK(jx[1].hap_motifs == std::vector<std::string>{"UNSPLICED", "UNSPLICED"});
+    CHECK(jx[2].variant == "NA");
+    CHECK(jx[3].hap_motifs == std::vector<std::string>{"UNSPLICED", "CA-TC"});   // the first file's
+    CHECK(h1->n_junctions_unspliced() == 2);
+    CHECK(h2->n_junctions_unspliced() == 2);
+  }
+  SECTION("an unphased deletion holds the reads on one haplotype, the file does not say which") {
+    auto vcf = std::make_shared<VcfHaplotypes>(tiny("fit_unphased.vcf.gz"));
+    HaplotypeProvider hp(ref, std::vector<std::shared_ptr<VcfHaplotypes>>{vcf});
+    in.haplotype = &hp;
+    in.bam = &bam;
+    const auto out = adjudicate(in, RuleEngine(), &jx);
+    CHECK(out[0].verdict.confidence == ConfidenceClass::kReferenceBias);   // one junction: no second allele to link it with
+    CHECK(out[0].evidence.n_novel_jx_phase_uncertain == 1);
+    CHECK(jx[0].variant == "unspliced");
+    CHECK(jx[0].hap_motifs == std::vector<std::string>{"CA-TC", "UNSPLICED"});   // 0/1 is applied by allele order
+    CHECK(jx[0].variant_phase == "unphased");
+  }
+}
+
 TEST_CASE("read_phase assigns a read only by a margin of sites", "[adjudicator]") {
   JunctionRead r;
   r.start = 0; r.end = 60;

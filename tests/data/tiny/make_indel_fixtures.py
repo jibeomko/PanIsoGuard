@@ -30,6 +30,17 @@ Three more files on the same reference:
 
 long_ref.fa is another contig, chrL, with one 400-bp intron [100, 500). long_del.vcf.gz deletes it
 (1|0); long_del_bad.vcf.gz is the same record with one base of its REF, 200 bases in, changed.
+
+fit_ref.fa is a third contig, chrU, with four 60-bp introns whose reads (fit.bam) are compared with
+the haplotypes of fit.vcf.gz:
+  X [100,160)   60 bases deleted eight bases to the right (1|0), where the      4 reads of that haplotype,
+                reference does not let the deletion be written at the intron    1 spliced as the reference is
+  Y [300,360)   72 bases replaced by 12 others (1|1)                            4 reads of that haplotype
+  Z [500,560)   60 bases deleted twenty bases to the right (1|1)                4 reads spliced as the reference is
+  W [700,760)   40 bases inserted three bases to the right (0|1)                4 reads of that haplotype, aligned
+                                                                                with a 100-base insertion and the gap
+fit_unphased.vcf.gz has the deletion of X as 0/1; fit_hap1.vcf.gz and fit_hap2.vcf.gz are the two
+haplotypes of fit.vcf.gz as one haploid file each.
 """
 import os
 import random
@@ -161,3 +172,40 @@ for name, lines in (("chain_shallow", [whole_chain(i) for i in range(3)]),
     subprocess.check_call(["samtools", "sort", "--no-PG", "-O", "bam", "-o", os.path.join(HERE, name + ".bam"), sam])
     subprocess.check_call(["samtools", "index", os.path.join(HERE, name + ".bam")])
     os.remove(sam)
+
+# reads against a haplotype's own sequence: chrU
+frng = random.Random(37)
+fseq = []
+while len(fseq) < 900:
+    b = frng.choice("ACGT")
+    if not fseq or fseq[-1] != b: fseq.append(b)
+for s0 in (100, 300, 500, 700): fseq[s0:s0 + 2] = "CA"; fseq[s0 + 58:s0 + 60] = "TC"   # no splice motif
+fref = "".join(fseq)
+OTHER = {"A": "C", "C": "A", "G": "T", "T": "G"}
+new12 = "".join(OTHER[b] for b in fref[360:372])            # differs from the reference at every base
+assert fref[100:108] != fref[160:168] and fref[500:520] != fref[560:580]
+assert new12[0] != fref[300] and new12[-1] != fref[371]
+# its ends differ from the bases next to it, so the insertion cannot be written anywhere else
+ins40 = OTHER[fref[763]] + "".join(frng.choice("ACGT") for _ in range(38)) + OTHER[fref[762]]
+write_fasta("fit_ref.fa", "chrU", fref)
+fit_rows = lambda gt_x: [(107, fref[107:168], fref[107], gt_x), (299, fref[299:372], fref[299] + new12, "1|1"),
+                         (519, fref[519:580], fref[519], "1|1"), (762, fref[762], fref[762] + ins40, "0|1")]
+write_vcf("fit.vcf.gz", fit_rows("1|0"), contig=("chrU", len(fref)))
+write_vcf("fit_unphased.vcf.gz", fit_rows("0/1"), contig=("chrU", len(fref)))
+for k in (0, 1):
+    write_vcf(f"fit_hap{k + 1}.vcf.gz", [(p, r, a, "1") for p, r, a, g in fit_rows("1|0") if g.split("|")[k] == "1"], contig=("chrU", len(fref)))
+fit_read = lambda name, start, right: f"{name}\t0\tchrU\t{start - 30 + 1}\t60\t30M60N{len(right)}M\t*\t0\t0\t{fref[start - 30:start] + right}\t*"
+lines = [fit_read(f"X{i}", 100, fref[100:108] + fref[168:228]) for i in range(4)]       # run on over the eight bases
+lines.append(fit_read("Xr", 100, fref[160:228]))
+lines += [fit_read(f"Y{i}", 300, new12 + fref[372:420]) for i in range(4)]
+lines += [fit_read(f"Z{i}", 500, fref[560:620]) for i in range(4)]
+# the aligner's way with an insertion next to a short stretch it can skip: one long insertion, then the gap
+w_read = fref[670:763] + ins40 + fref[763:850]
+lines += [f"W{i}\t0\tchrU\t671\t60\t30M100I60N90M\t*\t0\t0\t{w_read}\t*" for i in range(4)]
+sam = os.path.join(HERE, "fit.sam")
+with open(sam, "w") as f:
+    f.write("@HD\tVN:1.6\tSO:coordinate\n@SQ\tSN:chrU\tLN:%d\n" % len(fref))
+    f.write("\n".join(lines) + "\n")
+subprocess.check_call(["samtools", "sort", "--no-PG", "-O", "bam", "-o", os.path.join(HERE, "fit.bam"), sam])
+subprocess.check_call(["samtools", "index", os.path.join(HERE, "fit.bam")])
+os.remove(sam)

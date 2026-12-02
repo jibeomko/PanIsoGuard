@@ -66,6 +66,7 @@ struct VcfHaplotypes::Impl {
   mutable long n_conflicting = 0;
   mutable long n_ref_mismatch = 0;
   mutable long n_deletion_match = 0;
+  mutable long n_unspliced = 0;
   mutable int32_t* ps = nullptr;   // bcf_get_format_int32 buffer for PS and END
   mutable int ps_cap = 0;
   mutable char** ps_str = nullptr;   // bcf_get_format_string buffer for a PS declared as a String
@@ -205,6 +206,8 @@ long VcfHaplotypes::n_conflicting_records() const { return impl_->n_conflicting;
 long VcfHaplotypes::n_ref_mismatches() const { return impl_->n_ref_mismatch; }
 long VcfHaplotypes::n_deletions_equal_to_junctions() const { return impl_->n_deletion_match; }
 void VcfHaplotypes::count_deletion_match() const { ++impl_->n_deletion_match; }
+long VcfHaplotypes::n_junctions_unspliced() const { return impl_->n_unspliced; }
+void VcfHaplotypes::count_unspliced() const { ++impl_->n_unspliced; }
 
 void VcfHaplotypes::count_used(const VcfLocal& local, const std::vector<int>& used) const {
   for (const int r : used) {

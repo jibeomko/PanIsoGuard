@@ -106,9 +106,12 @@ RuleEngine RuleEngine::from_toml(const std::string& path) {
   get_int(chain, "axis_chain", "min_full_reads", 1, 1000000, c.chain_min_full_reads);
   get_double(chain, "axis_chain", "min_fraction", 0.0, 1.0, c.chain_min_fraction);
   const toml::table* var = section(&tbl, "axis_variant", "axis_variant");
-  only_keys(var, "axis_variant", {"phase_margin", "phase_min_reads"});
+  only_keys(var, "axis_variant", {"phase_margin", "phase_min_reads", "fit_min_reads", "fit_min_share", "fit_max_distance"});
   get_int(var, "axis_variant", "phase_margin", 1, 1000000, c.variant_phase_margin);
   get_int(var, "axis_variant", "phase_min_reads", 1, 1000000, c.variant_phase_min_reads);
+  get_int(var, "axis_variant", "fit_min_reads", 1, 1000000, c.variant_fit_min_reads);
+  get_double(var, "axis_variant", "fit_min_share", 0.0, 1.0, c.variant_fit_min_share);
+  get_int(var, "axis_variant", "fit_max_distance", 0, 1000, c.variant_fit_max_distance);
   const toml::table* pan = section(&tbl, "axis_pangenome", "axis_pangenome");
   only_keys(pan, "axis_pangenome", {"min_haplotypes"});
   get_int(pan, "axis_pangenome", "min_haplotypes", 1, 1000000, c.pangenome_min_haplotypes);
@@ -145,6 +148,9 @@ std::string RuleEngine::thresholds_summary() const {
          " max_indel_near_frac=" + num(c.bam_max_indel_near_frac) +
          " phase_margin=" + std::to_string(c.variant_phase_margin) +
          " phase_min_reads=" + std::to_string(c.variant_phase_min_reads) +
+         " fit_min_reads=" + std::to_string(c.variant_fit_min_reads) +
+         " fit_min_share=" + num(c.variant_fit_min_share) +
+         " fit_max_distance=" + std::to_string(c.variant_fit_max_distance) +
          " pangenome_min_haplotypes=" + std::to_string(c.pangenome_min_haplotypes);
 }
 
@@ -263,8 +269,10 @@ bool pass_through(const RuleConfig& cfg, const EvidenceVector& ev, const Signs& 
 // --- 1. Reference-bias rescue: the pangenome and the sample's haplotypes. True when final.
 // Rescue needs ALL of the isoform's novel junctions explained (an isoform is "reference bias"
 // only if its whole novelty is); the per-junction count is in the evidence. A haplotype
-// explains a junction by a canonical motif the reference lacks (created) or by a deletion equal
-// to the intron (deleted: the reads lack those bases because the genome does). Both axes pass the
+// explains a junction by a canonical motif the reference lacks (created), by a deletion equal
+// to the intron (deleted: the reads lack those bases because the genome does), or by holding the
+// junction's reads without a gap (unspliced: an insertion or deletion nearby makes its own
+// sequence run on where the reference needs a gap). Both axes pass the
 // circularity firewall: provenance that is not independent of the sample's RNA holds the call
 // instead of promoting it, but only when neither axis offers an independent rescue. A rescue
 // is not blocked by a mapping sign (that blocked a correct rescue in refbias_phasing); the
@@ -273,7 +281,7 @@ bool reference_bias(const EvidenceVector& ev, const Signs& s, Verdict& v) {
   const std::string mapping_note = s.mapping_sign ? ";mapping_sign" : "";
   const std::string mapping_trace = s.mapping_sign ? "; mapping sign present" : "";
   const bool all_pan = ev.n_novel_junctions > 0 && ev.n_novel_jx_pangenome == ev.n_novel_junctions;
-  const int n_explained = ev.n_novel_jx_variant_created + ev.n_novel_jx_variant_deleted;
+  const int n_explained = ev.n_novel_jx_variant_created + ev.n_novel_jx_variant_deleted + ev.n_novel_jx_variant_unspliced;
   const bool all_explained = ev.n_novel_junctions > 0 && n_explained == ev.n_novel_junctions;
   const bool pan_rescue = ev.pangenome_evaluable && ev.pangenome_rescue;
   const bool var_rescue = ev.variant_evaluable && ev.variant_rescue;
@@ -298,21 +306,27 @@ bool reference_bias(const EvidenceVector& ev, const Signs& s, Verdict& v) {
   }
   if (var_rescue && !ev.variant_circular) {
     v.primary_mechanism = Mechanism::kVariant;
-    const int n_del = ev.n_novel_jx_variant_deleted;
+    const int n_var = ev.n_novel_jx_variant_created, n_del = ev.n_novel_jx_variant_deleted, n_fit = ev.n_novel_jx_variant_unspliced;
     const std::string what =
-        n_del == 0 ? "variant creates canonical splice motif on haplotype, non-canonical on reference"
+        n_var == ev.n_novel_junctions ? "variant creates canonical splice motif on haplotype, non-canonical on reference"
         : n_del == ev.n_novel_junctions
             ? "a haplotype of the sample carries a deletion equal to every novel junction, so the reads lack those "
               "bases without a splice"
-            : "every novel junction is explained on one haplotype (" + std::to_string(ev.n_novel_jx_variant_created) +
-                  " by a canonical motif the reference lacks, " + std::to_string(n_del) + " by a deletion equal to the intron)";
+        : n_fit == ev.n_novel_junctions
+            ? "the reads of every novel junction fit a haplotype of the sample without a gap, so no splice is "
+              "needed there"
+            : "every novel junction is explained on one haplotype (" + std::to_string(n_var) +
+                  " by a canonical motif the reference lacks, " + std::to_string(n_del) + " by a deletion equal to the intron" +
+                  (n_fit > 0 ? ", " + std::to_string(n_fit) + " by reads that fit the haplotype without a gap" : "") + ")";
+    std::string reason;
+    for (const auto& kind : {std::make_pair(n_var, "haplotype_variant"), std::make_pair(n_del, "haplotype_deletion"),
+                             std::make_pair(n_fit, "haplotype_unspliced")})
+      if (kind.first > 0) reason += std::string(reason.empty() ? "" : ";") + kind.second;
     trace(v, what + " -> REFERENCE_BIAS (reference bias)" + mapping_trace +
              (ev.n_novel_jx_phase_uncertain > 0
                   ? "; " + std::to_string(ev.n_novel_jx_phase_uncertain) + " junction(s) rest on an unphased allele assigned by order"
                   : ""));
-    finish(v, ConfidenceClass::kReferenceBias, "reference_bias",
-           std::string(n_del == ev.n_novel_junctions ? "haplotype_deletion" : n_del > 0 ? "haplotype_variant;haplotype_deletion"
-                                                                                         : "haplotype_variant") + mapping_note);
+    finish(v, ConfidenceClass::kReferenceBias, "reference_bias", reason + mapping_note);
     return true;
   }
   if (pan_rescue) {
@@ -326,7 +340,7 @@ bool reference_bias(const EvidenceVector& ev, const Signs& s, Verdict& v) {
   if (var_rescue) {
     v.primary_mechanism = Mechanism::kVariant;
     v.circularity_flag = true;
-    trace(v, std::string(ev.n_novel_jx_variant_deleted == 0 ? "variant creates canonical motif on haplotype"
+    trace(v, std::string(ev.n_novel_jx_variant_deleted + ev.n_novel_jx_variant_unspliced == 0 ? "variant creates canonical motif on haplotype"
                                                             : "the sample's haplotype explains every novel junction") +
                  " but provenance is circular-risk (RNA-derived/unknown) -> held UNRESOLVED (not promoted)");
     finish(v, ConfidenceClass::kUnresolved, "unconfirmed", "firewall_held");

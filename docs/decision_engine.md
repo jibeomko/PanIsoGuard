@@ -50,7 +50,7 @@ on two axes; the binned pair is projected to one confidence class.
 | mapping_or_repeat | BAM reads spanning the junction; the **low-MAPQ / supplementary / indel-near** fractions gate this mechanism (> 0.5 each), taken only over novel junctions with ≥ `min_spanning` (3) reads: with one or two reads a single indel is a fraction of 1.0, and 45 % of HG03516's mapping-artifact calls rested on < 3 reads before 0.0.6. The indel-near fraction is taken in excess of its background: for each spanning read, the chance of an indel inside the two windows at the read's own indel rate (1 - exp(-rate × 4 × window)), averaged (since ruleset 0.0.7; the junction table reports the raw fraction and the background). `--platform ont`, which turns the indel-near gate off, is deprecated and removed in 0.2: with the excess the gate does not fire on ONT reads by chemistry (GM12878, the chr22 ONT re-simulation), so the two presets give the same verdicts. A read whose aligner wrote the transcript strand (STAR/HISAT2 `XS:A`, minimap2 `ts:A`) counts only for junctions and chains on that strand; untagged reads count for either. | `--bam` |
 | noncanonical / rt_switch | SQANTI3 priors `all_canonical` / `RTS_stage`; `noncanonical` also when a novel junction is canonical on the reference but non-canonical on every haplotype of the sample (`evidence.n_novel_jx_variant_disrupted`, reason suffix `;haplotype_disrupted`; needs `wgs`/`external` haplotype provenance) | always (from classification); the haplotype form with `--reference-haplotype` or `--haplotype-vcf` |
 | degradation (intra-priming) | SQANTI3 `perc_A_downstream_TTS ≥ 60` and no polyA motif upstream of the 3' end (`polyA_motif_found`, present when SQANTI3 ran with `--polyA_motif_list`; without it perc_A alone decides and `provenance.log` says so). On HG03516, 70-80 % of perc_A-flagged ends lack any of the 12 polyA hexamers (clean ends: 11-17 %), so the sign is real, but the 20-30 % with a motif are kept | always; the motif column when supplied |
-| variant_created | the sample's haplotypes against the reference at each novel junction: a canonical splice motif the reference lacks (a substitution, insertion or deletion at the motif), or a deletion equal to the intron | `--reference` + `--reference-haplotype` (substitutions) or `--haplotype-vcf` |
+| variant_created | the sample's haplotypes against the reference at each novel junction: a canonical splice motif the reference lacks (a substitution, insertion or deletion at the motif), a deletion equal to the intron, or junction reads that fit a haplotype's own sequence without a gap | `--reference` + `--reference-haplotype` (substitutions) or `--haplotype-vcf`; the read comparison with `--haplotype-vcf` and `--bam` |
 | the haplotype of the junction reads | the reads that use a junction explained on some haplotypes only, assigned by the sample's other heterozygous sites (`read_phase` in the junction table); reads of a haplotype that does not explain it take the explanation away | `--bam` with either haplotype input |
 | caller consensus | a `panisoguard combine` matrix: how many independent callers recovered the isoform's intron chain (`n_callers`) | `--caller-support` |
 
@@ -84,7 +84,11 @@ flags stay visible in the `evidence` block of `attribution.jsonl`.
      canonical on the haplotype (a substitution, or with a VCF an insertion or deletion,
      at the motif; reason `haplotype_variant`), or the haplotype carries a deletion equal to
      the intron, so its reads lack those bases without a splice (VCF only; reason
-     `haplotype_deletion`). Mechanism `variant_created` in both cases.
+     `haplotype_deletion`), or the junction's reads fit the haplotype's own sequence without a
+     gap, and better than with the junction's gap: an insertion or deletion nearby that is not
+     equal to the junction holds them (VCF with `--bam`; reason `haplotype_unspliced`; the test is
+     in [input formats](input_formats.md#junction-reads-against-a-haplotypes-sequence---bam-with---haplotype-vcf)).
+     Mechanism `variant_created` in every case.
      **Circularity firewall:** if the haplotype provenance is
      RNA-derived/unknown this is *not* independent evidence, so it is held
      `UNRESOLVED` with `circularity_flag=true` and never promoted; only
@@ -124,7 +128,7 @@ flags stay visible in the `evidence` block of `attribution.jsonl`.
    every supporting junction listed its ids, so "consistent" can be told from "all on one
    path". The
    per-junction count is in `evidence.n_novel_jx_variant_created` /
-   `n_novel_jx_variant_deleted` / `n_novel_jx_pangenome`. A rescue is not blocked by a BAM mapping sign (that blocked
+   `n_novel_jx_variant_deleted` / `n_novel_jx_variant_unspliced` / `n_novel_jx_pangenome`. A rescue is not blocked by a BAM mapping sign (that blocked
    a correct rescue in [benchmark/refbias_phasing](../benchmark/refbias_phasing)), but
    the sign is appended to the reason (`haplotype_variant;mapping_sign`) so the call
    can be reviewed. Without `--bam` the rescue is allele-agnostic: a haplotype that explains
@@ -237,7 +241,8 @@ one rule that decided it:
 `verdict_reason` codes: `full_splice_match`, `ism`, `ism_intrapriming`, `ism_rts`,
 `ism_chain_support[;rts_sign]`,
 `category_<category>`, `pangenome_path`, `haplotype_variant`, `haplotype_deletion`,
-`haplotype_variant;haplotype_deletion` (each also with `;mapping_sign`), `haplotype_phase_unknown`,
+`haplotype_unspliced` (the kinds that explain an isoform's junctions joined in that order, as in
+`haplotype_variant;haplotype_deletion`; each also with `;mapping_sign`), `haplotype_phase_unknown`,
 `firewall_held`, `haplotype_inconsistent`, `path_inconsistent`, `all_junctions_supported`
 (a `noncanonical` reason carries `;haplotype_disrupted` when the sign came from the
 haplotypes rather than SQANTI3),

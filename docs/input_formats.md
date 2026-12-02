@@ -134,7 +134,8 @@ possible, and a haplotype's motif is the two bases next to the last exonic base 
   means the haplotype lacks those bases: its reads align with a gap there without a splice.
   The junction table says `deleted` and gives the haplotype's motif as `DEL`; the junction
   counts as explained, as a created motif does, and the verdict reason is `haplotype_deletion`
-  (`haplotype_vcf_deletions_equal_to_junctions`).
+  (`haplotype_vcf_deletions_equal_to_junctions`). A haplotype that needs no splice there for
+  another reason is found from the junction reads (`--bam`; [below](#junction-reads-against-a-haplotypes-sequence---bam-with---haplotype-vcf)).
 - A symbolic `<DEL>` with `END` or `SVLEN` is a deletion. An allele without a sequence
   (another symbolic allele, a breakend, a `<DEL>` without an end, a `*` whose deletion the
   file does not carry) leaves its bases unknown and is counted
@@ -203,6 +204,47 @@ the two counts (`read_phase_n_motif`, `read_phase_n_other`):
 Only `contradicted` changes a verdict: the isoform then goes through the normal rules, and its
 rule trace says so. Both thresholds are in `[axis_variant]` of the rules TOML.
 
+## Junction reads against a haplotype's sequence (`--bam` with `--haplotype-vcf`)
+
+A haplotype can hold a junction's reads without a splice although no record equals the
+junction. Its deletion has other coordinates, where the reference does not let the same
+deletion be written at the intron, or another length with other bases in between. Or it carries
+an insertion, and the aligner wrote the reads on the reference with a longer insertion and a gap
+next to it. In each case the reads run through the haplotype, and the gap on the reference is
+reported as an intron. A novel junction that neither a motif nor an equal deletion explains is
+therefore compared with the haplotypes themselves:
+
+- Only a file with an insertion, a deletion or a replacement of another length inside the
+  intron or within 100 bp of it is compared.
+- Each primary alignment that splices exactly at the junction (the first 200) is taken over
+  its aligned stretch around the intron: up to the next intron, and at most 100 reference
+  bases, on either side. A read with fewer than 15 on one side is left out.
+- The haplotype's sequence over that interval is the reference with the haplotype's alleles.
+  A read is not compared with a haplotype that has an unknown base there or an allele that
+  reaches over an end of the interval.
+- A read fits the haplotype when an insertion or deletion shapes that sequence, its bases are
+  within `fit_max_distance` (3) edits of it, and they are closer to it than to the same interval
+  with the junction's bases left out, on that haplotype and on the reference.
+- A haplotype explains the junction when at least `fit_min_reads` (2) reads are compared with
+  it and at least `fit_min_share` (0.8) of them fit.
+
+The junction table then says `unspliced`, gives the haplotype's motif as `UNSPLICED`, and
+reports the reads compared with the haplotype that most of them fit and how many fit it
+(`read_fit_n`, `read_fit_n_fit`; `NA` when no haplotype was compared). The junction counts as
+explained, as `created` and `deleted` do; the verdict reason is `haplotype_unspliced`, and the
+provenance log counts these junctions (`haplotype_vcf_junctions_unspliced_on_a_haplotype`).
+
+Heterozygous records under the compared reads are placed by haplotype index, as at the motifs.
+Every placement of their groups is read, and a group matters when turning it over changes which
+haplotypes hold the reads. With two or more groups that matter, the sequence the reads fit would
+be a composition by allele order, which the file does not state: the junction is not explained
+and is marked `unlinked`. With one, a claim across junctions needs that group's phase set, as
+above, and an unphased one is marked `unphased` in `variant_phase`. A record that changes the
+sequence by less than the reads' tolerance does not matter. Haplotype FASTAs keep the
+reference's coordinates and carry no insertion or deletion, so nothing is compared with them.
+The three thresholds are in `[axis_variant]`; `fit_max_distance` is set for HiFi reads, and
+reads with more errors need a larger value.
+
 ## Pangenome graph junctions (`--pangenome-junctions`, optional)
 
 A tab-separated file (no header; `#` comment lines allowed) of splice junctions that
@@ -246,7 +288,8 @@ a missing key keeps the default. A key that is present must have the right type 
 in its range, a section must be a table, and a key PanIsoGuard does not read (a misspelling)
 is an error, or the run stops with the key name and the range: integer counts (`sj_min_uniq_reads`,
 `consensus_min_callers`, `min_spanning`, `min_full_reads`, `min_haplotypes`, `phase_margin`,
-`phase_min_reads`) are 1 or more; `min_fraction` is 0-1;
+`phase_min_reads`, `fit_min_reads`) are 1 or more; `min_fraction` and `fit_min_share` are 0-1;
+`fit_max_distance` is 0-1000;
 `min_mapq` is 0-255; `junction_window_bp` is 0-10000; `max_perc_A_downstream_TTS` is 0-100;
 the three mapping fraction gates are 0-2, where a value above 1 can never fire and so
 switches that gate off.

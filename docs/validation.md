@@ -18,7 +18,8 @@ BAM read-level features, the splice-motif core, the pangenome rescue (all-or-not
 provenance firewall), the decoy generator, and the input and output guards (write failures,
 an output that is an input, malformed GTF/BED12, config values out of range). Two property
 checks cover the VCF haplotype route: `integration_vcf_phase_matrix` (every pair of diploid
-genotypes at a two-variant motif, in one phase set, in two, and unphased) and
+genotypes at a two-variant motif, in one phase set, in two, and unphased; and the same three
+ways for two records under junction reads that fit one haplotype) and
 `integration_vcf_random_invariance` (random files of substitutions, indels and symbolic
 alleles: the call must not depend on how the same haplotypes are written, each reported
 motif must equal the one read off the haplotype sequence, and `REFERENCE_BIAS` is allowed only

@@ -299,6 +299,7 @@ RunProvenance provenance_for(const CommonArgs& c, const LoadedRun& run) {
     prov.haplotype_vcf_unphased_het += v->n_unphased_het_applied();
     prov.haplotype_vcf_indels += v->n_indels_applied();
     prov.haplotype_vcf_deletion_match += v->n_deletions_equal_to_junctions();
+    prov.haplotype_vcf_unspliced += v->n_junctions_unspliced();
     prov.haplotype_vcf_unapplied += v->n_unapplied_alleles();
     prov.haplotype_vcf_missing += v->n_missing_alleles();
     prov.haplotype_vcf_conflicting += v->n_conflicting_records();

@@ -79,9 +79,19 @@ min_fraction   = 0.0
 # reads are assigned and none of them to an explaining haplotype, the junction is not counted as
 # explained (benchmark/refbias_phasing: 27 of 28 testable junctions agree, the one that does not
 # is an alignment artifact).
+# With --bam and --haplotype-vcf, a junction that neither a motif nor an equal deletion explains
+# is compared with the haplotypes that carry an insertion or deletion within 100 bases of it:
+# each junction read, over up to 100 reference bases of its aligned stretch on either side,
+# against the haplotype's own sequence. A read fits when that sequence is within fit_max_distance edits of it and closer
+# than the same stretch with the junction's bases left out. The junction is explained
+# (`unspliced`) when >= fit_min_reads reads can be compared with a haplotype and >= fit_min_share
+# of them fit it. fit_max_distance is set for HiFi reads; reads with more errors need more.
 [axis_variant]
-phase_margin    = 2
-phase_min_reads = 3
+phase_margin     = 2
+phase_min_reads  = 3
+fit_min_reads    = 2
+fit_min_share    = 0.8
+fit_max_distance = 3
 
 # --- Reference-bias rescue: pangenome (engine-read; only when --pangenome-junctions supplied)
 # When all of an isoform's novel-vs-linear-reference junctions are realizable on one
@@ -110,7 +120,7 @@ classes = [
   "UNCONFIRMED",
   "UNRESOLVED",
   "REFERENCE_BIAS",                   # explained by the sample's haplotypes (variant axis:
-                                      # haplotype_variant, haplotype_deletion) or a pangenome
+                                      # haplotype_variant, haplotype_deletion, haplotype_unspliced) or a pangenome
                                       # graph path (pangenome axis)
   "ARTIFACT",
 ]

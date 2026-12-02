@@ -41,7 +41,7 @@ constexpr std::size_t kJunctionReadCap = 200;   // junction reads looked at per 
 // What the variant axis found at one novel junction; the same for every isoform that uses it.
 struct VariantAt {
   JunctionMotifs jm;
-  std::vector<bool> on;            // per haplotype: it explains the junction (canonical motif, or it lacks the intron)
+  std::vector<bool> on;            // per haplotype: it explains the junction (a canonical motif, a deletion equal to the intron, or the reads fit it without a gap)
   std::string read_phase = "NA";
   ReadPhase reads;
 };
@@ -73,17 +73,24 @@ VariantAt variant_at(const HaplotypeProvider& haplotype, const BamReader* bam, c
     return 5 * k <= n ? BoundaryReads::kWithout : 5 * k >= 4 * n ? BoundaryReads::kWith : BoundaryReads::kUnknown;
   };
   va.jm = haplotype.motifs(chrom, intron, strand, bam != nullptr ? oracle : BoundaryOracle());
+  // A junction that neither a motif nor an equal deletion explains: do its reads run through a
+  // haplotype of the sample without a gap?
+  if (bam != nullptr && va.jm.verdict != VariantVerdict::kCreated && va.jm.verdict != VariantVerdict::kDeleted)
+    haplotype.read_fit(chrom, intron, [&]() -> const std::vector<JunctionRead>& { load(); return reads; },
+                       cfg.variant_fit_min_reads, cfg.variant_fit_min_share, cfg.variant_fit_max_distance, va.jm);
   const JunctionMotifs& jm = va.jm;
   va.on.assign(jm.haps.size(), false);
   bool all_known = true, some = false, every = !jm.haps.empty();
   for (std::size_t h = 0; h < jm.haps.size(); ++h) {
-    va.on[h] = jm.deleted[h] || (jm.haps[h].evaluable && jm.haps[h].canonical);
-    if (!jm.deleted[h] && !jm.haps[h].evaluable) all_known = false;
+    const bool no_splice = jm.deleted[h] || (h < jm.unspliced.size() && jm.unspliced[h]);
+    va.on[h] = no_splice || (jm.haps[h].evaluable && jm.haps[h].canonical);
+    if (!no_splice && !jm.haps[h].evaluable) all_known = false;
     if (va.on[h]) some = true; else every = false;
   }
   // A junction explained on some haplotypes only is used by reads of those haplotypes: the
   // sample's other heterozygous sites say which haplotype each junction read comes from.
-  const bool explained = jm.verdict == VariantVerdict::kCreated || jm.verdict == VariantVerdict::kDeleted;
+  const bool explained = jm.verdict == VariantVerdict::kCreated || jm.verdict == VariantVerdict::kDeleted ||
+                         jm.verdict == VariantVerdict::kUnspliced;
   if (explained && bam != nullptr && some && !every && all_known) {
     load();
     va.read_phase = "uninformative";
@@ -206,7 +213,8 @@ EvidenceVector build_evidence(const SqantiRecord& r,
     bp.min_mapq = cfg.bam_min_mapq;
     bp.junction_window_bp = cfg.bam_junction_window_bp;
 
-    int n_novel = 0, n_supported = 0, n_pan = 0, n_variant_created = 0, n_variant_deleted = 0, n_variant_disrupted = 0;
+    int n_novel = 0, n_supported = 0, n_pan = 0, n_variant_created = 0, n_variant_deleted = 0, n_variant_unspliced = 0,
+        n_variant_disrupted = 0;
     int n_phase_uncertain = 0, n_phase_contradicted = 0;
     // An explained junction that some but not all haplotypes of one source (a VCF file) explain
     // rests on a heterozygous allele of that file; a common haplotype across two or more of them
@@ -264,11 +272,15 @@ EvidenceVector build_evidence(const SqantiRecord& r,
           jr->hap_motifs.clear();
           jr->canonical_on.clear();
           for (std::size_t h = 0; h < jm.haps.size(); ++h) {
-            jr->hap_motifs.push_back(jm.deleted[h] ? "DEL" : jm.haps[h].evaluable ? jm.haps[h].motif : "NA");
+            jr->hap_motifs.push_back(jm.deleted[h] ? "DEL" : h < jm.unspliced.size() && jm.unspliced[h] ? "UNSPLICED"
+                                     : jm.haps[h].evaluable ? jm.haps[h].motif : "NA");
             if (jm.haps[h].evaluable && jm.haps[h].canonical) jr->canonical_on.push_back(static_cast<int>(h) + 1);
           }
           jr->variant = vv == VariantVerdict::kCreated ? "created" : vv == VariantVerdict::kDeleted ? "deleted"
+                      : vv == VariantVerdict::kUnspliced ? "unspliced"
                       : vv == VariantVerdict::kDisrupted ? "disrupted" : vv == VariantVerdict::kNone ? "none" : "NA";
+          jr->read_fit_n = jm.fit_reads;
+          jr->read_fit_n_fit = jm.fit_reads_fitting;
           jr->variant_phase = jm.phase_unlinked ? "unlinked" : jm.phase == MotifPhase::kPhased ? "phased" : jm.phase == MotifPhase::kUnphased ? "unphased" : "NA";
           jr->read_phase = va.read_phase;
           jr->read_phase_n_motif = va.reads.n_motif;
@@ -276,15 +288,16 @@ EvidenceVector build_evidence(const SqantiRecord& r,
         }
         if (vv != VariantVerdict::kNotEvaluable) any_variant_eval = true;
         if (vv == VariantVerdict::kDisrupted) ++n_variant_disrupted;
-        // kCreated (non-canonical on reference, canonical on a haplotype) and kDeleted (a
-        // haplotype lacks the intron's bases) drive the reference-bias rescue; kDisrupted
+        // kCreated (non-canonical on reference, canonical on a haplotype), kDeleted (a haplotype
+        // carries a deletion equal to the intron) and kUnspliced (the reads run through a
+        // haplotype without a gap) drive the reference-bias rescue; kDisrupted
         // (canonical on reference, non-canonical on every haplotype) is a non-canonical sign
         // for the mechanism axis (rules.cpp).
-        if (vv == VariantVerdict::kCreated || vv == VariantVerdict::kDeleted) {
+        if (vv == VariantVerdict::kCreated || vv == VariantVerdict::kDeleted || vv == VariantVerdict::kUnspliced) {
           if (va.read_phase == "contradicted") {
             ++n_phase_contradicted;   // the reads come from a haplotype that does not explain the junction
           } else {
-            if (vv == VariantVerdict::kCreated) ++n_variant_created; else ++n_variant_deleted;
+            ++(vv == VariantVerdict::kCreated ? n_variant_created : vv == VariantVerdict::kDeleted ? n_variant_deleted : n_variant_unspliced);
             if (jm.phase == MotifPhase::kUnphased) ++n_phase_uncertain;
             for (std::size_t h = 0; h < hap_common.size(); ++h) hap_common[h] = hap_common[h] && hap_at[h];
             if (source_of.empty()) source_of = jm.source_of;
@@ -369,6 +382,7 @@ EvidenceVector build_evidence(const SqantiRecord& r,
     ev.n_novel_jx_phase_uncertain = n_phase_uncertain;
     ev.n_novel_jx_variant_created = n_variant_created;
     ev.n_novel_jx_variant_deleted = n_variant_deleted;
+    ev.n_novel_jx_variant_unspliced = n_variant_unspliced;
     ev.n_novel_jx_read_phase_contradicted = n_phase_contradicted;
     ev.n_novel_jx_variant_disrupted = n_variant_disrupted;
     // A common haplotype stands when its own file links the alleles it rests on. When no common
@@ -382,14 +396,15 @@ EvidenceVector build_evidence(const SqantiRecord& r,
       common_any = true;
       if (h >= source_of.size() || !unlinked(static_cast<std::size_t>(source_of[h]))) common_linked = true;
     }
-    ev.haplotype_consistent = n_variant_created + n_variant_deleted > 0 && common_any;
+    const int n_explained = n_variant_created + n_variant_deleted + n_variant_unspliced;
+    ev.haplotype_consistent = n_explained > 0 && common_any;
     ev.haplotype_phase_unknown = any_unlinked && !common_linked;
     // Rescue requires all of the isoform's novel junctions to be explained by the
     // reference-bias evidence -- a single explained junction does not make a
     // multi-novel-junction isoform "false novel" (the others may be new) --
     // and explained on one haplotype (the per-junction count alone would accept junction
     // 1 on haplotype A plus junction 2 on haplotype B).
-    ev.variant_rescue = (n_novel > 0 && n_variant_created + n_variant_deleted == n_novel && ev.haplotype_consistent);
+    ev.variant_rescue = (n_novel > 0 && n_explained == n_novel && ev.haplotype_consistent);
     // Keep the circular-risk flag consistent with evaluability (it is only read by the
     // rescue branch, which already requires *_evaluable, so this is a clarity guard).
     ev.variant_circular = ev.variant_evaluable && haplotype_circular;

@@ -8,6 +8,14 @@ without a shared phase set, under either relative orientation of the two records
 without linkage the verdict must also be the same when the second record's alleles are written in
 the other order: the file carries the same information either way.
 
+A second block asks the same of the junction reads' fit to a haplotype (--bam with the VCF), on the
+fixtures tests/data/tiny/fit_ref.fa and fit.bam: the reads of the intron chrU:101-160 carry a 60-base
+deletion eight bases to its right. A second record lies under those reads, which do not carry it: six
+bases deleted (a haplotype with both records does not hold the reads) or one base substituted (it
+still does). Every pair of genotypes 1|0, 0|1, 1|1 in the three modes: 54 inputs. The verdict must
+be REFERENCE_BIAS exactly when a haplotype that holds the reads is guaranteed under either
+orientation of records the file does not link.
+
 Usage: vcf_phase_matrix.py <panisoguard> [--bgzip PATH] [--tabix PATH] [--work DIR]
 Exit 0 when every case holds, 1 otherwise; prints the failures.
 """
@@ -71,6 +79,48 @@ def run_case(pig, bgzip, tabix, work, name, gt_donor, gt_acceptor, mode):
     return r["confidence_class"], r["verdict_reason"], j["hap_motifs"], j["variant_phase"]
 
 
+def fit_block(pig, bgzip, tabix, work, failures):
+    """The read-fit cases; returns the number of runs."""
+    tiny = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "tiny")
+    ref = "".join(l.strip() for l in open(f"{tiny}/fit_ref.fa") if not l.startswith(">"))
+    open(f"{work}/fit_ref.gtf", "w").write('chrU\tx\texon\t1\t50\t.\t+\t.\tgene_id "G1"; transcript_id "T1";\n'
+                                           'chrU\tx\texon\t400\t450\t.\t+\t.\tgene_id "G1"; transcript_id "T1";\n')
+    open(f"{work}/fit_caller.gtf", "w").write('chrU\tx\texon\t71\t100\t.\t+\t.\tgene_id "G1"; transcript_id "iso1";\n'
+                                              'chrU\tx\texon\t161\t228\t.\t+\t.\tgene_id "G1"; transcript_id "iso1";\n')
+    open(f"{work}/fit_sq.tsv", "w").write("isoform\tchrom\tstrand\tstructural_category\tall_canonical\tRTS_stage\tperc_A_downstream_TTS\n"
+                                          "iso1\tchrU\t+\tnovel_not_in_catalog\tnon_canonical\tFALSE\t0\n")
+    second = {"deletion": (200, ref[199:206], ref[199]), "substitution": (211, ref[210], "C" if ref[210] != "C" else "A")}
+    header = HEADER.replace("ID=chrT2,length=100", f"ID=chrU,length={len(ref)}")
+    n = 0
+    for kind, (pos, r, alt) in second.items():
+        for mode in ("same_ps", "different_ps", "unphased"):
+            for ga, gb in itertools.product(("1|0", "0|1", "1|1"), repeat=2):
+                # a haplotype holds the reads when it carries the 60-base deletion and not the six-base one
+                holds = lambda b: any(x == "1" and not (kind == "deletion" and y == "1") for x, y in zip(ga.split("|"), b.split("|")))
+                guaranteed = holds(gb) and (mode == "same_ps" or holds(swapped(gb)))
+                gts = [g.replace("|", "/") if mode == "unphased" else g + ":" + ps for g, ps in ((ga, "1"), (gb, "1" if mode == "same_ps" else "2"))]
+                fmt = "GT" if mode == "unphased" else "GT:PS"
+                name = f"fit_{kind}_{mode}_{ga[0]}{ga[2]}_{gb[0]}{gb[2]}"
+                vcf = f"{work}/{name}.vcf"
+                open(vcf, "w").write(header + f"chrU\t108\t.\t{ref[107:168]}\t{ref[107]}\t.\tPASS\t.\t{fmt}\t{gts[0]}\n"
+                                              f"chrU\t{pos}\t.\t{r}\t{alt}\t.\tPASS\t.\t{fmt}\t{gts[1]}\n")
+                with open(vcf + ".gz", "wb") as out:
+                    subprocess.run([bgzip, "-c", vcf], stdout=out, check=True)
+                subprocess.run([tabix, "-f", "-p", "vcf", vcf + ".gz"], check=True)
+                subprocess.run([pig, "adjudicate", "--classification", f"{work}/fit_sq.tsv", "--isoforms-gtf", f"{work}/fit_caller.gtf",
+                                "--ref-gtf", f"{work}/fit_ref.gtf", "--reference", f"{tiny}/fit_ref.fa", "--bam", f"{tiny}/fit.bam",
+                                "--haplotype-vcf", vcf + ".gz", "--haplotype-provenance", "wgs", "--out-prefix", f"{work}/{name}"],
+                               check=True, capture_output=True)
+                rec = json.loads(open(f"{work}/{name}.attribution.jsonl").readline())
+                with open(f"{work}/{name}.junctions.tsv") as jf:
+                    j = next(csv.DictReader(jf, delimiter="\t"))
+                n += 1
+                if (rec["confidence_class"] == "REFERENCE_BIAS") != guaranteed:
+                    failures.append(f"read fit, second record a {kind}, {mode} {gts[0]} {gts[1]}: {rec['confidence_class']} ({rec['verdict_reason']}; "
+                                    f"{j['hap_motifs']}, phase {j['variant_phase']}, fit {j['read_fit_n_fit']}/{j['read_fit_n']}) but a holding haplotype guaranteed = {guaranteed}")
+    return n
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("pig"); ap.add_argument("--bgzip", default=shutil.which("bgzip")); ap.add_argument("--tabix", default=shutil.which("tabix"))
@@ -98,6 +148,7 @@ def main():
                     n += 1
                     if (cls2, reason2) != (cls, reason):
                         failures.append(f"{mode} {gd} {gc} vs {swapped(gc)}: {cls}/{reason} vs {cls2}/{reason2} (motifs {motifs} vs {motifs2})")
+    n += fit_block(a.pig, a.bgzip, a.tabix, work, failures)
     print(f"{n} runs, {len(failures)} failures")
     for f in failures:
         print("  " + f)

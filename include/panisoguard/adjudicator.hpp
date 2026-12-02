@@ -53,13 +53,17 @@ struct JunctionRow {
   bool sj_evaluable = false;  int sj_n_uniq = 0;  bool sr_supported = false;
   // novel junctions only (the axes below classify novelty vs the reference):
   bool variant_evaluable = false;  std::string ref_motif;  std::vector<std::string> hap_motifs;
-  std::string variant = "NA";           // created | deleted | disrupted | none | NA
+  std::string variant = "NA";           // created | deleted | unspliced | disrupted | none | NA
   std::string variant_phase = "NA";     // phased | unphased | unlinked (two heterozygous records not phased together) | NA
   std::vector<int> canonical_on;         // 1-based haplotype indices whose motif is canonical
   // Which haplotype the junction's reads come from, for a junction explained on some haplotypes
   // only (needs --bam): consistent | contradicted | mixed | uninformative | NA.
   std::string read_phase = "NA";
   int read_phase_n_motif = 0, read_phase_n_other = 0;
+  // The junction's reads against a haplotype's own sequence (VCF input with --bam, for a junction
+  // no motif and no equal deletion explains): reads compared with the haplotype most of them
+  // fit, and how many fit it without a gap. -1 when no haplotype was compared.
+  int read_fit_n = -1, read_fit_n_fit = 0;
   bool pangenome_evaluable = false;  bool pangenome_supported = false;
   int pangenome_n_haplotypes = 0;  std::vector<std::string> pangenome_paths;
   bool bam_evaluable = false;  JunctionBamFeatures bam;

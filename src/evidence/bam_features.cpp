@@ -245,7 +245,8 @@ std::vector<JunctionRead> BamReader::junction_reads(const std::string& chrom, co
     r.start = b->core.pos;
     const uint32_t* cig = bam_get_cigar(b);
     int64_t rpos = b->core.pos, qpos = 0;
-    bool spanning = false;
+    int64_t stretch = rpos;      // where the aligned stretch being read began
+    bool spanning = false, closed = false;
     for (int i = 0; i < static_cast<int>(b->core.n_cigar); ++i) {
       const int op = bam_cigar_op(cig[i]);
       const int64_t len = bam_cigar_oplen(cig[i]);
@@ -255,8 +256,10 @@ std::vector<JunctionRead> BamReader::junction_reads(const std::string& chrom, co
           rpos += len; qpos += len;
           break;
         case BAM_CREF_SKIP:
-          if (rpos == intron.start && rpos + len == intron.end) spanning = true;
+          if (spanning && !closed) { r.seg_end = rpos; closed = true; }   // the next intron ends the stretch
+          if (rpos == intron.start && rpos + len == intron.end) { spanning = true; closed = false; r.seg_start = stretch; }
           rpos += len;
+          stretch = rpos;
           break;
         case BAM_CDEL: rpos += len; break;
         case BAM_CINS: r.insertions.emplace_back(rpos, static_cast<int>(len)); qpos += len; break;
@@ -266,6 +269,7 @@ std::vector<JunctionRead> BamReader::junction_reads(const std::string& chrom, co
     }
     if (!spanning) continue;
     r.end = rpos;
+    if (!closed) r.seg_end = rpos;
     const uint8_t* seq = bam_get_seq(b);
     r.seq.resize(static_cast<std::size_t>(b->core.l_qseq));
     for (int i = 0; i < b->core.l_qseq; ++i) r.seq[static_cast<std::size_t>(i)] = seq_nt16_str[bam_seqi(seq, i)];

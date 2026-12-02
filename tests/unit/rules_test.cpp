@@ -349,8 +349,21 @@ TEST_CASE("rules: a junction equal to a deletion of the sample is reference bias
   ev.n_novel_jx_variant_deleted = 1;
   ev.n_novel_jx_variant_created = 1;
   CHECK(RuleEngine().evaluate(ev).verdict_reason == "haplotype_variant;haplotype_deletion");
-  // one of the two explained junctions is used by reads of the other haplotype: not explained
+  // a junction whose reads run through a haplotype without a gap counts like the other two
   ev.n_novel_jx_variant_created = 0;
+  ev.n_novel_jx_variant_unspliced = 1;
+  CHECK(RuleEngine().evaluate(ev).verdict_reason == "haplotype_deletion;haplotype_unspliced");
+  ev.n_novel_jx_variant_deleted = 0;
+  ev.n_novel_jx_variant_unspliced = 2;
+  CHECK(RuleEngine().evaluate(ev).verdict_reason == "haplotype_unspliced");
+  ev.variant_circular = true;                       // and is held by the firewall like them
+  v = RuleEngine().evaluate(ev);
+  CHECK(v.confidence == ConfidenceClass::kUnresolved);
+  CHECK(v.verdict_reason == "firewall_held");
+  ev.variant_circular = false;
+  ev.n_novel_jx_variant_unspliced = 0;
+  ev.n_novel_jx_variant_deleted = 1;
+  // one of the two explained junctions is used by reads of the other haplotype: not explained
   ev.n_novel_jx_read_phase_contradicted = 1;
   ev.variant_rescue = false;
   v = RuleEngine().evaluate(ev);

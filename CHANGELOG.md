@@ -22,6 +22,26 @@ this project uses [Semantic Versioning](https://semver.org) (pre-1.0: minor/patc
   `DEL`), the junction counts as explained like a created motif, and the verdict reason is
   `haplotype_deletion` (`n_novel_jx_variant_deleted` in the JSONL,
   `haplotype_vcf_deletions_equal_to_junctions` in the provenance log).
+- Junction reads against a haplotype's own sequence. A haplotype can hold a junction's reads
+  without a splice although no record equals the junction: its deletion has other coordinates,
+  where the reference does not let it be written at the intron, or another length with other
+  bases in between, or it carries an insertion that the aligner wrote on the reference as a
+  longer insertion and a gap. With `--bam` and `--haplotype-vcf`, the reads of a novel junction
+  that neither a motif nor an equal deletion explains are compared with each haplotype that
+  has an insertion or deletion within 100 bases of it. A read fits when the haplotype's
+  sequence over its aligned stretch (up to 100 reference bases on either side of the intron)
+  is within `fit_max_distance` = 3 edits of it and closer than the same stretch with the
+  junction's bases left out; a haplotype explains the junction when at least
+  `fit_min_reads` = 2 reads are compared with it and `fit_min_share` = 0.8 of them fit. The
+  junction table says `unspliced` (haplotype motif `UNSPLICED`; new columns `read_fit_n` and
+  `read_fit_n_fit`), the junction counts as explained like the other two kinds, and the verdict
+  reason is `haplotype_unspliced` (`n_novel_jx_variant_unspliced` in the JSONL,
+  `haplotype_vcf_junctions_unspliced_on_a_haplotype` in the provenance log). As at the motifs,
+  every placement of the phase groups under the reads is read, so the call does not depend on
+  how records the file does not link are written; with two or more groups that decide which
+  haplotype holds the reads the junction is `unlinked` and not explained (54 more inputs in
+  CTest `integration_vcf_phase_matrix`). The thresholds are in `[axis_variant]`;
+  `fit_max_distance` is set for HiFi reads.
 - The haplotype of the junction reads. With `--bam` and either haplotype input, the reads that
   use a junction explained on some haplotypes only are assigned to a haplotype by the sample's
   other heterozygous single-base sites (a read needs `phase_margin` = 2 more agreeing sites for

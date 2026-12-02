@@ -28,6 +28,7 @@ struct RunProvenance {
   long haplotype_vcf_unphased_het = 0;                 // unphased heterozygous alleles applied at motifs
   long haplotype_vcf_indels = 0;                       // records with an insertion or deletion applied at motifs
   long haplotype_vcf_deletion_match = 0;               // junctions equal to a deletion one of the files carries
+  long haplotype_vcf_unspliced = 0;                    // junctions whose reads fit a haplotype of one of the files without a gap
   long haplotype_vcf_unapplied = 0;                    // symbolic or `*` alleles that could not be applied at motifs
   long haplotype_vcf_missing = 0;                      // missing or absent alleles that left a motif base unknown
   long haplotype_vcf_conflicting = 0;                  // sites written twice with another genotype, or two alleles on one base

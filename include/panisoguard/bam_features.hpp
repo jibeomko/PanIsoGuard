@@ -55,6 +55,8 @@ struct ChainBamSupport {
 struct JunctionRead {
   struct Block { int64_t ref = 0, qry = 0, len = 0; };   // an aligned run: reference start, read offset, length
   int64_t start = 0, end = 0;                            // reference span [start, end)
+  int64_t seg_start = 0, seg_end = 0;                    // the aligned stretch that holds the junction: from the intron
+                                                         // before it (or the read's start) to the intron after it (or its end)
   std::vector<Block> blocks;                             // in reference order
   std::vector<std::pair<int64_t, int>> insertions;       // (reference position the inserted bases precede, length)
   std::string seq;
