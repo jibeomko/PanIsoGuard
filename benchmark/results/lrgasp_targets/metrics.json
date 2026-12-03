@@ -1,7 +1,7 @@
 {
   "command": "bash benchmark/lrgasp_targets/run.sh; benchmark/lrgasp_targets/score_targets.py --lrgasp /mnt/Data/PanIsoGuard_bench/pig_lrgasp --emit-metrics ...",
   "data_provenance": "real public LRGASP WTC11 (ENCODE PacBio cDNA ENCSR507JOF, ONT cDNA ENCSR539ZXJ, Illumina ENCSR673UKZ) and LRGASP Supplementary Data 15 amplicon validation; every multi-exon target chain of both sheets written as a GTF (benchmark/lrgasp_wtc11/targets.py), SQANTI3 6.0.1 vs GENCODE v49, PanIsoGuard with the platform's BAM, with and without the Illumina SJ.tab. No private data.",
-  "generated_utc": "2026-11-18T14:42:41Z",
+  "generated_utc": "2026-12-03T14:49:13Z",
   "metrics": {
     "ont_nosr": {
       "likely": {
@@ -162,6 +162,429 @@
         "panisoguard_confident": 0,
         "sqanti3_rules_keeps": 18,
         "whole_chain_reads_ge3": 0
+      }
+    },
+    "sr_absence": {
+      "ont": {
+        "supported": {
+          "an_annotated_exon_inside_makes_an_annotated_chain": 0,
+          "artifact": 5,
+          "mechanism": {
+            "noncanonical": 2,
+            "rt_switch": 3
+          },
+          "targets": [
+            {
+              "mechanism": "rt_switch",
+              "novel_junctions": [
+                {
+                  "junction": "chr3:184302072-184302678",
+                  "long_reads_other": 2,
+                  "long_reads_own": 0,
+                  "short_reads": 0,
+                  "short_reads_expected": 0.0
+                }
+              ],
+              "reason": "unsupported_rt_switch",
+              "set": "wtc11",
+              "target": "PSMD2+1",
+              "whole_chain_reads_other": 1,
+              "whole_chain_reads_own": 0
+            },
+            {
+              "mechanism": "rt_switch",
+              "novel_junctions": [
+                {
+                  "junction": "chr5:138567723-138570959",
+                  "long_reads_other": 1,
+                  "long_reads_own": 0,
+                  "short_reads": 0,
+                  "short_reads_expected": 0.0
+                }
+              ],
+              "reason": "unsupported_rt_switch",
+              "set": "wtc11",
+              "target": "HSPA9+1",
+              "whole_chain_reads_other": 1,
+              "whole_chain_reads_own": 0
+            },
+            {
+              "mechanism": "noncanonical",
+              "novel_junctions": [
+                {
+                  "junction": "chr15:44715459-44715512",
+                  "long_reads_other": 0,
+                  "long_reads_own": 0,
+                  "short_reads": 0,
+                  "short_reads_expected": 0.0
+                }
+              ],
+              "reason": "unsupported_noncanonical",
+              "set": "wtc11",
+              "target": "B2M+1",
+              "whole_chain_reads_other": 0,
+              "whole_chain_reads_own": 0
+            },
+            {
+              "mechanism": "rt_switch",
+              "novel_junctions": [
+                {
+                  "junction": "chr7:129018158-129019870",
+                  "long_reads_other": 0,
+                  "long_reads_own": 1,
+                  "short_reads": 0,
+                  "short_reads_expected": 0.2
+                },
+                {
+                  "junction": "chr7:129019996-129054650",
+                  "long_reads_other": 0,
+                  "long_reads_own": 1,
+                  "short_reads": 0,
+                  "short_reads_expected": 0.2
+                }
+              ],
+              "reason": "unsupported_rt_switch",
+              "set": "wtc11",
+              "target": "TNPO3+1",
+              "whole_chain_reads_other": 0,
+              "whole_chain_reads_own": 1
+            },
+            {
+              "mechanism": "noncanonical",
+              "novel_junctions": [
+                {
+                  "junction": "chr11:118229014-118252275",
+                  "long_reads_other": 0,
+                  "long_reads_own": 0,
+                  "short_reads": 0,
+                  "short_reads_expected": null
+                }
+              ],
+              "reason": "unsupported_noncanonical",
+              "set": "gencode",
+              "target": "MPZL3+B",
+              "whole_chain_reads_other": 0,
+              "whole_chain_reads_own": 0
+            }
+          ],
+          "the_others": {
+            "most_long_reads_at_a_novel_junction_either_library": 2,
+            "most_short_reads_expected": 0.2,
+            "short_reads_at_a_novel_junction": 0,
+            "targets": 5
+          }
+        },
+        "unsupported": {
+          "an_annotated_exon_inside_makes_an_annotated_chain": 0,
+          "artifact": 3,
+          "mechanism": {
+            "noncanonical": 1,
+            "rt_switch": 2
+          },
+          "targets": [
+            {
+              "mechanism": "rt_switch",
+              "novel_junctions": [
+                {
+                  "junction": "chr5:140336028-140345910",
+                  "long_reads_other": 0,
+                  "long_reads_own": 0,
+                  "short_reads": 0,
+                  "short_reads_expected": null
+                }
+              ],
+              "reason": "unsupported_rt_switch",
+              "set": "gencode",
+              "target": "HBEGF+B",
+              "whole_chain_reads_other": 0,
+              "whole_chain_reads_own": 0
+            },
+            {
+              "mechanism": "noncanonical",
+              "novel_junctions": [
+                {
+                  "junction": "chr7:100057277-100057387",
+                  "long_reads_other": 0,
+                  "long_reads_own": 0,
+                  "short_reads": 0,
+                  "short_reads_expected": 0.0
+                }
+              ],
+              "reason": "unsupported_noncanonical",
+              "set": "wtc11",
+              "target": "ZSCAN21+1",
+              "whole_chain_reads_other": 0,
+              "whole_chain_reads_own": 0
+            },
+            {
+              "mechanism": "rt_switch",
+              "novel_junctions": [
+                {
+                  "junction": "chr5:140333088-140333137",
+                  "long_reads_other": 0,
+                  "long_reads_own": 0,
+                  "short_reads": 0,
+                  "short_reads_expected": null
+                },
+                {
+                  "junction": "chr5:140336028-140342663",
+                  "long_reads_other": 0,
+                  "long_reads_own": 0,
+                  "short_reads": 0,
+                  "short_reads_expected": null
+                }
+              ],
+              "reason": "unsupported_rt_switch",
+              "set": "gencode",
+              "target": "HBEGF+D",
+              "whole_chain_reads_other": 0,
+              "whole_chain_reads_own": 0
+            }
+          ],
+          "the_others": {
+            "most_long_reads_at_a_novel_junction_either_library": 0,
+            "most_short_reads_expected": 0.0,
+            "short_reads_at_a_novel_junction": 0,
+            "targets": 3
+          }
+        }
+      },
+      "pb": {
+        "supported": {
+          "an_annotated_exon_inside_makes_an_annotated_chain": 1,
+          "artifact": 6,
+          "mechanism": {
+            "mapping_or_repeat": 1,
+            "noncanonical": 2,
+            "rt_switch": 3
+          },
+          "targets": [
+            {
+              "mechanism": "rt_switch",
+              "novel_junctions": [
+                {
+                  "junction": "chr3:184302072-184302678",
+                  "long_reads_other": 0,
+                  "long_reads_own": 2,
+                  "short_reads": 0,
+                  "short_reads_expected": 0.31
+                }
+              ],
+              "reason": "unsupported_rt_switch",
+              "set": "wtc11",
+              "target": "PSMD2+1",
+              "whole_chain_reads_other": 0,
+              "whole_chain_reads_own": 1
+            },
+            {
+              "mechanism": "rt_switch",
+              "novel_junctions": [
+                {
+                  "junction": "chr5:138567723-138570959",
+                  "long_reads_other": 0,
+                  "long_reads_own": 1,
+                  "short_reads": 0,
+                  "short_reads_expected": 0.2
+                }
+              ],
+              "reason": "unsupported_rt_switch",
+              "set": "wtc11",
+              "target": "HSPA9+1",
+              "whole_chain_reads_other": 0,
+              "whole_chain_reads_own": 1
+            },
+            {
+              "mechanism": "mapping_or_repeat",
+              "novel_junctions": [
+                {
+                  "annotated_exon_inside": {
+                    "chain_becomes": [
+                      "CIBAR1-206"
+                    ],
+                    "exon": "chr8:93708011-93708016",
+                    "length": 6,
+                    "short_reads_at_its_junctions": [
+                      58,
+                      48
+                    ]
+                  },
+                  "annotated_exons_inside_all": [
+                    {
+                      "chain_becomes": [
+                        "CIBAR1-201"
+                      ],
+                      "exon": "chr8:93707202-93707281",
+                      "length": 80,
+                      "short_reads_at_its_junctions": [
+                        0,
+                        1
+                      ]
+                    },
+                    {
+                      "chain_becomes": [
+                        "CIBAR1-206"
+                      ],
+                      "exon": "chr8:93708011-93708016",
+                      "length": 6,
+                      "short_reads_at_its_junctions": [
+                        58,
+                        48
+                      ]
+                    }
+                  ],
+                  "junction": "chr8:93705011-93709770",
+                  "long_reads_other": 169,
+                  "long_reads_own": 180,
+                  "short_reads": 0,
+                  "short_reads_expected": 81.96
+                }
+              ],
+              "reason": "unsupported_mapping_or_repeat",
+              "set": "wtc11",
+              "target": "CIBAR1+1",
+              "whole_chain_reads_other": 144,
+              "whole_chain_reads_own": 159
+            },
+            {
+              "mechanism": "noncanonical",
+              "novel_junctions": [
+                {
+                  "junction": "chr15:44715459-44715512",
+                  "long_reads_other": 0,
+                  "long_reads_own": 0,
+                  "short_reads": 0,
+                  "short_reads_expected": 0.0
+                }
+              ],
+              "reason": "unsupported_noncanonical",
+              "set": "wtc11",
+              "target": "B2M+1",
+              "whole_chain_reads_other": 0,
+              "whole_chain_reads_own": 0
+            },
+            {
+              "mechanism": "rt_switch",
+              "novel_junctions": [
+                {
+                  "junction": "chr7:129018158-129019870",
+                  "long_reads_other": 1,
+                  "long_reads_own": 0,
+                  "short_reads": 0,
+                  "short_reads_expected": 0.0
+                },
+                {
+                  "junction": "chr7:129019996-129054650",
+                  "long_reads_other": 1,
+                  "long_reads_own": 0,
+                  "short_reads": 0,
+                  "short_reads_expected": 0.0
+                }
+              ],
+              "reason": "unsupported_rt_switch",
+              "set": "wtc11",
+              "target": "TNPO3+1",
+              "whole_chain_reads_other": 1,
+              "whole_chain_reads_own": 0
+            },
+            {
+              "mechanism": "noncanonical",
+              "novel_junctions": [
+                {
+                  "junction": "chr11:118229014-118252275",
+                  "long_reads_other": 0,
+                  "long_reads_own": 0,
+                  "short_reads": 0,
+                  "short_reads_expected": null
+                }
+              ],
+              "reason": "unsupported_noncanonical",
+              "set": "gencode",
+              "target": "MPZL3+B",
+              "whole_chain_reads_other": 0,
+              "whole_chain_reads_own": 0
+            }
+          ],
+          "the_others": {
+            "most_long_reads_at_a_novel_junction_either_library": 2,
+            "most_short_reads_expected": 0.31,
+            "short_reads_at_a_novel_junction": 0,
+            "targets": 5
+          }
+        },
+        "unsupported": {
+          "an_annotated_exon_inside_makes_an_annotated_chain": 0,
+          "artifact": 3,
+          "mechanism": {
+            "noncanonical": 1,
+            "rt_switch": 2
+          },
+          "targets": [
+            {
+              "mechanism": "rt_switch",
+              "novel_junctions": [
+                {
+                  "junction": "chr5:140336028-140345910",
+                  "long_reads_other": 0,
+                  "long_reads_own": 0,
+                  "short_reads": 0,
+                  "short_reads_expected": 0.0
+                }
+              ],
+              "reason": "unsupported_rt_switch",
+              "set": "gencode",
+              "target": "HBEGF+B",
+              "whole_chain_reads_other": 0,
+              "whole_chain_reads_own": 0
+            },
+            {
+              "mechanism": "noncanonical",
+              "novel_junctions": [
+                {
+                  "junction": "chr7:100057277-100057387",
+                  "long_reads_other": 0,
+                  "long_reads_own": 0,
+                  "short_reads": 0,
+                  "short_reads_expected": 0.0
+                }
+              ],
+              "reason": "unsupported_noncanonical",
+              "set": "wtc11",
+              "target": "ZSCAN21+1",
+              "whole_chain_reads_other": 0,
+              "whole_chain_reads_own": 0
+            },
+            {
+              "mechanism": "rt_switch",
+              "novel_junctions": [
+                {
+                  "junction": "chr5:140333088-140333137",
+                  "long_reads_other": 0,
+                  "long_reads_own": 0,
+                  "short_reads": 0,
+                  "short_reads_expected": 0.0
+                },
+                {
+                  "junction": "chr5:140336028-140342663",
+                  "long_reads_other": 0,
+                  "long_reads_own": 0,
+                  "short_reads": 0,
+                  "short_reads_expected": 0.0
+                }
+              ],
+              "reason": "unsupported_rt_switch",
+              "set": "gencode",
+              "target": "HBEGF+D",
+              "whole_chain_reads_other": 0,
+              "whole_chain_reads_own": 0
+            }
+          ],
+          "the_others": {
+            "most_long_reads_at_a_novel_junction_either_library": 0,
+            "most_short_reads_expected": 0.0,
+            "short_reads_at_a_novel_junction": 0,
+            "targets": 3
+          }
+        }
       }
     }
   },

@@ -134,6 +134,457 @@
         }
       }
     },
+    "isoform_check": {
+      "individuals": [
+        "HG00621",
+        "HG02717",
+        "HG03516"
+      ],
+      "pooled": {
+        "catalog": {
+          "kgp": {
+            "ARTIFACT": 0,
+            "NOVEL_CONFIRMED": 0,
+            "NOVEL_PROBABLE": 62,
+            "REFERENCE_BIAS": 103,
+            "by_class": {
+              "NOVEL_PROBABLE": 62,
+              "REFERENCE_BIAS": 103,
+              "UNCONFIRMED": 133,
+              "UNRESOLVED": 5
+            },
+            "held": 138
+          },
+          "n": 303,
+          "sqanti3_rules": {
+            "Artifact": 286,
+            "Isoform": 17
+          },
+          "vcf": {
+            "ARTIFACT": 0,
+            "NOVEL_CONFIRMED": 0,
+            "NOVEL_PROBABLE": 12,
+            "REFERENCE_BIAS": 251,
+            "by_class": {
+              "NOVEL_PROBABLE": 12,
+              "REFERENCE_BIAS": 251,
+              "UNCONFIRMED": 40
+            },
+            "held": 40
+          }
+        },
+        "control": {
+          "annotation_compatible": 67,
+          "annotation_incompatible": 1096,
+          "assessable": 1163,
+          "assessable_with_a_novel_junction": 600,
+          "intronless": 0,
+          "n": 1799,
+          "with_a_novel_junction": {
+            "annotation_compatible": 2,
+            "annotation_incompatible": 598,
+            "intronless": 0
+          }
+        },
+        "criteria": "whole-chain reads = primary GRCh38 alignments whose introns contain the model's whole chain consecutively (first 20); found again in the assembly alignment within 30000 bp of the PAF projection; annotation-compatible = a consecutive part of a Liftoff GENCODE chain, intron boundaries within 5 bp, ends not compared; assessable = >= 3 reads found; category = the most frequent; control = 600 NIC/NNC models neither rescued nor holding a T junction, seed 1; held = UNCONFIRMED + UNRESOLVED",
+        "kgp": {
+          "created": {
+            "annotation_compatible": 3,
+            "annotation_incompatible": 42,
+            "intronless": 0,
+            "n": 68,
+            "unassessable": 23
+          },
+          "deletion_read_fit": {
+            "annotation_compatible": 71,
+            "annotation_incompatible": 24,
+            "closed_agrees_with_assembly": {
+              "agree": 113,
+              "assessable": 124
+            },
+            "closed_on_grch38": {
+              "annotated_chain": 75,
+              "contained_in_annotated_chain": 23,
+              "no_intron_left": 44,
+              "still_novel": 22
+            },
+            "intronless": 29,
+            "n": 164,
+            "unassessable": 40
+          },
+          "every_novel_junction_in_T": 220,
+          "reference_bias": 232
+        },
+        "vcf": {
+          "created": {
+            "annotation_compatible": 3,
+            "annotation_incompatible": 44,
+            "intronless": 0,
+            "n": 72,
+            "unassessable": 25
+          },
+          "deletion_read_fit": {
+            "annotation_compatible": 172,
+            "annotation_incompatible": 36,
+            "closed_agrees_with_assembly": {
+              "agree": 268,
+              "assessable": 284
+            },
+            "closed_on_grch38": {
+              "annotated_chain": 167,
+              "contained_in_annotated_chain": 69,
+              "no_intron_left": 105,
+              "still_novel": 43
+            },
+            "intronless": 76,
+            "n": 384,
+            "unassessable": 100
+          },
+          "every_novel_junction_in_T": 446,
+          "reference_bias": 456
+        },
+        "withT": {
+          "annotation_compatible": 32,
+          "annotation_incompatible": 126,
+          "intronless": 19,
+          "n": 368,
+          "unassessable": 191
+        }
+      },
+      "samples": {
+        "HG00621": {
+          "catalog": {
+            "kgp": {
+              "ARTIFACT": 0,
+              "NOVEL_CONFIRMED": 0,
+              "NOVEL_PROBABLE": 17,
+              "REFERENCE_BIAS": 28,
+              "by_class": {
+                "NOVEL_PROBABLE": 17,
+                "REFERENCE_BIAS": 28,
+                "UNCONFIRMED": 31
+              },
+              "held": 31
+            },
+            "n": 76,
+            "sqanti3_rules": {
+              "Artifact": 71,
+              "Isoform": 5
+            },
+            "vcf": {
+              "ARTIFACT": 0,
+              "NOVEL_CONFIRMED": 0,
+              "NOVEL_PROBABLE": 3,
+              "REFERENCE_BIAS": 62,
+              "by_class": {
+                "NOVEL_PROBABLE": 3,
+                "REFERENCE_BIAS": 62,
+                "UNCONFIRMED": 11
+              },
+              "held": 11
+            }
+          },
+          "control": {
+            "annotation_compatible": 17,
+            "annotation_incompatible": 386,
+            "assessable": 403,
+            "assessable_with_a_novel_junction": 207,
+            "intronless": 0,
+            "n": 600,
+            "with_a_novel_junction": {
+              "annotation_compatible": 0,
+              "annotation_incompatible": 207,
+              "intronless": 0
+            }
+          },
+          "criteria": "whole-chain reads = primary GRCh38 alignments whose introns contain the model's whole chain consecutively (first 20); found again in the assembly alignment within 30000 bp of the PAF projection; annotation-compatible = a consecutive part of a Liftoff GENCODE chain, intron boundaries within 5 bp, ends not compared; assessable = >= 3 reads found; category = the most frequent; control = 600 NIC/NNC models neither rescued nor holding a T junction, seed 1; held = UNCONFIRMED + UNRESOLVED",
+          "kgp": {
+            "created": {
+              "annotation_compatible": 3,
+              "annotation_incompatible": 12,
+              "intronless": 0,
+              "n": 25,
+              "unassessable": 10
+            },
+            "deletion_read_fit": {
+              "annotation_compatible": 20,
+              "annotation_incompatible": 4,
+              "closed_agrees_with_assembly": {
+                "agree": 29,
+                "assessable": 29
+              },
+              "closed_on_grch38": {
+                "annotated_chain": 22,
+                "contained_in_annotated_chain": 4,
+                "no_intron_left": 9,
+                "still_novel": 4
+              },
+              "intronless": 5,
+              "n": 39,
+              "unassessable": 10
+            },
+            "every_novel_junction_in_T": 60,
+            "reference_bias": 64
+          },
+          "vcf": {
+            "created": {
+              "annotation_compatible": 3,
+              "annotation_incompatible": 12,
+              "intronless": 0,
+              "n": 26,
+              "unassessable": 11
+            },
+            "deletion_read_fit": {
+              "annotation_compatible": 47,
+              "annotation_incompatible": 7,
+              "closed_agrees_with_assembly": {
+                "agree": 65,
+                "assessable": 66
+              },
+              "closed_on_grch38": {
+                "annotated_chain": 52,
+                "contained_in_annotated_chain": 9,
+                "no_intron_left": 17,
+                "still_novel": 10
+              },
+              "intronless": 12,
+              "n": 88,
+              "unassessable": 22
+            },
+            "every_novel_junction_in_T": 110,
+            "reference_bias": 114
+          },
+          "withT": {
+            "annotation_compatible": 7,
+            "annotation_incompatible": 34,
+            "intronless": 7,
+            "n": 94,
+            "unassessable": 46
+          }
+        },
+        "HG02717": {
+          "catalog": {
+            "kgp": {
+              "ARTIFACT": 0,
+              "NOVEL_CONFIRMED": 0,
+              "NOVEL_PROBABLE": 18,
+              "REFERENCE_BIAS": 31,
+              "by_class": {
+                "NOVEL_PROBABLE": 18,
+                "REFERENCE_BIAS": 31,
+                "UNCONFIRMED": 35
+              },
+              "held": 35
+            },
+            "n": 84,
+            "sqanti3_rules": {
+              "Artifact": 78,
+              "Isoform": 6
+            },
+            "vcf": {
+              "ARTIFACT": 0,
+              "NOVEL_CONFIRMED": 0,
+              "NOVEL_PROBABLE": 4,
+              "REFERENCE_BIAS": 68,
+              "by_class": {
+                "NOVEL_PROBABLE": 4,
+                "REFERENCE_BIAS": 68,
+                "UNCONFIRMED": 12
+              },
+              "held": 12
+            }
+          },
+          "control": {
+            "annotation_compatible": 18,
+            "annotation_incompatible": 378,
+            "assessable": 396,
+            "assessable_with_a_novel_junction": 230,
+            "intronless": 0,
+            "n": 600,
+            "with_a_novel_junction": {
+              "annotation_compatible": 1,
+              "annotation_incompatible": 229,
+              "intronless": 0
+            }
+          },
+          "criteria": "whole-chain reads = primary GRCh38 alignments whose introns contain the model's whole chain consecutively (first 20); found again in the assembly alignment within 30000 bp of the PAF projection; annotation-compatible = a consecutive part of a Liftoff GENCODE chain, intron boundaries within 5 bp, ends not compared; assessable = >= 3 reads found; category = the most frequent; control = 600 NIC/NNC models neither rescued nor holding a T junction, seed 1; held = UNCONFIRMED + UNRESOLVED",
+          "kgp": {
+            "created": {
+              "annotation_compatible": 0,
+              "annotation_incompatible": 20,
+              "intronless": 0,
+              "n": 25,
+              "unassessable": 5
+            },
+            "deletion_read_fit": {
+              "annotation_compatible": 21,
+              "annotation_incompatible": 8,
+              "closed_agrees_with_assembly": {
+                "agree": 33,
+                "assessable": 39
+              },
+              "closed_on_grch38": {
+                "annotated_chain": 24,
+                "contained_in_annotated_chain": 6,
+                "no_intron_left": 15,
+                "still_novel": 7
+              },
+              "intronless": 10,
+              "n": 52,
+              "unassessable": 13
+            },
+            "every_novel_junction_in_T": 73,
+            "reference_bias": 77
+          },
+          "vcf": {
+            "created": {
+              "annotation_compatible": 0,
+              "annotation_incompatible": 22,
+              "intronless": 0,
+              "n": 28,
+              "unassessable": 6
+            },
+            "deletion_read_fit": {
+              "annotation_compatible": 46,
+              "annotation_incompatible": 11,
+              "closed_agrees_with_assembly": {
+                "agree": 68,
+                "assessable": 79
+              },
+              "closed_on_grch38": {
+                "annotated_chain": 51,
+                "contained_in_annotated_chain": 10,
+                "no_intron_left": 36,
+                "still_novel": 11
+              },
+              "intronless": 22,
+              "n": 108,
+              "unassessable": 29
+            },
+            "every_novel_junction_in_T": 132,
+            "reference_bias": 136
+          },
+          "withT": {
+            "annotation_compatible": 13,
+            "annotation_incompatible": 53,
+            "intronless": 3,
+            "n": 135,
+            "unassessable": 66
+          }
+        },
+        "HG03516": {
+          "catalog": {
+            "kgp": {
+              "ARTIFACT": 0,
+              "NOVEL_CONFIRMED": 0,
+              "NOVEL_PROBABLE": 27,
+              "REFERENCE_BIAS": 44,
+              "by_class": {
+                "NOVEL_PROBABLE": 27,
+                "REFERENCE_BIAS": 44,
+                "UNCONFIRMED": 67,
+                "UNRESOLVED": 5
+              },
+              "held": 72
+            },
+            "n": 143,
+            "sqanti3_rules": {
+              "Artifact": 137,
+              "Isoform": 6
+            },
+            "vcf": {
+              "ARTIFACT": 0,
+              "NOVEL_CONFIRMED": 0,
+              "NOVEL_PROBABLE": 5,
+              "REFERENCE_BIAS": 121,
+              "by_class": {
+                "NOVEL_PROBABLE": 5,
+                "REFERENCE_BIAS": 121,
+                "UNCONFIRMED": 17
+              },
+              "held": 17
+            }
+          },
+          "control": {
+            "annotation_compatible": 32,
+            "annotation_incompatible": 332,
+            "assessable": 364,
+            "assessable_with_a_novel_junction": 163,
+            "intronless": 0,
+            "n": 599,
+            "with_a_novel_junction": {
+              "annotation_compatible": 1,
+              "annotation_incompatible": 162,
+              "intronless": 0
+            }
+          },
+          "criteria": "whole-chain reads = primary GRCh38 alignments whose introns contain the model's whole chain consecutively (first 20); found again in the assembly alignment within 30000 bp of the PAF projection; annotation-compatible = a consecutive part of a Liftoff GENCODE chain, intron boundaries within 5 bp, ends not compared; assessable = >= 3 reads found; category = the most frequent; control = 600 NIC/NNC models neither rescued nor holding a T junction, seed 1; held = UNCONFIRMED + UNRESOLVED",
+          "kgp": {
+            "created": {
+              "annotation_compatible": 0,
+              "annotation_incompatible": 10,
+              "intronless": 0,
+              "n": 18,
+              "unassessable": 8
+            },
+            "deletion_read_fit": {
+              "annotation_compatible": 30,
+              "annotation_incompatible": 12,
+              "closed_agrees_with_assembly": {
+                "agree": 51,
+                "assessable": 56
+              },
+              "closed_on_grch38": {
+                "annotated_chain": 29,
+                "contained_in_annotated_chain": 13,
+                "no_intron_left": 20,
+                "still_novel": 11
+              },
+              "intronless": 14,
+              "n": 73,
+              "unassessable": 17
+            },
+            "every_novel_junction_in_T": 87,
+            "reference_bias": 91
+          },
+          "vcf": {
+            "created": {
+              "annotation_compatible": 0,
+              "annotation_incompatible": 10,
+              "intronless": 0,
+              "n": 18,
+              "unassessable": 8
+            },
+            "deletion_read_fit": {
+              "annotation_compatible": 79,
+              "annotation_incompatible": 18,
+              "closed_agrees_with_assembly": {
+                "agree": 135,
+                "assessable": 139
+              },
+              "closed_on_grch38": {
+                "annotated_chain": 64,
+                "contained_in_annotated_chain": 50,
+                "no_intron_left": 52,
+                "still_novel": 22
+              },
+              "intronless": 42,
+              "n": 188,
+              "unassessable": 49
+            },
+            "every_novel_junction_in_T": 204,
+            "reference_bias": 206
+          },
+          "withT": {
+            "annotation_compatible": 12,
+            "annotation_incompatible": 39,
+            "intronless": 9,
+            "n": 139,
+            "unassessable": 79
+          }
+        }
+      }
+    },
     "samples": {
       "HG00621": {
         "R_junctions": 20,
@@ -3171,6 +3622,104 @@
           },
           "unapplied_alleles_at_motifs": 0,
           "unphased_het_applied_at_motifs": 0
+        }
+      }
+    },
+    "sequence_check": {
+      "criteria": "2F-mer of the junction reads' own bases across the GRCh38 gap (most frequent among the reads), searched exactly in both orientations in GRCh38 +-5000 bp and in each assembly haplotype within 50000 bp plus the junction length of its PAF projection; primary F = 75 if any junction read has 75 bases on both sides, else 25; either = a match at F = 75 or F = 25; assessable = a read with 25 bases on both sides; controls = 300 same-canonical junctions canonical on GRCh38, seed 1",
+      "individuals": [
+        "HG00621",
+        "HG02717",
+        "HG03516"
+      ],
+      "pooled": {
+        "control_splice": {
+          "assessable": 895,
+          "either_found": 7,
+          "n": 900,
+          "primary_flank_75": 834,
+          "primary_found": 0,
+          "primary_found_both_haplotypes": 0,
+          "primary_found_not_in_grch38": 0,
+          "unassessable": 5
+        },
+        "unspliced": {
+          "assessable": 947,
+          "either_found": 886,
+          "n": 955,
+          "primary_flank_75": 917,
+          "primary_found": 820,
+          "primary_found_both_haplotypes": 374,
+          "primary_found_not_in_grch38": 696,
+          "unassessable": 8
+        }
+      },
+      "samples": {
+        "HG00621": {
+          "control_splice": {
+            "assessable": 299,
+            "either_found": 0,
+            "n": 300,
+            "primary_flank_75": 282,
+            "primary_found": 0,
+            "primary_found_both_haplotypes": 0,
+            "primary_found_not_in_grch38": 0,
+            "unassessable": 1
+          },
+          "unspliced": {
+            "assessable": 183,
+            "either_found": 176,
+            "n": 185,
+            "primary_flank_75": 181,
+            "primary_found": 164,
+            "primary_found_both_haplotypes": 90,
+            "primary_found_not_in_grch38": 139,
+            "unassessable": 2
+          }
+        },
+        "HG02717": {
+          "control_splice": {
+            "assessable": 298,
+            "either_found": 1,
+            "n": 300,
+            "primary_flank_75": 278,
+            "primary_found": 0,
+            "primary_found_both_haplotypes": 0,
+            "primary_found_not_in_grch38": 0,
+            "unassessable": 2
+          },
+          "unspliced": {
+            "assessable": 270,
+            "either_found": 247,
+            "n": 271,
+            "primary_flank_75": 263,
+            "primary_found": 228,
+            "primary_found_both_haplotypes": 93,
+            "primary_found_not_in_grch38": 196,
+            "unassessable": 1
+          }
+        },
+        "HG03516": {
+          "control_splice": {
+            "assessable": 298,
+            "either_found": 6,
+            "n": 300,
+            "primary_flank_75": 274,
+            "primary_found": 0,
+            "primary_found_both_haplotypes": 0,
+            "primary_found_not_in_grch38": 0,
+            "unassessable": 2
+          },
+          "unspliced": {
+            "assessable": 494,
+            "either_found": 463,
+            "n": 499,
+            "primary_flank_75": 473,
+            "primary_found": 428,
+            "primary_found_both_haplotypes": 191,
+            "primary_found_not_in_grch38": 361,
+            "unassessable": 5
+          }
         }
       }
     }

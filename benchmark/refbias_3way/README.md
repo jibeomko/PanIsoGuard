@@ -572,6 +572,94 @@ All three individuals, against the assembly (B2); `score.py` writes them into th
   gap; 144 of 167 compared reads fit the haplotype. The share explained falls with length,
   from 86 % under 50 bp to 55 % at 300 bp or more in HG03516.
 
+## The standard checked on sequence, and the isoforms behind the junctions
+
+Two more checks, after `run.sh` and both VCF runs, one individual at a time; each writes its
+counts per individual and summed into the envelope (`metrics.sequence_check`,
+`metrics.isoform_check`, with the fixed criteria in `criteria` and in the script's docstring).
+
+```bash
+sequence_check.py --work $WORK1 --data $DATA1 --genome GRCh38.primary_assembly.genome.fa \
+    --label HG03516 --emit-metrics ../results/refbias_3way/metrics.json
+isoform_check.py --work $WORK1 --data $DATA1 --annotation gencode.v49.annotation.gtf \
+    --label HG03516 --emit-metrics ../results/refbias_3way/metrics.json
+# the same for HG02717 ($WORK2, $DATA2) and HG00621 ($WORK3, $DATA3)
+```
+
+**Sequence** (`sequence_check.py`). The `unspliced` label rests on the reads' alignment to the
+assembly. Without it: the junction reads' own bases across the GRCh38 gap, 75 on each side
+when a read has them and 25 otherwise (primary), the most frequent such sequence among the
+reads, searched exactly in each haplotype near the junction's projection through the
+assembly-to-GRCh38 PAF and in GRCh38 within 5 kb. Controls: 300 junctions per individual that
+splice in the person too (same-canonical, canonical on GRCh38), drawn with seed 1. A junction
+is assessable when a read has 25 bases on both sides.
+
+| | HG03516 | HG02717 | HG00621 | all |
+|---|---:|---:|---:|---:|
+| `unspliced` junctions | 499 | 271 | 185 | 955 |
+| assessable | 494 | 270 | 183 | 947 |
+| primary: the read sequence is in a haplotype | 428 | 228 | 164 | 820 |
+| of them, not in GRCh38 within 5 kb | 361 | 196 | 139 | 696 |
+| of them, in both haplotypes | 191 | 93 | 90 | 374 |
+| either length (150 or 50 bases): in a haplotype | 463 | 247 | 176 | 886 |
+| controls assessable | 298 | 298 | 299 | 895 |
+| primary: in a haplotype | 0 | 0 | 0 | 0 |
+| either length: in a haplotype | 6 | 1 | 0 | 7 |
+
+The person's genome holds the reads' sequence without the gap at 820 of 947 junctions and at
+none of 895 that splice. The 50-base sequence alone also matches 7 controls, which is why it
+is the primary criterion only where no read has 75 bases on both sides. The check shows local continuity; it does not place the
+sequence uniquely or give the deletion's breakpoints.
+
+**Isoforms** (`isoform_check.py`). The models of arm A that are `REFERENCE_BIAS` in either run,
+the other NIC/NNC models with a junction in T (`withT`), and 600 of the rest per individual
+(seed 1). For each, the reads that carry its whole GRCh38 chain (up to 20) are found again in
+their alignment to the assembly, and their intron chain there is compared with GENCODE lifted
+to the assembly: annotation-compatible (a consecutive part of a lifted transcript's chain, each
+intron boundary within 5 bp, ends not compared), intronless, or annotation-incompatible; the
+most frequent of the three, with at least 3 reads. A `REFERENCE_BIAS` model's GRCh38 chain with
+the junctions its run explains removed is also compared with GENCODE directly.
+
+| | HG03516 | HG02717 | HG00621 | all |
+|---|---:|---:|---:|---:|
+| **assembly calls**: `REFERENCE_BIAS` | 206 | 136 | 114 | 456 |
+| every novel junction in T | 204 | 132 | 110 | 446 |
+| deletion or read fit | 188 | 108 | 88 | 384 |
+| assessable | 139 | 79 | 66 | 284 |
+| annotation-compatible / intronless / incompatible | 79 / 42 / 18 | 46 / 22 / 11 | 47 / 12 / 7 | 172 / 76 / 36 |
+| explained gaps removed on GRCh38, same category | 135 | 68 | 65 | 268 |
+| a splice site created by the variant | 18 | 28 | 26 | 72 |
+| assessable | 10 | 22 | 15 | 47 |
+| annotation-incompatible | 10 | 22 | 12 | 44 |
+| **1000 Genomes calls**: `REFERENCE_BIAS` | 91 | 77 | 64 | 232 |
+| every novel junction in T | 87 | 73 | 60 | 220 |
+| deletion or read fit, assessable | 56 | 39 | 29 | 124 |
+| annotation-compatible / intronless / incompatible | 30 / 14 / 12 | 21 / 10 / 8 | 20 / 5 / 4 | 71 / 29 / 24 |
+| explained gaps removed on GRCh38, same category | 51 | 33 | 29 | 113 |
+| **controls** with a novel junction, assessable | 163 | 230 | 207 | 600 |
+| annotation-compatible | 1 | 1 | 0 | 2 |
+| **models compatible or intronless on the assembly** | 143 | 84 | 76 | 303 |
+| assembly calls: `REFERENCE_BIAS` / held / `NOVEL_PROBABLE` | 121 / 17 / 5 | 68 / 12 / 4 | 62 / 11 / 3 | 251 / 40 / 12 |
+| 1000 Genomes calls: `REFERENCE_BIAS` / held / `NOVEL_PROBABLE` | 44 / 72 / 27 | 31 / 35 / 18 | 28 / 31 / 17 | 103 / 138 / 62 |
+| SQANTI3's rules filter: `Artifact` / `Isoform` | 137 / 6 | 78 / 6 | 71 / 5 | 286 / 17 |
+
+- **What a rescued isoform is.** Where a deletion or the reads' fit explains the junction, the
+  reads on the person's genome are mostly annotation-compatible or intronless (248 of 284):
+  the apparent splice is the genome difference. Where the variant creates a splice site, 44 of
+  47 keep a spliced structure that GENCODE does not have: splicing new in the person, made
+  possible by the variant. `REFERENCE_BIAS` means that the GRCh38-novel junctions are
+  explained by the person's genome, not that the isoform is a known transcript.
+- **GRCh38 alone.** Removing the explained gaps gives the same category as the assembly for 268
+  of 284; that is agreement on the category, not on the transcript.
+- **Controls.** Of the 1,163 assessable controls, 563 have no novel junction (annotated
+  junctions in a new combination, or a retained intron), and 65 of them are compatible; of the
+  600 with a novel junction, 2 are.
+- **The 303.** Held = `UNCONFIRMED` + `UNRESOLVED`. With the 1000 Genomes calls 62 stay
+  `NOVEL_PROBABLE`: 50 of them are `REFERENCE_BIAS` with the assembly's calls (44 with a called
+  deletion, 6 by the reads' fit alone), which the 1000 Genomes calls do not explain; the other 12 are
+  `withT` models that neither call set explains, `NOVEL_PROBABLE` in both runs with an RT-switch
+  sign.
+
 ## One junction followed through: HSD17B7
 
 The tables above count junctions. `case.py` follows one of them through every individual, to
@@ -624,5 +712,6 @@ junction table and `--call-set NAME=PREFIX[,VCF]` a run with another call set;
 `--label <ID> --emit-metrics` adds the individual to the tracked envelope checked by
 `benchmark/results/collect.py --check`), `fetch_1kgp.sh` and `novel_isoform_regions.py` (the
 1000 Genomes genotypes of the regions that hold a novel junction), `case.py` (one junction
-through every individual). `classify_junctions.py` also counts, per junction, the unspliced
+through every individual), `sequence_check.py` and `isoform_check.py` (the standard on
+sequence, and the whole chains on the assembly). `classify_junctions.py` also counts, per junction, the unspliced
 reads that have a deletion operation of the intron's length (`n_unspliced_deletion_op`).

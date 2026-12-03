@@ -58,7 +58,7 @@ def main():
                                   "(benchmark/lrgasp_wtc11/targets.py), SQANTI3 6.0.1 vs GENCODE v49, PanIsoGuard with the platform's BAM, "
                                   "with and without the Illumina SJ.tab. No private data.",
                "command": "bash benchmark/lrgasp_targets/run.sh; benchmark/lrgasp_targets/score_targets.py --lrgasp /mnt/Data/PanIsoGuard_bench/pig_lrgasp --emit-metrics ...",
-               "metrics": res,
+               "metrics": {**(json.load(open(a.emit_metrics))["metrics"] if os.path.exists(a.emit_metrics) else {}), **res},   # keeps sr_absence.py's block
                "notes": "Targets novel against GENCODE v49 (SQANTI3 NIC/NNC, not KNOWN) by amplicon validation: supported (positives), unsupported "
                         "(negatives), likely. Independent of any caller's reconstruction: the chains are adjudicated as would-be isoforms, so the "
                         "negatives test whether whole-chain reads or short reads would make PanIsoGuard confirm a chain the amplicons did not support."}
