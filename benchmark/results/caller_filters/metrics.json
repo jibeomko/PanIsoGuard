@@ -1,7 +1,7 @@
 {
   "command": "benchmark/caller_filters/run.sh; score_filters.py --work ... --pig-dir ... --caller ... --family ... --emit-metrics",
   "data_provenance": "chr22 SQANTI-SIM truth set (benchmark/sqanti_sim) called by FLAIR, IsoQuant, Bambu (NDR 0.5), ESPRESSO and TALON (filtered) on one alignment (benchmark/multicaller); SQANTI3 6.0.1 per caller; PanIsoGuard runs of benchmark/chain_support (ruleset 0.0.5); Bambu NDR 0.3/0.2/0.1 and TALON before talon_filter_transcripts re-run for the caller-knob comparison. Public/simulated.",
-  "generated_utc": "2026-12-03T12:57:31Z",
+  "generated_utc": "2026-12-03T13:07:41Z",
   "metrics": {
     "caller_own_knob": {
       "bambu": {
@@ -548,9 +548,24 @@
           "rec": 0.897
         }
       }
+    },
+    "sqanti3_ml_truth_cv": {
+      "talon": {
+        "FP": 127,
+        "TP": 361,
+        "auprc": 0.737,
+        "f1": 0.609,
+        "folds": 2,
+        "n_genuine": 697,
+        "n_scored": 1760,
+        "prec": 0.74,
+        "rec": 0.518,
+        "seed": 1,
+        "spec": 0.881
+      }
     }
   },
-  "notes": "Three post-caller filters on the same output: none, SQANTI3 rules (no short-read coverage column, so its perc_A + RTS rules), PanIsoGuard + BAM without and with 1 M short-read pairs. Recall is relative to the caller's own genuine novel isoforms (the caller's recall is outside the comparison). The caller-knob section tightens Bambu's NDR and applies TALON's own filter, with recall relative to the permissive setting's genuine chains, against PanIsoGuard applied to the permissive output.",
+  "notes": "Three post-caller filters on the same output: none, SQANTI3 rules (no short-read coverage column, so its perc_A + RTS rules), PanIsoGuard + BAM without and with 1 M short-read pairs. Recall is relative to the caller's own genuine novel isoforms (the caller's recall is outside the comparison). The caller-knob section tightens Bambu's NDR and applies TALON's own filter, with recall relative to the permissive setting's genuine chains, against PanIsoGuard applied to the permissive output. [sqanti3_ml_truth_cv] SQANTI3's ML filter trained on the simulated truth itself (genuine = TP, false = TN) in two-fold cross-validation and scored on the held-out fold: the supervised ceiling of SQANTI3's own features. Only TALON's output has the >= 250 false isoforms the filter requires per class.",
   "protocol": "caller_filters",
   "ruleset_version": "default-0.0.8",
   "scope": "gencode_v49_chr22_5caller_sqanti_sim",

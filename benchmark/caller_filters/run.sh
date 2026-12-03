@@ -54,3 +54,7 @@ done
   --family "talon=talon_unfilt=$MC/talon_out/talon_talon_observedOnly.gtf,$OUT/talon_unfilt/talon_unfilt_classification.txt,$OUT/rules_talon_unfilt/rules_RulesFilter_classification.txt" \
   --family "talon=talon=$MC/talon_out/talon_filt_talon.gtf,$MC/sq_talon/talon_classification.txt,$OUT/rules_talon/rules_RulesFilter_classification.txt" \
   --emit-metrics "$HERE/../results/caller_filters/metrics.json"
+# 5. SQANTI3's ML filter trained on the truth (TALON only: >= 250 isoforms per class); writes into the same envelope
+"${PY:-python3}" "$HERE/../sqanti3_filter_h2h/ml_truth_cv.py" --work "$WORK" --gtf "$MC/talon_out/talon_filt_talon.gtf" \
+  --cls "$MC/sq_talon/talon_classification.txt" --label talon --out "$OUT/ml_truth_cv" \
+  --emit-metrics "$HERE/../results/caller_filters/metrics.json"
