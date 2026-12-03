@@ -12,11 +12,13 @@ For every target novel against GENCODE v49 (SQANTI3 NIC/NNC) that the run with t
   - reads that carry the whole chain (primary alignments whose introns contain the chain
     consecutively) in each library;
   - an annotated exon inside a novel intron whose insertion turns the chain into an annotated
-    GENCODE chain, with the unique short reads at the two junctions it creates: a micro-exon that the
-    long-read aligners did not place.
+    GENCODE chain, with the unique short reads at the two junctions it creates and the long reads at
+    the novel junction, in each library, that hold the exon's bases as an insertion within 20 bp of
+    either end of the junction: a micro-exon that the long-read aligners did not place.
 Writes targets_run/sr_absence.tsv and, with --emit-metrics, metrics.sr_absence in the envelope.
 
-Usage: sr_absence.py --lrgasp /mnt/Data/PanIsoGuard_bench/pig_lrgasp --annotation gencode.v49.gtf [--emit-metrics m.json]
+Usage: sr_absence.py --lrgasp /mnt/Data/PanIsoGuard_bench/pig_lrgasp --annotation gencode.v49.gtf --genome GRCh38.fa
+       [--emit-metrics m.json]
 """
 import argparse, collections, csv, json, sys
 import pysam
@@ -24,11 +26,13 @@ import pysam
 NOVEL = ("novel_in_catalog", "novel_not_in_catalog")
 MIN_KNOWN_LR = 10
 OTHER = {"pb": "ont", "ont": "pb"}
+INS_PAD = 20
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--lrgasp", required=True); ap.add_argument("--annotation", required=True); ap.add_argument("--emit-metrics")
+    ap.add_argument("--lrgasp", required=True); ap.add_argument("--annotation", required=True); ap.add_argument("--genome", required=True)
+    ap.add_argument("--emit-metrics")
     a = ap.parse_args()
     L = a.lrgasp; W = f"{L}/targets_run"
     csv.field_size_limit(1 << 30)
@@ -61,20 +65,36 @@ def main():
         for x in e: g_exons[gw[t]].add(x)
 
     bams = {p: pysam.AlignmentFile(f"{L}/{p}/{p}.bam") for p in ("pb", "ont")}
+    ref = pysam.FastaFile(a.genome)
+    def counted(r, strand):   # the reads lr_counts counts
+        if r.is_secondary or r.is_unmapped: return False
+        st = "."
+        if r.has_tag("XS"): st = r.get_tag("XS")
+        elif r.has_tag("ts"):
+            t = r.get_tag("ts"); st = t if not r.is_reverse else {"+": "-", "-": "+"}.get(t, ".")
+        return st in (strand, ".")
     def lr_counts(p, chrom, lo, hi, strand):
         c = collections.Counter()
         for r in bams[p].fetch(chrom, max(0, lo - 1), hi):
-            if r.is_secondary or r.is_unmapped: continue
-            st = "."
-            if r.has_tag("XS"): st = r.get_tag("XS")
-            elif r.has_tag("ts"):
-                t = r.get_tag("ts"); st = t if not r.is_reverse else {"+": "-", "-": "+"}.get(t, ".")
-            if st not in (strand, "."): continue
+            if not counted(r, strand): continue
             pos = r.reference_start
             for op, ln in r.cigartuples:
                 if op == 3: c[(pos + 1, pos + ln)] += 1
                 if op in (0, 2, 3, 7, 8): pos += ln
         return c
+    def inserted(p, chrom, k, strand, bases):
+        """Reads at junction k with an insertion of exactly these bases within INS_PAD bp of either end."""
+        n = 0
+        for r in bams[p].fetch(chrom, k[0] - 1, k[0]):
+            if not counted(r, strand) or r.query_sequence is None: continue
+            pos, qp, at, hit = r.reference_start, 0, False, False
+            for op, ln in r.cigartuples:
+                if op == 3 and (pos + 1, pos + ln) == k: at = True
+                if op == 1 and r.query_sequence[qp:qp + ln].upper() == bases and (abs(pos - (k[0] - 1)) <= INS_PAD or abs(pos - k[1]) <= INS_PAD): hit = True
+                if op in (0, 2, 3, 7, 8): pos += ln
+                if op in (0, 1, 4, 7, 8): qp += ln
+            n += at and hit
+        return n
     def whole_chain(p, chrom, ch):
         n = len(ch); k = 0
         for r in bams[p].fetch(chrom, ch[0][0] - 1, ch[-1][1]):
@@ -116,8 +136,11 @@ def main():
                     for (es, ee) in sorted(x for x in g_exons[(chrom, strand)] if x[0] > k[0] and x[1] < k[1]):
                         new = tuple(sorted(set(ch) - {k} | {(k[0], es - 1), (ee + 1, k[1])}))
                         if ((chrom, strand), new) in g_chain:
+                            bases = ref.fetch(chrom, es - 1, ee).upper()
                             cands.append({"exon": f"{chrom}:{es}-{ee}", "length": ee - es + 1, "chain_becomes": sorted(g_chain[((chrom, strand), new)]),
-                                          "short_reads_at_its_junctions": [sj.get((chrom, k[0], es - 1), 0), sj.get((chrom, ee + 1, k[1]), 0)]})
+                                          "short_reads_at_its_junctions": [sj.get((chrom, k[0], es - 1), 0), sj.get((chrom, ee + 1, k[1]), 0)],
+                                          "long_reads_with_its_bases_inserted_own": inserted(p, chrom, k, strand, bases),
+                                          "long_reads_with_its_bases_inserted_other": inserted(OTHER[p], chrom, k, strand, bases)})
                     if cands:
                         j["annotated_exon_inside"] = max(cands, key=lambda c: min(c["short_reads_at_its_junctions"]))
                         j["annotated_exons_inside_all"] = cands
@@ -130,7 +153,8 @@ def main():
                                  "whole_chain_other": d["whole_chain_reads_other"], **{k2: j[k2] for k2 in ("junction", "long_reads_own", "long_reads_other", "short_reads", "short_reads_expected")},
                                  "annotated_exon_inside": j.get("annotated_exon_inside", {}).get("exon", ""),
                                  "chain_becomes": ",".join(j.get("annotated_exon_inside", {}).get("chain_becomes", [])),
-                                 "short_reads_at_its_junctions": ",".join(map(str, j.get("annotated_exon_inside", {}).get("short_reads_at_its_junctions", [])))})
+                                 "short_reads_at_its_junctions": ",".join(map(str, j.get("annotated_exon_inside", {}).get("short_reads_at_its_junctions", []))),
+                                 "long_reads_with_its_bases_inserted": ",".join(str(j["annotated_exon_inside"][f"long_reads_with_its_bases_inserted_{x}"]) for x in ("own", "other")) if "annotated_exon_inside" in j else ""})
             placed = [d for d in out if any("annotated_exon_inside" in j for j in d["novel_junctions"])]
             rest = [j for d in out if d not in placed for j in d["novel_junctions"]]
             summ[v] = {"artifact": len(out), "an_annotated_exon_inside_makes_an_annotated_chain": len(placed),

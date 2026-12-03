@@ -403,6 +403,8 @@
                     ],
                     "exon": "chr8:93708011-93708016",
                     "length": 6,
+                    "long_reads_with_its_bases_inserted_other": 117,
+                    "long_reads_with_its_bases_inserted_own": 171,
                     "short_reads_at_its_junctions": [
                       58,
                       48
@@ -415,6 +417,8 @@
                       ],
                       "exon": "chr8:93707202-93707281",
                       "length": 80,
+                      "long_reads_with_its_bases_inserted_other": 0,
+                      "long_reads_with_its_bases_inserted_own": 0,
                       "short_reads_at_its_junctions": [
                         0,
                         1
@@ -426,6 +430,8 @@
                       ],
                       "exon": "chr8:93708011-93708016",
                       "length": 6,
+                      "long_reads_with_its_bases_inserted_other": 117,
+                      "long_reads_with_its_bases_inserted_own": 171,
                       "short_reads_at_its_junctions": [
                         58,
                         48

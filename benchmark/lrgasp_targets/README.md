@@ -13,6 +13,7 @@ SQANTI3's default rules filter runs on the same classification.
 bash run.sh /mnt/Data/PanIsoGuard_bench/pig_lrgasp                      # -> /mnt/Data/PanIsoGuard_bench/pig_lrgasp/targets_run
 score_targets.py --lrgasp /mnt/Data/PanIsoGuard_bench/pig_lrgasp --emit-metrics ../results/lrgasp_targets/metrics.json
 sr_absence.py --lrgasp /mnt/Data/PanIsoGuard_bench/pig_lrgasp --annotation gencode.v49.annotation.gtf \
+    --genome GRCh38.primary_assembly.genome.fa \
     --emit-metrics ../results/lrgasp_targets/metrics.json                 # metrics.sr_absence
 ```
 
@@ -27,7 +28,9 @@ lies behind each of them: the sign, the long reads at every novel junction in th
 library and in the other platform's, the short reads there and the short reads the long reads
 lead one to expect (the target's ratio of short to long reads at its annotated junctions, times
 the long reads at the novel one), the reads that carry the whole chain in each library, and an
-annotated exon inside a novel intron whose insertion would turn the chain into an annotated one.
+annotated exon inside a novel intron whose insertion would turn the chain into an annotated one,
+with the long reads at the junction that hold the exon's bases as an insertion within 20 bp of
+either end.
 
 | | PacBio, supported | PacBio, unsupported | ONT, supported | ONT, unsupported |
 |---|---:|---:|---:|---:|
@@ -42,10 +45,10 @@ annotated exon inside a novel intron whose insertion would turn the chain into a
   about 82 were expected. GENCODE has a 6-base exon inside it (chr8:93,708,011-93,708,016); with
   it the chain is CIBAR1-206, and 58 and 48 short reads splice at its two junctions. The long
   reads skip an exon too short for the aligner to place: all 180 PacBio reads have an indel
-  next to the junction (the sign), and 166 of them carry exactly the exon's six bases, TCACAG,
-  as an insertion there. The chain as reported is wrong, and the amplicon cannot tell 6 bases
-  apart. On ONT 91 of the 169 reads carry the same insertion, the tool finds no sign there,
-  and the target is `UNCONFIRMED`.
+  next to the junction (the sign), and 171 of them hold the exon's six bases, TCACAG, as an
+  insertion there. The chain as reported is wrong, and the amplicon cannot tell 6 bases apart.
+  On ONT 117 of the 169 reads hold the same insertion, the tool finds no sign there, and the
+  target is `UNCONFIRMED`.
 - **The other five supported targets** (PSMD2+1, HSPA9+1, TNPO3+1, MPZL3+B, B2M+1) carry at most
   two long reads at a novel junction in either library, so no short read was expected there: the
   short reads say nothing about them, and the call rests on the sign. The three unsupported
