@@ -15,7 +15,7 @@ Usage: score_filters.py --work W --pig-dir CHAIN_SUPPORT_OUT
 import argparse, datetime, json, os, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "sqanti3_filter_h2h"))
-from score_h2h import build_labels, load, table  # noqa: E402
+from score_h2h import GROUPS, build_labels, load, table  # noqa: E402
 
 POSITIVE = {"NOVEL_CONFIRMED", "NOVEL_PROBABLE", "REFERENCE_BIAS"}
 DECISIVE = POSITIVE | {"ARTIFACT"}
@@ -74,6 +74,15 @@ def main():
         row["sqanti3_rules"] = pr(tpr, len(kept) - tpr, g)
         row["panisoguard_bam"] = pig_point(f"{a.pig_dir}/{name}.nosr.on.adjudicated.tsv", ids, label, g)
         row["panisoguard_bam_sr1M"] = pig_point(f"{a.pig_dir}/{name}.sr1M.on.adjudicated.tsv", ids, label, g)
+        cl = {r["isoform_id"]: r["confidence_class"] for r in table(f"{a.pig_dir}/{name}.nosr.on.adjudicated.tsv")}
+        row["by_category"] = {}
+        for grp, cats in GROUPS:   # an ISM is a known fragment when reads carry it whole: kept, but not a decision
+            gi = [t for t in ids if cat[t] in cats]; gg = sum(label[t] == "genuine_novel" for t in gi)
+            if not gi: continue
+            kq = [t for t in gi if rp.get(t, (False,))[0]]; tq = sum(label[t] == "genuine_novel" for t in kq)
+            row["by_category"][grp] = {"n": len(gi), "n_genuine": gg, "none": pr(gg, len(gi) - gg, gg), "sqanti3_rules": pr(tq, len(kq) - tq, gg),
+                                       "panisoguard_bam": pig_point(f"{a.pig_dir}/{name}.nosr.on.adjudicated.tsv", gi, label, gg),
+                                       "known_fragment": {l: sum(cl.get(t) == "KNOWN_FRAGMENT" and label[t] == l for t in gi) for l in ("genuine_novel", "false_novel")}}
         res["post_caller_filters"][name] = row
         f = lambda d: f"{d['prec']} / {d['rec']}"
         f2 = lambda d: f"{d['prec']} / {d['rec']}  {d['coverage']} / {d['selective_risk']}"

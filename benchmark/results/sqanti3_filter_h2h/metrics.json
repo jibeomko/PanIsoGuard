@@ -1,7 +1,7 @@
 {
   "command": "bash benchmark/sqanti3_filter_h2h/run.sh (after benchmark/sqanti_sim/run.sh); benchmark/sqanti3_filter_h2h/emit_metrics.py <work> <h2h> --emit-metrics ...; bootstrap CIs: 2000 resamples of the non-FSM isoforms, seed 1",
   "data_provenance": "SQANTI-SIM GENCODE v49 chr22 truth set of benchmark/sqanti_sim (FLAIR + SQANTI3 6.0.1); non-FSM multi-exon isoforms, 730 genuine / 140 false. Short reads: none, the oracle truth SJ.tab, or wgsim 2x100 pairs (250k/1M/4M) from the simulated transcripts weighted by long-read counts -> STAR 2.7.4a 2-pass. Public/simulated.",
-  "generated_utc": "2026-12-02T05:31:35Z",
+  "generated_utc": "2026-12-03T12:56:55Z",
   "metrics": {
     "bootstrap_auprc_diff_vs_SQ3rules_95ci_no_short_reads": {
       "PIG": [
@@ -12,6 +12,48 @@
         0.029,
         0.061
       ]
+    },
+    "bootstrap_auprc_diff_vs_SRcount_95ci": {
+      "oracle": {
+        "PIG": [
+          -0.015,
+          0.005
+        ],
+        "PIG+bam": [
+          -0.009,
+          0.011
+        ]
+      },
+      "sr_1000000": {
+        "PIG": [
+          -0.01,
+          0.021
+        ],
+        "PIG+bam": [
+          -0.004,
+          0.026
+        ]
+      },
+      "sr_250000": {
+        "PIG": [
+          -0.01,
+          0.021
+        ],
+        "PIG+bam": [
+          -0.004,
+          0.027
+        ]
+      },
+      "sr_4000000": {
+        "PIG": [
+          -0.009,
+          0.024
+        ],
+        "PIG+bam": [
+          -0.003,
+          0.029
+        ]
+      }
     },
     "bootstrap_auprc_diff_vs_allSJ3_95ci": {
       "oracle": {
@@ -53,6 +95,878 @@
           -0.004,
           0.017
         ]
+      }
+    },
+    "by_category": {
+      "none": {
+        "ISM": {
+          "PIG": {
+            "FP": 0,
+            "TP": 0,
+            "auprc": 0.922,
+            "coverage": 0.0,
+            "prec": null,
+            "rec": 0.0,
+            "selective_risk": null
+          },
+          "PIG+bam": {
+            "FP": 0,
+            "TP": 0,
+            "auprc": 0.918,
+            "coverage": 0.0,
+            "prec": null,
+            "rec": 0.0,
+            "selective_risk": null
+          },
+          "SQ3ml": {
+            "FP": 10,
+            "TP": 69,
+            "auprc": 0.904,
+            "coverage": 1.0,
+            "prec": 0.873,
+            "rec": 0.448,
+            "selective_risk": 0.569
+          },
+          "SQ3rules": {
+            "FP": 11,
+            "TP": 147,
+            "auprc": 0.93,
+            "coverage": 1.0,
+            "prec": 0.93,
+            "rec": 0.955,
+            "selective_risk": 0.108
+          },
+          "genuine": 154,
+          "known_fragment": {
+            "false_novel": 11,
+            "genuine_novel": 153
+          },
+          "n": 167
+        },
+        "NIC+NNC": {
+          "PIG": {
+            "FP": 0,
+            "TP": 0,
+            "auprc": 0.823,
+            "coverage": 0.0,
+            "prec": null,
+            "rec": 0.0,
+            "selective_risk": null
+          },
+          "PIG+bam": {
+            "FP": 4,
+            "TP": 546,
+            "auprc": 0.984,
+            "coverage": 0.786,
+            "prec": 0.993,
+            "rec": 0.948,
+            "selective_risk": 0.007
+          },
+          "SQ3ml": {
+            "FP": 22,
+            "TP": 133,
+            "auprc": 0.804,
+            "coverage": 1.0,
+            "prec": 0.858,
+            "rec": 0.231,
+            "selective_risk": 0.664
+          },
+          "SQ3rules": {
+            "FP": 47,
+            "TP": 500,
+            "auprc": 0.902,
+            "coverage": 1.0,
+            "prec": 0.914,
+            "rec": 0.868,
+            "selective_risk": 0.176
+          },
+          "genuine": 576,
+          "known_fragment": {
+            "false_novel": 0,
+            "genuine_novel": 0
+          },
+          "n": 700
+        }
+      },
+      "oracle": {
+        "ISM": {
+          "PIG": {
+            "FP": 0,
+            "TP": 0,
+            "auprc": 0.922,
+            "coverage": 0.0,
+            "prec": null,
+            "rec": 0.0,
+            "selective_risk": null
+          },
+          "PIG+bam": {
+            "FP": 0,
+            "TP": 0,
+            "auprc": 0.918,
+            "coverage": 0.0,
+            "prec": null,
+            "rec": 0.0,
+            "selective_risk": null
+          },
+          "SQ3ml": {
+            "FP": 11,
+            "TP": 79,
+            "auprc": 0.897,
+            "coverage": 1.0,
+            "prec": 0.878,
+            "rec": 0.513,
+            "selective_risk": 0.515
+          },
+          "SQ3rules": {
+            "FP": 11,
+            "TP": 147,
+            "auprc": 0.93,
+            "coverage": 1.0,
+            "prec": 0.93,
+            "rec": 0.955,
+            "selective_risk": 0.108
+          },
+          "SQ3strict": {
+            "FP": 10,
+            "TP": 147,
+            "auprc": 0.936,
+            "coverage": 1.0,
+            "prec": 0.936,
+            "rec": 0.955,
+            "selective_risk": 0.102
+          },
+          "SRcount": {
+            "FP": 12,
+            "TP": 154,
+            "auprc": 0.928,
+            "coverage": 1.0,
+            "prec": 0.928,
+            "rec": 1.0,
+            "selective_risk": 0.072
+          },
+          "allSJ3": {
+            "FP": 12,
+            "TP": 154,
+            "auprc": 0.928,
+            "coverage": 1.0,
+            "prec": 0.928,
+            "rec": 1.0,
+            "selective_risk": 0.072
+          },
+          "genuine": 154,
+          "known_fragment": {
+            "false_novel": 11,
+            "genuine_novel": 153
+          },
+          "n": 167
+        },
+        "NIC+NNC": {
+          "PIG": {
+            "FP": 5,
+            "TP": 430,
+            "auprc": 0.989,
+            "coverage": 0.719,
+            "prec": 0.989,
+            "rec": 0.747,
+            "selective_risk": 0.01
+          },
+          "PIG+bam": {
+            "FP": 5,
+            "TP": 571,
+            "auprc": 0.99,
+            "coverage": 0.943,
+            "prec": 0.991,
+            "rec": 0.991,
+            "selective_risk": 0.008
+          },
+          "SQ3ml": {
+            "FP": 4,
+            "TP": 156,
+            "auprc": 0.929,
+            "coverage": 1.0,
+            "prec": 0.975,
+            "rec": 0.271,
+            "selective_risk": 0.606
+          },
+          "SQ3rules": {
+            "FP": 47,
+            "TP": 505,
+            "auprc": 0.904,
+            "coverage": 1.0,
+            "prec": 0.915,
+            "rec": 0.877,
+            "selective_risk": 0.169
+          },
+          "SQ3strict": {
+            "FP": 5,
+            "TP": 505,
+            "auprc": 0.97,
+            "coverage": 1.0,
+            "prec": 0.99,
+            "rec": 0.877,
+            "selective_risk": 0.109
+          },
+          "SRcount": {
+            "FP": 6,
+            "TP": 576,
+            "auprc": 0.99,
+            "coverage": 1.0,
+            "prec": 0.99,
+            "rec": 1.0,
+            "selective_risk": 0.009
+          },
+          "allSJ3": {
+            "FP": 6,
+            "TP": 576,
+            "auprc": 0.99,
+            "coverage": 1.0,
+            "prec": 0.99,
+            "rec": 1.0,
+            "selective_risk": 0.009
+          },
+          "auprc_diff_95ci": {
+            "PIG+bam_minus_SRcount": [
+              -0.007,
+              0.007
+            ],
+            "PIG+bam_minus_allSJ3": [
+              -0.007,
+              0.007
+            ]
+          },
+          "genuine": 576,
+          "holding": {
+            "PIG+bam": {
+              "coverage": 0.943,
+              "decided": 660,
+              "selective_risk": 0.008,
+              "wrong": 5
+            },
+            "allSJ3_holding": {
+              "coverage": 0.831,
+              "decided": 582,
+              "selective_risk": 0.01,
+              "wrong": 6
+            },
+            "best_thresholds_on_truth_at_the_share_of_PIG+bam": {
+              "accept_ge": 50.0,
+              "coverage": 1.0,
+              "decided": 700,
+              "reject_le": 0.0,
+              "selective_risk": 0.009,
+              "wrong": 6
+            },
+            "frontier": [
+              [
+                1.0,
+                0.009
+              ]
+            ],
+            "risk_diff_PIG+bam_minus_allSJ3_holding_95ci": [
+              -0.009,
+              0.002
+            ]
+          },
+          "known_fragment": {
+            "false_novel": 0,
+            "genuine_novel": 0
+          },
+          "n": 700
+        }
+      },
+      "sr_1000000": {
+        "ISM": {
+          "PIG": {
+            "FP": 0,
+            "TP": 0,
+            "auprc": 0.922,
+            "coverage": 0.0,
+            "prec": null,
+            "rec": 0.0,
+            "selective_risk": null
+          },
+          "PIG+bam": {
+            "FP": 0,
+            "TP": 0,
+            "auprc": 0.918,
+            "coverage": 0.0,
+            "prec": null,
+            "rec": 0.0,
+            "selective_risk": null
+          },
+          "SQ3ml": {
+            "FP": 11,
+            "TP": 76,
+            "auprc": 0.896,
+            "coverage": 1.0,
+            "prec": 0.874,
+            "rec": 0.494,
+            "selective_risk": 0.533
+          },
+          "SQ3rules": {
+            "FP": 11,
+            "TP": 147,
+            "auprc": 0.93,
+            "coverage": 1.0,
+            "prec": 0.93,
+            "rec": 0.955,
+            "selective_risk": 0.108
+          },
+          "SQ3strict": {
+            "FP": 10,
+            "TP": 143,
+            "auprc": 0.934,
+            "coverage": 1.0,
+            "prec": 0.935,
+            "rec": 0.929,
+            "selective_risk": 0.126
+          },
+          "SRcount": {
+            "FP": 12,
+            "TP": 150,
+            "auprc": 0.943,
+            "coverage": 1.0,
+            "prec": 0.926,
+            "rec": 0.974,
+            "selective_risk": 0.096
+          },
+          "allSJ3": {
+            "FP": 12,
+            "TP": 150,
+            "auprc": 0.926,
+            "coverage": 1.0,
+            "prec": 0.926,
+            "rec": 0.974,
+            "selective_risk": 0.096
+          },
+          "genuine": 154,
+          "known_fragment": {
+            "false_novel": 11,
+            "genuine_novel": 153
+          },
+          "n": 167
+        },
+        "NIC+NNC": {
+          "PIG": {
+            "FP": 4,
+            "TP": 398,
+            "auprc": 0.987,
+            "coverage": 0.676,
+            "prec": 0.99,
+            "rec": 0.691,
+            "selective_risk": 0.015
+          },
+          "PIG+bam": {
+            "FP": 4,
+            "TP": 549,
+            "auprc": 0.988,
+            "coverage": 0.916,
+            "prec": 0.993,
+            "rec": 0.953,
+            "selective_risk": 0.014
+          },
+          "SQ3ml": {
+            "FP": 2,
+            "TP": 138,
+            "auprc": 0.936,
+            "coverage": 1.0,
+            "prec": 0.986,
+            "rec": 0.24,
+            "selective_risk": 0.629
+          },
+          "SQ3rules": {
+            "FP": 47,
+            "TP": 503,
+            "auprc": 0.903,
+            "coverage": 1.0,
+            "prec": 0.915,
+            "rec": 0.873,
+            "selective_risk": 0.171
+          },
+          "SQ3strict": {
+            "FP": 4,
+            "TP": 470,
+            "auprc": 0.961,
+            "coverage": 1.0,
+            "prec": 0.992,
+            "rec": 0.816,
+            "selective_risk": 0.157
+          },
+          "SRcount": {
+            "FP": 5,
+            "TP": 540,
+            "auprc": 0.979,
+            "coverage": 1.0,
+            "prec": 0.991,
+            "rec": 0.938,
+            "selective_risk": 0.059
+          },
+          "allSJ3": {
+            "FP": 5,
+            "TP": 540,
+            "auprc": 0.98,
+            "coverage": 1.0,
+            "prec": 0.991,
+            "rec": 0.938,
+            "selective_risk": 0.059
+          },
+          "auprc_diff_95ci": {
+            "PIG+bam_minus_SRcount": [
+              0.001,
+              0.017
+            ],
+            "PIG+bam_minus_allSJ3": [
+              0.0,
+              0.016
+            ]
+          },
+          "genuine": 576,
+          "holding": {
+            "PIG+bam": {
+              "coverage": 0.916,
+              "decided": 641,
+              "selective_risk": 0.014,
+              "wrong": 9
+            },
+            "allSJ3_holding": {
+              "coverage": 0.779,
+              "decided": 545,
+              "selective_risk": 0.009,
+              "wrong": 5
+            },
+            "best_thresholds_on_truth_at_the_share_of_PIG+bam": {
+              "accept_ge": 1.0,
+              "coverage": 1.0,
+              "decided": 700,
+              "reject_le": 0.0,
+              "selective_risk": 0.056,
+              "wrong": 39
+            },
+            "frontier": [
+              [
+                0.097,
+                0.0
+              ],
+              [
+                0.263,
+                0.005
+              ],
+              [
+                0.781,
+                0.009
+              ],
+              [
+                1.0,
+                0.056
+              ]
+            ],
+            "risk_diff_PIG+bam_minus_allSJ3_holding_95ci": [
+              -0.004,
+              0.014
+            ]
+          },
+          "known_fragment": {
+            "false_novel": 0,
+            "genuine_novel": 0
+          },
+          "n": 700
+        }
+      },
+      "sr_250000": {
+        "ISM": {
+          "PIG": {
+            "FP": 0,
+            "TP": 0,
+            "auprc": 0.922,
+            "coverage": 0.0,
+            "prec": null,
+            "rec": 0.0,
+            "selective_risk": null
+          },
+          "PIG+bam": {
+            "FP": 0,
+            "TP": 0,
+            "auprc": 0.918,
+            "coverage": 0.0,
+            "prec": null,
+            "rec": 0.0,
+            "selective_risk": null
+          },
+          "SQ3ml": {
+            "FP": 11,
+            "TP": 76,
+            "auprc": 0.898,
+            "coverage": 1.0,
+            "prec": 0.874,
+            "rec": 0.494,
+            "selective_risk": 0.533
+          },
+          "SQ3rules": {
+            "FP": 11,
+            "TP": 147,
+            "auprc": 0.93,
+            "coverage": 1.0,
+            "prec": 0.93,
+            "rec": 0.955,
+            "selective_risk": 0.108
+          },
+          "SQ3strict": {
+            "FP": 10,
+            "TP": 141,
+            "auprc": 0.933,
+            "coverage": 1.0,
+            "prec": 0.934,
+            "rec": 0.916,
+            "selective_risk": 0.138
+          },
+          "SRcount": {
+            "FP": 12,
+            "TP": 148,
+            "auprc": 0.938,
+            "coverage": 1.0,
+            "prec": 0.925,
+            "rec": 0.961,
+            "selective_risk": 0.108
+          },
+          "allSJ3": {
+            "FP": 12,
+            "TP": 148,
+            "auprc": 0.925,
+            "coverage": 1.0,
+            "prec": 0.925,
+            "rec": 0.961,
+            "selective_risk": 0.108
+          },
+          "genuine": 154,
+          "known_fragment": {
+            "false_novel": 11,
+            "genuine_novel": 153
+          },
+          "n": 167
+        },
+        "NIC+NNC": {
+          "PIG": {
+            "FP": 4,
+            "TP": 387,
+            "auprc": 0.984,
+            "coverage": 0.66,
+            "prec": 0.99,
+            "rec": 0.672,
+            "selective_risk": 0.015
+          },
+          "PIG+bam": {
+            "FP": 4,
+            "TP": 543,
+            "auprc": 0.987,
+            "coverage": 0.906,
+            "prec": 0.993,
+            "rec": 0.943,
+            "selective_risk": 0.016
+          },
+          "SQ3ml": {
+            "FP": 2,
+            "TP": 137,
+            "auprc": 0.912,
+            "coverage": 1.0,
+            "prec": 0.986,
+            "rec": 0.238,
+            "selective_risk": 0.63
+          },
+          "SQ3rules": {
+            "FP": 47,
+            "TP": 502,
+            "auprc": 0.903,
+            "coverage": 1.0,
+            "prec": 0.914,
+            "rec": 0.872,
+            "selective_risk": 0.173
+          },
+          "SQ3strict": {
+            "FP": 4,
+            "TP": 454,
+            "auprc": 0.956,
+            "coverage": 1.0,
+            "prec": 0.991,
+            "rec": 0.788,
+            "selective_risk": 0.18
+          },
+          "SRcount": {
+            "FP": 5,
+            "TP": 523,
+            "auprc": 0.978,
+            "coverage": 1.0,
+            "prec": 0.991,
+            "rec": 0.908,
+            "selective_risk": 0.083
+          },
+          "allSJ3": {
+            "FP": 5,
+            "TP": 523,
+            "auprc": 0.975,
+            "coverage": 1.0,
+            "prec": 0.991,
+            "rec": 0.908,
+            "selective_risk": 0.083
+          },
+          "auprc_diff_95ci": {
+            "PIG+bam_minus_SRcount": [
+              0.002,
+              0.017
+            ],
+            "PIG+bam_minus_allSJ3": [
+              0.004,
+              0.021
+            ]
+          },
+          "genuine": 576,
+          "holding": {
+            "PIG+bam": {
+              "coverage": 0.906,
+              "decided": 634,
+              "selective_risk": 0.016,
+              "wrong": 10
+            },
+            "allSJ3_holding": {
+              "coverage": 0.754,
+              "decided": 528,
+              "selective_risk": 0.009,
+              "wrong": 5
+            },
+            "best_thresholds_on_truth_at_the_share_of_PIG+bam": {
+              "accept_ge": 1.0,
+              "coverage": 1.0,
+              "decided": 700,
+              "reject_le": 0.0,
+              "selective_risk": 0.067,
+              "wrong": 47
+            },
+            "frontier": [
+              [
+                0.099,
+                0.0
+              ],
+              [
+                0.277,
+                0.005
+              ],
+              [
+                0.77,
+                0.009
+              ],
+              [
+                1.0,
+                0.067
+              ]
+            ],
+            "risk_diff_PIG+bam_minus_allSJ3_holding_95ci": [
+              -0.002,
+              0.016
+            ]
+          },
+          "known_fragment": {
+            "false_novel": 0,
+            "genuine_novel": 0
+          },
+          "n": 700
+        }
+      },
+      "sr_4000000": {
+        "ISM": {
+          "PIG": {
+            "FP": 0,
+            "TP": 0,
+            "auprc": 0.922,
+            "coverage": 0.0,
+            "prec": null,
+            "rec": 0.0,
+            "selective_risk": null
+          },
+          "PIG+bam": {
+            "FP": 0,
+            "TP": 0,
+            "auprc": 0.918,
+            "coverage": 0.0,
+            "prec": null,
+            "rec": 0.0,
+            "selective_risk": null
+          },
+          "SQ3ml": {
+            "FP": 10,
+            "TP": 77,
+            "auprc": 0.904,
+            "coverage": 1.0,
+            "prec": 0.885,
+            "rec": 0.5,
+            "selective_risk": 0.521
+          },
+          "SQ3rules": {
+            "FP": 11,
+            "TP": 147,
+            "auprc": 0.93,
+            "coverage": 1.0,
+            "prec": 0.93,
+            "rec": 0.955,
+            "selective_risk": 0.108
+          },
+          "SQ3strict": {
+            "FP": 10,
+            "TP": 143,
+            "auprc": 0.934,
+            "coverage": 1.0,
+            "prec": 0.935,
+            "rec": 0.929,
+            "selective_risk": 0.126
+          },
+          "SRcount": {
+            "FP": 12,
+            "TP": 150,
+            "auprc": 0.939,
+            "coverage": 1.0,
+            "prec": 0.926,
+            "rec": 0.974,
+            "selective_risk": 0.096
+          },
+          "allSJ3": {
+            "FP": 12,
+            "TP": 150,
+            "auprc": 0.926,
+            "coverage": 1.0,
+            "prec": 0.926,
+            "rec": 0.974,
+            "selective_risk": 0.096
+          },
+          "genuine": 154,
+          "known_fragment": {
+            "false_novel": 11,
+            "genuine_novel": 153
+          },
+          "n": 167
+        },
+        "NIC+NNC": {
+          "PIG": {
+            "FP": 4,
+            "TP": 397,
+            "auprc": 0.987,
+            "coverage": 0.676,
+            "prec": 0.99,
+            "rec": 0.689,
+            "selective_risk": 0.017
+          },
+          "PIG+bam": {
+            "FP": 4,
+            "TP": 547,
+            "auprc": 0.988,
+            "coverage": 0.914,
+            "prec": 0.993,
+            "rec": 0.95,
+            "selective_risk": 0.016
+          },
+          "SQ3ml": {
+            "FP": 2,
+            "TP": 138,
+            "auprc": 0.921,
+            "coverage": 1.0,
+            "prec": 0.986,
+            "rec": 0.24,
+            "selective_risk": 0.629
+          },
+          "SQ3rules": {
+            "FP": 47,
+            "TP": 503,
+            "auprc": 0.903,
+            "coverage": 1.0,
+            "prec": 0.915,
+            "rec": 0.873,
+            "selective_risk": 0.171
+          },
+          "SQ3strict": {
+            "FP": 4,
+            "TP": 470,
+            "auprc": 0.961,
+            "coverage": 1.0,
+            "prec": 0.992,
+            "rec": 0.816,
+            "selective_risk": 0.157
+          },
+          "SRcount": {
+            "FP": 5,
+            "TP": 539,
+            "auprc": 0.978,
+            "coverage": 1.0,
+            "prec": 0.991,
+            "rec": 0.936,
+            "selective_risk": 0.06
+          },
+          "allSJ3": {
+            "FP": 5,
+            "TP": 539,
+            "auprc": 0.98,
+            "coverage": 1.0,
+            "prec": 0.991,
+            "rec": 0.936,
+            "selective_risk": 0.06
+          },
+          "auprc_diff_95ci": {
+            "PIG+bam_minus_SRcount": [
+              0.001,
+              0.02
+            ],
+            "PIG+bam_minus_allSJ3": [
+              0.0,
+              0.016
+            ]
+          },
+          "genuine": 576,
+          "holding": {
+            "PIG+bam": {
+              "coverage": 0.914,
+              "decided": 640,
+              "selective_risk": 0.016,
+              "wrong": 10
+            },
+            "allSJ3_holding": {
+              "coverage": 0.777,
+              "decided": 544,
+              "selective_risk": 0.009,
+              "wrong": 5
+            },
+            "best_thresholds_on_truth_at_the_share_of_PIG+bam": {
+              "accept_ge": 1.0,
+              "coverage": 1.0,
+              "decided": 700,
+              "reject_le": 0.0,
+              "selective_risk": 0.057,
+              "wrong": 40
+            },
+            "frontier": [
+              [
+                0.037,
+                0.0
+              ],
+              [
+                0.36,
+                0.008
+              ],
+              [
+                0.78,
+                0.009
+              ],
+              [
+                1.0,
+                0.057
+              ]
+            ],
+            "risk_diff_PIG+bam_minus_allSJ3_holding_95ci": [
+              -0.002,
+              0.016
+            ]
+          },
+          "known_fragment": {
+            "false_novel": 0,
+            "genuine_novel": 0
+          },
+          "n": 700
+        }
       }
     },
     "holding_rules": {
@@ -326,6 +1240,17 @@
         "rec": 0.893,
         "selective_risk": 0.107,
         "spec": 0.893
+      },
+      "SRcount": {
+        "FP": 18,
+        "TP": 730,
+        "auprc": 0.976,
+        "coverage": 1.0,
+        "f1": 0.988,
+        "prec": 0.976,
+        "rec": 1.0,
+        "selective_risk": 0.021,
+        "spec": 0.871
       },
       "allSJ3": {
         "FP": 18,
@@ -716,6 +1641,244 @@
         },
         "isoforms_without_a_count": 0,
         "n": 870,
+        "nic_nnc": {
+          "PIG+bam": {
+            "coverage": 0.786,
+            "decided": 550,
+            "selective_risk": 0.007,
+            "wrong": 4
+          },
+          "auprc": {
+            "PIG+bam": 0.984,
+            "SQ3rules": 0.902,
+            "caller_count": 0.961,
+            "whole_chain": 0.987
+          },
+          "auprc_diff_95ci": {
+            "PIG+bam_minus_caller_count": [
+              0.003,
+              0.045
+            ]
+          },
+          "caller_count": {
+            "at_or_above": {
+              "FP": 17,
+              "TP": 535,
+              "coverage": 0.789,
+              "prec": 0.969,
+              "rec": 0.929,
+              "risk_diff_PIG+bam_minus_this_95ci": [
+                -0.038,
+                -0.011
+              ],
+              "selective_risk": 0.031,
+              "threshold": 55.0
+            },
+            "below": {
+              "FP": 17,
+              "TP": 532,
+              "coverage": 0.784,
+              "prec": 0.969,
+              "rec": 0.924,
+              "risk_diff_PIG+bam_minus_this_95ci": [
+                -0.038,
+                -0.011
+              ],
+              "selective_risk": 0.031,
+              "threshold": 56.0
+            },
+            "best_thresholds_on_truth_at_the_share_of_PIG+bam": {
+              "accept_ge": 63.0,
+              "coverage": 0.786,
+              "decided": 550,
+              "reject_le": 13.0,
+              "risk_diff_PIG+bam_minus_this_95ci": [
+                -0.029,
+                -0.004
+              ],
+              "selective_risk": 0.024,
+              "wrong": 13
+            },
+            "frontier": [
+              [
+                0.133,
+                0.0
+              ],
+              [
+                0.143,
+                0.01
+              ],
+              [
+                0.166,
+                0.017
+              ],
+              [
+                0.203,
+                0.021
+              ],
+              [
+                0.786,
+                0.024
+              ],
+              [
+                0.831,
+                0.024
+              ],
+              [
+                0.863,
+                0.025
+              ],
+              [
+                0.873,
+                0.026
+              ],
+              [
+                0.906,
+                0.027
+              ],
+              [
+                0.916,
+                0.028
+              ],
+              [
+                0.927,
+                0.029
+              ],
+              [
+                0.94,
+                0.03
+              ],
+              [
+                0.95,
+                0.032
+              ],
+              [
+                0.961,
+                0.033
+              ],
+              [
+                0.969,
+                0.034
+              ],
+              [
+                0.97,
+                0.035
+              ],
+              [
+                0.976,
+                0.037
+              ],
+              [
+                0.984,
+                0.038
+              ],
+              [
+                0.989,
+                0.039
+              ],
+              [
+                0.991,
+                0.042
+              ],
+              [
+                0.996,
+                0.043
+              ],
+              [
+                1.0,
+                0.044
+              ]
+            ]
+          },
+          "genuine": 576,
+          "n": 700,
+          "whole_chain": {
+            "at_or_above": {
+              "FP": 9,
+              "TP": 544,
+              "coverage": 0.79,
+              "prec": 0.984,
+              "rec": 0.944,
+              "risk_diff_PIG+bam_minus_this_95ci": [
+                -0.018,
+                -0.0
+              ],
+              "selective_risk": 0.016,
+              "threshold": 22
+            },
+            "below": {
+              "FP": 9,
+              "TP": 538,
+              "coverage": 0.781,
+              "prec": 0.984,
+              "rec": 0.934,
+              "risk_diff_PIG+bam_minus_this_95ci": [
+                -0.019,
+                -0.0
+              ],
+              "selective_risk": 0.016,
+              "threshold": 23
+            },
+            "best_thresholds_on_truth_at_the_share_of_PIG+bam": {
+              "accept_ge": 31,
+              "coverage": 0.844,
+              "decided": 591,
+              "reject_le": 7,
+              "risk_diff_PIG+bam_minus_this_95ci": [
+                -0.008,
+                0.004
+              ],
+              "selective_risk": 0.008,
+              "wrong": 5
+            },
+            "frontier": [
+              [
+                0.223,
+                0.0
+              ],
+              [
+                0.249,
+                0.006
+              ],
+              [
+                0.409,
+                0.007
+              ],
+              [
+                0.767,
+                0.007
+              ],
+              [
+                0.844,
+                0.008
+              ],
+              [
+                0.874,
+                0.01
+              ],
+              [
+                0.904,
+                0.011
+              ],
+              [
+                0.953,
+                0.013
+              ],
+              [
+                0.966,
+                0.015
+              ],
+              [
+                0.993,
+                0.016
+              ],
+              [
+                1.0,
+                0.017
+              ]
+            ]
+          }
+        },
         "same_threshold_3": {
           "false_passed_by_caller_count": 140,
           "false_passed_by_whole_chain": 41,
@@ -982,6 +2145,144 @@
         },
         "isoforms_without_a_count": 0,
         "n": 618,
+        "nic_nnc": {
+          "PIG+bam": {
+            "coverage": 0.948,
+            "decided": 434,
+            "selective_risk": 0.009,
+            "wrong": 4
+          },
+          "auprc": {
+            "PIG+bam": 0.99,
+            "SQ3rules": 0.98,
+            "caller_count": 0.995,
+            "whole_chain": 0.988
+          },
+          "auprc_diff_95ci": {
+            "PIG+bam_minus_caller_count": [
+              -0.011,
+              0.001
+            ]
+          },
+          "caller_count": {
+            "at_or_above": {
+              "FP": 5,
+              "TP": 429,
+              "coverage": 0.948,
+              "prec": 0.988,
+              "rec": 0.955,
+              "risk_diff_PIG+bam_minus_this_95ci": [
+                -0.01,
+                0.005
+              ],
+              "selective_risk": 0.012,
+              "threshold": 41.0
+            },
+            "below": {
+              "FP": 5,
+              "TP": 428,
+              "coverage": 0.945,
+              "prec": 0.988,
+              "rec": 0.953,
+              "risk_diff_PIG+bam_minus_this_95ci": [
+                -0.01,
+                0.005
+              ],
+              "selective_risk": 0.012,
+              "threshold": 42.0
+            },
+            "best_thresholds_on_truth_at_the_share_of_PIG+bam": {
+              "accept_ge": 5.0,
+              "coverage": 1.0,
+              "decided": 458,
+              "reject_le": 4.0,
+              "risk_diff_PIG+bam_minus_this_95ci": [
+                -0.009,
+                0.005
+              ],
+              "selective_risk": 0.011,
+              "wrong": 5
+            },
+            "frontier": [
+              [
+                0.308,
+                0.0
+              ],
+              [
+                0.509,
+                0.004
+              ],
+              [
+                0.648,
+                0.007
+              ],
+              [
+                0.806,
+                0.008
+              ],
+              [
+                0.943,
+                0.009
+              ],
+              [
+                1.0,
+                0.011
+              ]
+            ]
+          },
+          "genuine": 449,
+          "n": 458,
+          "whole_chain": {
+            "at_or_above": {
+              "FP": 3,
+              "TP": 431,
+              "coverage": 0.948,
+              "prec": 0.993,
+              "rec": 0.96,
+              "risk_diff_PIG+bam_minus_this_95ci": [
+                -0.0,
+                0.007
+              ],
+              "selective_risk": 0.007,
+              "threshold": 19
+            },
+            "below": {
+              "FP": 3,
+              "TP": 427,
+              "coverage": 0.939,
+              "prec": 0.993,
+              "rec": 0.951,
+              "risk_diff_PIG+bam_minus_this_95ci": [
+                -0.0,
+                0.007
+              ],
+              "selective_risk": 0.007,
+              "threshold": 20
+            },
+            "best_thresholds_on_truth_at_the_share_of_PIG+bam": {
+              "accept_ge": 11,
+              "coverage": 1.0,
+              "decided": 458,
+              "reject_le": 5,
+              "risk_diff_PIG+bam_minus_this_95ci": [
+                0.0,
+                0.008
+              ],
+              "selective_risk": 0.007,
+              "wrong": 3
+            },
+            "frontier": [
+              [
+                0.098,
+                0.0
+              ],
+              [
+                1.0,
+                0.007
+              ]
+            ]
+          }
+        },
         "same_threshold_3": {
           "false_passed_by_caller_count": 10,
           "false_passed_by_whole_chain": 8,
@@ -1053,6 +2354,17 @@
         "selective_risk": 0.151,
         "spec": 0.9
       },
+      "SRcount": {
+        "FP": 17,
+        "TP": 690,
+        "auprc": 0.965,
+        "coverage": 1.0,
+        "f1": 0.96,
+        "prec": 0.976,
+        "rec": 0.945,
+        "selective_risk": 0.066,
+        "spec": 0.879
+      },
       "allSJ3": {
         "FP": 17,
         "TP": 690,
@@ -1121,6 +2433,17 @@
         "selective_risk": 0.171,
         "spec": 0.9
       },
+      "SRcount": {
+        "FP": 17,
+        "TP": 671,
+        "auprc": 0.962,
+        "coverage": 1.0,
+        "f1": 0.946,
+        "prec": 0.975,
+        "rec": 0.919,
+        "selective_risk": 0.087,
+        "spec": 0.879
+      },
       "allSJ3": {
         "FP": 17,
         "TP": 671,
@@ -1188,6 +2511,17 @@
         "rec": 0.84,
         "selective_risk": 0.151,
         "spec": 0.9
+      },
+      "SRcount": {
+        "FP": 17,
+        "TP": 689,
+        "auprc": 0.963,
+        "coverage": 1.0,
+        "f1": 0.96,
+        "prec": 0.976,
+        "rec": 0.944,
+        "selective_risk": 0.067,
+        "spec": 0.879
       },
       "allSJ3": {
         "FP": 17,

@@ -33,6 +33,31 @@ coverage column here, so it is the perc_A + RTS rules.
   precision from 0.982 to 0.991 and holds 29 % of the genuine isoforms for review; what it adds
   there is the per-isoform evidence, the reference-bias check and the verdict trail.
 
+## ISMs and NIC+NNC apart
+
+The rows above pool incomplete splice matches (ISM) with NIC and NNC isoforms. PanIsoGuard makes
+no novel call on an ISM, so where a caller reports many of them the pooled precision mostly
+measures that. Envelope field `by_category` of each caller (no short reads).
+
+| caller | ISM: n (genuine), P as is | ISM as `KNOWN_FRAGMENT`, genuine / false | NIC+NNC: n (genuine), P as is | SQANTI3 rules, P / R | PanIsoGuard + BAM, P / R |
+|---|---:|---:|---:|---:|---:|
+| FLAIR | 167 (154), 0.922 | 153 / 11 | 700 (576), 0.823 | 0.914 / 0.868 | 0.993 / 0.948 |
+| IsoQuant | 160 (158), 0.988 | 157 / 2 | 458 (449), 0.980 | 0.980 / 0.864 | 0.991 / 0.958 |
+| Bambu NDR 0.5 | 0 | | 548 (409), 0.746 | 0.740 / 0.875 | 0.764 / 0.951 |
+| ESPRESSO | 18 (10), 0.556 | 10 / 8 | 553 (545), 0.986 | 0.985 / 0.866 | 0.987 / 0.956 |
+| TALON, filtered | 1,022 (184), 0.180 | 182 / 834 | 734 (512), 0.698 | 0.706 / 0.877 | 0.716 / 0.965 |
+
+- On TALON the gain is the ISMs. 1,022 of its 1,760 novel isoforms are ISMs at precision 0.18;
+  leaving them out alone moves precision from 0.396 to 0.698, and PanIsoGuard on the NIC+NNC
+  isoforms takes it to 0.716. Of the +0.32 in the table above, +0.30 is not calling an ISM novel.
+- On FLAIR the gain is on NIC+NNC: 0.823 to 0.993 at recall 0.948, where SQANTI3's rules reach
+  0.914 at 0.868. On IsoQuant, ESPRESSO and Bambu it is +0.011, +0.001 and +0.018.
+- `KNOWN_FRAGMENT` does not tell a genuine ISM from a false one (FLAIR 153 / 11, TALON 182 / 834):
+  reads that carry a fragment whole show it is a piece of a known transcript, not that it is an
+  isoform of its own. `adjudicate --write-kept` keeps `known_fragment` by default; on TALON's
+  output that keeps 834 false fragments. Give `--keep-verdicts` without it when the caller
+  reports many ISMs.
+
 ## The caller's own knob
 
 Recall here is relative to the genuine novel chains of the permissive setting (Bambu NDR 0.5:

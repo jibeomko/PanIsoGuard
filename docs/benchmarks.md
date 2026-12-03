@@ -101,8 +101,17 @@ Full tables, bootstrap confidence intervals and caveats are in
   excess of the reads' own indel rate ([benchmark/sqanti_sim_ont](../benchmark/sqanti_sim_ont)).
 - On the other callers' output (IsoQuant, Bambu, ESPRESSO, TALON, same alignment, no short
   reads) it raises precision every time, by 0.01-0.02 where the caller is already strict and by
-  0.32 on TALON, where SQANTI3's rules filter adds nothing; it is not a substitute for a caller's
-  own read-count filter but stacks on it ([benchmark/caller_filters](../benchmark/caller_filters)).
+  0.32 on TALON, where SQANTI3's rules filter adds nothing; +0.30 of that is not calling TALON's
+  1,022 incomplete splice matches novel (on its NIC and NNC isoforms, 0.698 to 0.716). It is not
+  a substitute for a caller's own read-count filter but stacks on it
+  ([benchmark/caller_filters](../benchmark/caller_filters#isms-and-nicnnc-apart)).
+- Incomplete splice matches and NIC/NNC isoforms ask different questions. On FLAIR's 700 NIC and
+  NNC isoforms it keeps 549 of 576 genuine and 4 of 124 false at 1 M pairs (recall 0.95); the
+  recall the overall table does not reach is mostly the 154 genuine incomplete splice matches,
+  which are known fragments, not novel calls. Reads that carry a fragment whole do not tell a
+  genuine one from a false one, so `--write-kept`, which keeps `known_fragment` by default, keeps
+  834 false fragments on TALON's output; leave it out of `--keep-verdicts` for such callers
+  ([benchmark/sqanti3_filter_h2h](../benchmark/sqanti3_filter_h2h#ism-and-nicnnc-apart)).
 - It decides fewer isoforms and is wrong less often on those it decides: at 1 M pairs with
   the BAM it gives a decisive class to 74 % of the isoforms and 1.4 % of those are wrong;
   the one-line rule decides all of them and 6.6 % are wrong. Most of that gap is the holding

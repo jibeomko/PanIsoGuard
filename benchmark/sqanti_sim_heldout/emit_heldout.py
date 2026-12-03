@@ -8,7 +8,7 @@ Usage: emit_heldout.py CHROM=ROOT [CHROM=ROOT ...] --emit-metrics out.json     (
 import datetime, json, os, random, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "sqanti3_filter_h2h"))
 from score_h2h import build_labels, load, metrics
-from emit_metrics import risk_coverage, methods_for
+from emit_metrics import by_category, risk_coverage, methods_for
 
 SETTINGS = ["none", "sr_1000000"]
 
@@ -32,7 +32,10 @@ def one(root):
                          **risk_coverage(specs[n][0], specs[n][1], pred, ids, label)}
         ref = "SQ3rules" if s == "none" else "allSJ3"; cis = {n: ci(preds[n], preds[ref]) for n in ("PIG", "PIG+bam")}
         if s == "none": out["bootstrap_auprc_diff_vs_SQ3rules_95ci_no_short_reads"] = cis
-        else: out["bootstrap_auprc_diff_vs_allSJ3_95ci"][s] = cis
+        else:
+            out["bootstrap_auprc_diff_vs_allSJ3_95ci"][s] = cis
+            out.setdefault("bootstrap_auprc_diff_vs_SRcount_95ci", {})[s] = {n: ci(preds[n], preds["SRcount"]) for n in ("PIG", "PIG+bam")}
+        out.setdefault("by_category", {})[s] = by_category(specs, preds, None if s == "none" else cls, ids, label, cat)
         print(os.path.basename(root), s, {n: out[s][n]["auprc"] for n in preds}, cis, file=sys.stderr)
     prov = {}
     for line in open(f"{h2h}/none/pig.provenance.log"):

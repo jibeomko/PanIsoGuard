@@ -19,7 +19,7 @@ whole-chain read carries every intron of the chain at exact coordinates in one a
 import argparse, csv, datetime, json, os, random, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from score_h2h import at_share, band, build_labels, hold_frontier, load, metrics, pig_decisions, point, risk  # noqa: E402
+from score_h2h import GROUPS, at_share, band, build_labels, hold_frontier, load, metrics, pig_decisions, point, risk  # noqa: E402
 
 THRESHOLDS = (3, 5, 10, 20)
 
@@ -102,6 +102,13 @@ def one(work, spec, resamples_of):
         return [round(d[int(0.025 * len(d))], 3), round(d[int(0.975 * len(d)) - 1], 3)]
     res["bootstrap_auprc_diff_95ci"] = {"PIG+bam_minus_caller_count": ci("PIG+bam", "caller_count"), "whole_chain_minus_caller_count": ci("whole_chain", "caller_count"),
                                         "caller_count_minus_SQ3rules": ci("caller_count", "SQ3rules")}
+    # the NIC and NNC isoforms alone, where PanIsoGuard tests a novel junction (an ISM is a known fragment, not a decision)
+    g = sorted(t for t in ids if cat[t] in GROUPS[1][1]); rs = resamples_of(g); pg = {t: v for t, v in pig_dec.items() if cat[t] in GROUPS[1][1]}
+    d = sorted(metrics(preds["PIG+bam"], r, label)["auprc"] - metrics(preds["caller_count"], r, label)["auprc"] for r in rs)
+    res["nic_nnc"] = {"n": len(g), "genuine": sum(label[t] == "genuine_novel" for t in g), "PIG+bam": point(pg, g, label),
+                      "auprc": {k: round(metrics(preds[k], g, label)["auprc"], 3) for k in ("caller_count", "whole_chain", "SQ3rules", "PIG+bam")},
+                      "auprc_diff_95ci": {"PIG+bam_minus_caller_count": [round(d[int(0.025 * len(d))], 3), round(d[int(0.975 * len(d)) - 1], 3)]},
+                      "caller_count": holding(c, pg, g, label, rs), "whole_chain": holding(w, pg, g, label, rs)}
     return res
 
 

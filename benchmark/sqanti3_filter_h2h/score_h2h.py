@@ -13,6 +13,7 @@ Methods are NAME=KIND:PATH, KIND one of
   ml      SQANTI3 *_ML_classification.txt            positive = filter_result == Isoform, score = POS_MLprob
   mincov  SQANTI3 classification run with -c         positive = min_cov >= 3 (every junction has >= 3 unique
                                                      SR reads, the same gate as sj_min_uniq_reads)
+  srcount SQANTI3 classification run with -c         the same call, ranked by min_cov itself
 
 Usage: score_h2h.py <flair.isoforms.gtf> <truth.tsv> <sqanti_classification.txt> NAME=KIND:PATH ...
 """
@@ -27,6 +28,9 @@ RANK = {"NOVEL_CONFIRMED": 1.0, "NOVEL_PROBABLE": 0.75, "UNRESOLVED": 0.5, "UNCO
 # share of isoforms decided, selective risk the share of decisions that are wrong.
 POSITIVE = {"NOVEL_CONFIRMED", "NOVEL_PROBABLE", "REFERENCE_BIAS"}
 DECISIVE = POSITIVE | {"ARTIFACT"}
+# SQANTI3 categories scored apart: an ISM is a known fragment when reads carry it whole (not a decision); a NIC or NNC
+# isoform has a novel junction or a novel combination of known ones
+GROUPS = (("ISM", {"incomplete-splice_match"}), ("NIC+NNC", {"novel_in_catalog", "novel_not_in_catalog"}))
 
 
 def table(path):
@@ -74,10 +78,10 @@ def load(kind, path):
             pos = r['filter_result'] == 'Isoform'
             ml = kind == 'ml' and r['POS_MLprob'] != 'NA'  # NA only on mono-exonic (unlabelled)
             out[r['isoform']] = (pos, float(r['POS_MLprob']) if ml else float(pos))
-    elif kind == 'mincov':
+    elif kind in ('mincov', 'srcount'):
         for r in table(path):
-            pos = r['min_cov'] not in ('NA', '') and float(r['min_cov']) >= 3
-            out[r['isoform']] = (pos, float(pos))
+            c = float(r['min_cov']) if r['min_cov'] not in ('NA', '') else 0.0
+            out[r['isoform']] = (c >= 3, c if kind == 'srcount' else float(c >= 3))
     else:
         sys.exit(f"unknown kind {kind}")
     return out

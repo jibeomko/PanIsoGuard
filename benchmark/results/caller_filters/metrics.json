@@ -1,7 +1,7 @@
 {
   "command": "benchmark/caller_filters/run.sh; score_filters.py --work ... --pig-dir ... --caller ... --family ... --emit-metrics",
   "data_provenance": "chr22 SQANTI-SIM truth set (benchmark/sqanti_sim) called by FLAIR, IsoQuant, Bambu (NDR 0.5), ESPRESSO and TALON (filtered) on one alignment (benchmark/multicaller); SQANTI3 6.0.1 per caller; PanIsoGuard runs of benchmark/chain_support (ruleset 0.0.5); Bambu NDR 0.3/0.2/0.1 and TALON before talon_filter_transcripts re-run for the caller-knob comparison. Public/simulated.",
-  "generated_utc": "2026-11-18T14:37:05Z",
+  "generated_utc": "2026-12-03T12:57:31Z",
   "metrics": {
     "caller_own_knob": {
       "bambu": {
@@ -127,6 +127,36 @@
     },
     "post_caller_filters": {
       "bambu": {
+        "by_category": {
+          "NIC+NNC": {
+            "known_fragment": {
+              "false_novel": 0,
+              "genuine_novel": 0
+            },
+            "n": 548,
+            "n_genuine": 409,
+            "none": {
+              "FP": 139,
+              "TP": 409,
+              "prec": 0.746,
+              "rec": 1.0
+            },
+            "panisoguard_bam": {
+              "FP": 120,
+              "TP": 389,
+              "coverage": 0.929,
+              "prec": 0.764,
+              "rec": 0.951,
+              "selective_risk": 0.236
+            },
+            "sqanti3_rules": {
+              "FP": 126,
+              "TP": 358,
+              "prec": 0.74,
+              "rec": 0.875
+            }
+          }
+        },
         "n_genuine": 409,
         "n_non_fsm": 552,
         "none": {
@@ -159,6 +189,64 @@
         }
       },
       "espresso": {
+        "by_category": {
+          "ISM": {
+            "known_fragment": {
+              "false_novel": 8,
+              "genuine_novel": 10
+            },
+            "n": 18,
+            "n_genuine": 10,
+            "none": {
+              "FP": 8,
+              "TP": 10,
+              "prec": 0.556,
+              "rec": 1.0
+            },
+            "panisoguard_bam": {
+              "FP": 0,
+              "TP": 0,
+              "coverage": 0.0,
+              "prec": null,
+              "rec": 0.0,
+              "selective_risk": null
+            },
+            "sqanti3_rules": {
+              "FP": 8,
+              "TP": 10,
+              "prec": 0.556,
+              "rec": 1.0
+            }
+          },
+          "NIC+NNC": {
+            "known_fragment": {
+              "false_novel": 0,
+              "genuine_novel": 0
+            },
+            "n": 553,
+            "n_genuine": 545,
+            "none": {
+              "FP": 8,
+              "TP": 545,
+              "prec": 0.986,
+              "rec": 1.0
+            },
+            "panisoguard_bam": {
+              "FP": 7,
+              "TP": 521,
+              "coverage": 0.955,
+              "prec": 0.987,
+              "rec": 0.956,
+              "selective_risk": 0.013
+            },
+            "sqanti3_rules": {
+              "FP": 7,
+              "TP": 472,
+              "prec": 0.985,
+              "rec": 0.866
+            }
+          }
+        },
         "n_genuine": 555,
         "n_non_fsm": 573,
         "none": {
@@ -191,6 +279,64 @@
         }
       },
       "flair": {
+        "by_category": {
+          "ISM": {
+            "known_fragment": {
+              "false_novel": 11,
+              "genuine_novel": 153
+            },
+            "n": 167,
+            "n_genuine": 154,
+            "none": {
+              "FP": 13,
+              "TP": 154,
+              "prec": 0.922,
+              "rec": 1.0
+            },
+            "panisoguard_bam": {
+              "FP": 0,
+              "TP": 0,
+              "coverage": 0.0,
+              "prec": null,
+              "rec": 0.0,
+              "selective_risk": null
+            },
+            "sqanti3_rules": {
+              "FP": 11,
+              "TP": 147,
+              "prec": 0.93,
+              "rec": 0.955
+            }
+          },
+          "NIC+NNC": {
+            "known_fragment": {
+              "false_novel": 0,
+              "genuine_novel": 0
+            },
+            "n": 700,
+            "n_genuine": 576,
+            "none": {
+              "FP": 124,
+              "TP": 576,
+              "prec": 0.823,
+              "rec": 1.0
+            },
+            "panisoguard_bam": {
+              "FP": 4,
+              "TP": 546,
+              "coverage": 0.786,
+              "prec": 0.993,
+              "rec": 0.948,
+              "selective_risk": 0.007
+            },
+            "sqanti3_rules": {
+              "FP": 47,
+              "TP": 500,
+              "prec": 0.914,
+              "rec": 0.868
+            }
+          }
+        },
         "n_genuine": 730,
         "n_non_fsm": 870,
         "none": {
@@ -223,6 +369,64 @@
         }
       },
       "isoquant": {
+        "by_category": {
+          "ISM": {
+            "known_fragment": {
+              "false_novel": 2,
+              "genuine_novel": 157
+            },
+            "n": 160,
+            "n_genuine": 158,
+            "none": {
+              "FP": 2,
+              "TP": 158,
+              "prec": 0.988,
+              "rec": 1.0
+            },
+            "panisoguard_bam": {
+              "FP": 0,
+              "TP": 0,
+              "coverage": 0.0,
+              "prec": null,
+              "rec": 0.0,
+              "selective_risk": null
+            },
+            "sqanti3_rules": {
+              "FP": 2,
+              "TP": 150,
+              "prec": 0.987,
+              "rec": 0.949
+            }
+          },
+          "NIC+NNC": {
+            "known_fragment": {
+              "false_novel": 0,
+              "genuine_novel": 0
+            },
+            "n": 458,
+            "n_genuine": 449,
+            "none": {
+              "FP": 9,
+              "TP": 449,
+              "prec": 0.98,
+              "rec": 1.0
+            },
+            "panisoguard_bam": {
+              "FP": 4,
+              "TP": 430,
+              "coverage": 0.948,
+              "prec": 0.991,
+              "rec": 0.958,
+              "selective_risk": 0.009
+            },
+            "sqanti3_rules": {
+              "FP": 8,
+              "TP": 388,
+              "prec": 0.98,
+              "rec": 0.864
+            }
+          }
+        },
         "n_genuine": 607,
         "n_non_fsm": 618,
         "none": {
@@ -255,6 +459,64 @@
         }
       },
       "talon": {
+        "by_category": {
+          "ISM": {
+            "known_fragment": {
+              "false_novel": 834,
+              "genuine_novel": 182
+            },
+            "n": 1022,
+            "n_genuine": 184,
+            "none": {
+              "FP": 838,
+              "TP": 184,
+              "prec": 0.18,
+              "rec": 1.0
+            },
+            "panisoguard_bam": {
+              "FP": 0,
+              "TP": 0,
+              "coverage": 0.0,
+              "prec": null,
+              "rec": 0.0,
+              "selective_risk": null
+            },
+            "sqanti3_rules": {
+              "FP": 725,
+              "TP": 175,
+              "prec": 0.194,
+              "rec": 0.951
+            }
+          },
+          "NIC+NNC": {
+            "known_fragment": {
+              "false_novel": 0,
+              "genuine_novel": 0
+            },
+            "n": 734,
+            "n_genuine": 512,
+            "none": {
+              "FP": 222,
+              "TP": 512,
+              "prec": 0.698,
+              "rec": 1.0
+            },
+            "panisoguard_bam": {
+              "FP": 196,
+              "TP": 494,
+              "coverage": 0.94,
+              "prec": 0.716,
+              "rec": 0.965,
+              "selective_risk": 0.284
+            },
+            "sqanti3_rules": {
+              "FP": 187,
+              "TP": 449,
+              "prec": 0.706,
+              "rec": 0.877
+            }
+          }
+        },
         "n_genuine": 697,
         "n_non_fsm": 1760,
         "none": {

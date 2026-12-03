@@ -28,6 +28,7 @@ Methods:
 | `SQ3strict` | `sqanti3_filter.py rules` with `min_cov ≥ 3` required |
 | `SQ3ml` | `sqanti3_filter.py ml`, defaults |
 | `allSJ3` | One line: keep an isoform iff every junction has ≥ 3 unique short reads (SQANTI3 `min_cov`) |
+| `SRcount` | the same call as `allSJ3`, ranked by `min_cov` itself instead of by the call |
 | caller's read count, `SQ3rules` with `FL ≥ k` | no short reads only: [below](#is-this-a-read-count-filter-no-short-reads) |
 | `PIG` / `PIG+bam` | `panisoguard adjudicate` (± `--bam`); positive = `NOVEL_CONFIRMED` / `NOVEL_PROBABLE`, ranked by class |
 
@@ -57,6 +58,10 @@ AUPRC difference vs `allSJ3`, bootstrap 95 % CI (2000 resamples):
 |---|---|---|---|---|
 | PIG | [-0.015, +0.005] | [-0.008, +0.014] | [-0.010, +0.011] | [-0.010, +0.011] |
 | PIG+bam | [-0.009, +0.011] | [-0.001, +0.020] | [-0.003, +0.017] | [-0.004, +0.017] |
+
+Against `min_cov` as a ranking (`SRcount`: 0.962, 0.965 and 0.963 at 250 k, 1 M and 4 M
+pairs), PIG+bam [-0.004, +0.027], [-0.004, +0.026] and [-0.003, +0.029]: a tie as well
+(block `bootstrap_auprc_diff_vs_SRcount_95ci`).
 
 With no short reads, vs `SQ3rules`: PIG [-0.105, -0.066] (worse), PIG+bam [+0.029, +0.061]
 (better, since the 0.0.7 whole-chain read support). Before 0.0.6 the BAM gain with short
@@ -161,6 +166,49 @@ row has one operating point. Envelope block `read_count_baseline`.
   0.950 at recall 0.885 on FLAIR. A user who wants one keep-or-discard list without short reads
   and tunes that threshold on their own data gets most of the precision. What PanIsoGuard adds
   to that is not accuracy: the evidence per junction, the held class, and the genome.
+
+## ISM and NIC+NNC apart
+
+The 870 isoforms are two populations with different questions: 167 incomplete splice matches
+(ISM; 154 genuine / 13 false) and 700 NIC+NNC (576 / 124), with 3 in other categories. An ISM
+has no junction or combination that is not already in a known transcript, so PanIsoGuard
+makes no novel call on it; with the BAM, an ISM that reads carry whole is `KNOWN_FRAGMENT`
+(153 of the genuine and 11 of the false ones), which is the base rate (precision 0.933 against
+0.922) and is not counted as a decision. 154 of the 730 genuine isoforms are ISMs: that is
+most of the recall the overall table does not reach. Envelope block `by_category` (every
+method, every setting; risk-coverage and the AUPRC intervals on NIC+NNC) and
+`read_count_baseline.<caller>.nic_nnc`.
+
+| NIC+NNC, n = 700 | precision | recall | AUPRC | decided | wrong among them |
+|---|---:|---:|---:|---:|---:|
+| none: SQ3rules | 0.914 | 0.868 | 0.902 | 100 % | 17.6 % |
+| none: caller's read count | | | 0.961 | | |
+| none: whole-chain reads | | | 0.987 | | |
+| none: PIG+bam | 0.993 | 0.948 | 0.984 | 78.6 % | 0.7 % |
+| 1 M: SQ3rules | 0.915 | 0.873 | 0.903 | 100 % | 17.1 % |
+| 1 M: allSJ3 | 0.991 | 0.938 | 0.980 | 100 % | 5.9 % |
+| 1 M: allSJ3, holding what it would reject | | | | 77.9 % | 0.9 % |
+| 1 M: SRcount | | | 0.979 | | |
+| 1 M: PIG+bam | 0.993 | 0.953 | 0.988 | 91.6 % | 1.4 % |
+
+- On the isoforms where a novel call is possible, recall is 0.95 at precision 0.993, with or
+  without short reads. Of the 27 genuine NIC+NNC isoforms not called at 1 M pairs, 5 are
+  `ARTIFACT` and 22 are held.
+- With short reads the verdict ranks at or above the short-read count: AUPRC difference
+  against `SRcount` [+0.001, +0.017] and against `allSJ3` [+0.000, +0.016] at 1 M pairs
+  (250 k: [+0.002, +0.017], [+0.004, +0.021]; 4 M: [+0.001, +0.020], [+0.000, +0.016]; oracle:
+  [-0.007, +0.007]). At an equal footing on holding it decides more (91.6 % against 77.9 %) at
+  a risk the bootstrap does not separate from the rule's ([-0.004, +0.014]). The held-out
+  chromosomes and the ONT set are in their own READMEs.
+- Without short reads, on FLAIR's NIC+NNC the verdict ranks above the caller's read count
+  ([+0.003, +0.045]; on all 870 the two tie) and level with the whole-chain count alone. At the
+  share the verdict decides, the caller's count with both thresholds chosen on the truth is
+  wrong 2.4 % of the time ([-0.029, -0.004]); the whole-chain count 0.8 % at 84.4 % decided
+  ([-0.008, +0.004]). On IsoQuant's 458 NIC+NNC isoforms (9 false) every method ties.
+- Counting `KNOWN_FRAGMENT` as a kept call would add 153 genuine and 11 false isoforms here,
+  but on TALON's output 834 of its 1,016 fragments are false
+  ([../caller_filters](../caller_filters#isms-and-nicnnc-apart)): a fragment carried whole by
+  reads is a piece of a known transcript, not evidence that the fragment is an isoform.
 
 ## Reading
 

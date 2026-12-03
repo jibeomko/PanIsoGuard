@@ -9,7 +9,7 @@ Usage: emit_metrics.py <sqanti_sim work> <h2h work (run.sh OUT)> --emit-metrics 
 """
 import datetime, json, os, random, sys
 
-from score_h2h import at_share, band, build_labels, hold_frontier, load, metrics, pig_decisions, point, risk, table
+from score_h2h import GROUPS, at_share, band, build_labels, hold_frontier, load, metrics, pig_decisions, point, risk, table
 
 SETTINGS = ["none", "oracle", "sr_250000", "sr_1000000", "sr_4000000"]
 
@@ -32,12 +32,38 @@ def holding_rules(cls, pig_path, ids, label, resamples):
             "frontier": [[b["coverage"], b["selective_risk"]] for b in front]}
 
 
+def by_category(specs, preds, cls, ids, label, cat):
+    """The same comparison within the ISM isoforms, where PanIsoGuard's call is a known fragment that it does not count
+    as a decision, and within the NIC and NNC isoforms, where it tests a novel junction. With short reads (`cls` not
+    None) the NIC + NNC group also gets the holding comparison and the AUPRC intervals, resampled within the group."""
+    cls_pig = {r["isoform_id"]: r["confidence_class"] for r in table(specs["PIG+bam"][1])}
+    out = {}
+    for name, cats in GROUPS:
+        g = sorted(t for t in ids if cat[t] in cats)
+        e = {"n": len(g), "genuine": sum(label[t] == "genuine_novel" for t in g),
+             "known_fragment": {l: sum(cls_pig[t] == "KNOWN_FRAGMENT" and label[t] == l for t in g) for l in ("genuine_novel", "false_novel")}}
+        for n, pred in preds.items():
+            m = metrics(pred, g, label)
+            e[n] = {"TP": m["tp"], "FP": m["fp"], **{k: (None if m[k] != m[k] else round(m[k], 3)) for k in ("prec", "rec", "auprc")},
+                    **risk_coverage(specs[n][0], specs[n][1], pred, g, label)}
+        if cls is not None and name == "NIC+NNC":
+            rng = random.Random(1); rs = [[g[rng.randrange(len(g))] for _ in g] for _ in range(2000)]
+            e["holding"] = holding_rules(cls, specs["PIG+bam"][1], g, label, rs)
+            e["auprc_diff_95ci"] = {}
+            for b in ("allSJ3", "SRcount"):
+                d = sorted(metrics(preds["PIG+bam"], r, label)["auprc"] - metrics(preds[b], r, label)["auprc"] for r in rs)
+                e["auprc_diff_95ci"][f"PIG+bam_minus_{b}"] = [round(d[int(0.025 * len(d))], 3), round(d[int(0.975 * len(d)) - 1], 3)]
+        out[name] = e
+    return out
+
+
 def methods_for(h2h, s, cls):
     m = {"SQ3rules": ("rules", f"{h2h}/{s}/rules/rules_RulesFilter_classification.txt"),
          "SQ3ml": ("ml", f"{h2h}/{s}/ml/ml_ML_classification.txt")}
     if s != "none":
         m["SQ3strict"] = ("rules", f"{h2h}/{s}/strict/strict_RulesFilter_classification.txt")
         m["allSJ3"] = ("mincov", cls)
+        m["SRcount"] = ("srcount", cls)
     m["PIG"] = ("pig", f"{h2h}/{s}/pig.adjudicated.tsv")
     m["PIG+bam"] = ("pig", f"{h2h}/{s}/pigbam.adjudicated.tsv")
     return m
@@ -56,7 +82,8 @@ def main():
         d = sorted(metrics(pred_a, r, label)["auprc"] - metrics(pred_b, r, label)["auprc"] for r in resamples)
         return [round(d[int(0.025 * len(d))], 3), round(d[int(0.975 * len(d)) - 1], 3)]
 
-    env_metrics = {"bootstrap_auprc_diff_vs_allSJ3_95ci": {}, "bootstrap_auprc_diff_vs_SQ3rules_95ci_no_short_reads": {}, "holding_rules": {}}
+    env_metrics = {"bootstrap_auprc_diff_vs_allSJ3_95ci": {}, "bootstrap_auprc_diff_vs_SQ3rules_95ci_no_short_reads": {}, "holding_rules": {},
+                   "bootstrap_auprc_diff_vs_SRcount_95ci": {}, "by_category": {}}
     for s in SETTINGS:
         cls = base_cls if s == "none" else f"{h2h}/{s}/sq/flair_classification.txt"
         specs = methods_for(h2h, s, cls)
@@ -68,12 +95,14 @@ def main():
                                  **{k: (None if m[k] != m[k] else round(m[k], 3)) for k in ("prec", "rec", "spec", "f1", "auprc")},
                                  **risk_coverage(specs[n][0], specs[n][1], pred, ids, label)}
         if s.startswith("sr_"): env_metrics["holding_rules"][s] = holding_rules(cls, specs["PIG+bam"][1], ids, label, resamples)
+        env_metrics["by_category"][s] = by_category(specs, preds, None if s == "none" else cls, ids, label, cat)
         ref = "SQ3rules" if s == "none" else "allSJ3"
         cis = {n: ci(preds[n], preds[ref]) for n in ("PIG", "PIG+bam")}
         if s == "none":
             env_metrics["bootstrap_auprc_diff_vs_SQ3rules_95ci_no_short_reads"] = cis
         else:
             env_metrics["bootstrap_auprc_diff_vs_allSJ3_95ci"][s] = cis
+            env_metrics["bootstrap_auprc_diff_vs_SRcount_95ci"][s] = {n: ci(preds[n], preds["SRcount"]) for n in ("PIG", "PIG+bam")}
         print(s, {n: env_metrics[s][n]["auprc"] for n in preds}, cis, file=sys.stderr)
 
     if os.path.exists(out):   # written by count_baseline.py

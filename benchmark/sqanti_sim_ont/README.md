@@ -56,6 +56,29 @@ FLAIR set is 92 % false novels, and the whole-chain read support lifts 70 of the
 (1.8 %) next to 222 of the 320 genuine ones; on PacBio the same lift takes 4 of 140. The decoy
 measurement of that lift on real ONT reads is in [chain_support](../chain_support).
 
+## ISM and NIC+NNC apart
+
+Of the 4,182 non-FSM isoforms, 159 are ISMs (63 genuine; 60 genuine and 20 false are
+`KNOWN_FRAGMENT`) and 2,210 are NIC+NNC (256 genuine, 1,954 false). On NIC+NNC alone (block
+`by_category`):
+
+| NIC+NNC, n = 2,210 | precision | recall | AUPRC | decided | wrong among them |
+|---|---:|---:|---:|---:|---:|
+| none: SQANTI3 rules filter | 0.162 | 0.879 | 0.156 | 100 % | 54.2 % |
+| none: PanIsoGuard + BAM | 0.760 | 0.867 | 0.674 | 13.2 % | 24.0 % |
+| 1 M: every junction ≥ 3 short reads | 0.849 | 0.922 | 0.792 | 100 % | 2.8 % |
+| 1 M: the same rule, holding what it would reject | | | | 12.6 % | 15.1 % |
+| 1 M: `min_cov` as a ranking | | | 0.771 | | |
+| 1 M: `min_cov`, both thresholds chosen on the truth | | | | 87.4 % | 1.0 % |
+| 1 M: PanIsoGuard + BAM | 0.876 | 0.914 | 0.832 | 35.4 % | 4.7 % |
+
+The ranking is level with the short-read count (AUPRC difference [-0.004, +0.121] against
+`min_cov`, [-0.004, +0.087] against the one-line rule). The holding is not: the verdict decides a
+third of the isoforms and is wrong 4.7 % of the time on them, where the one-line rule decides all
+and is wrong 2.8 %, and a pair of `min_cov` thresholds decides 87 % at 1.0 %. Of the 1,410 false
+isoforms the verdict holds (`UNCONFIRMED` 1,104, `UNRESOLVED` 306), 1,386 have a junction no short
+read covers: the verdict holds an isoform for missing short-read support where a count rejects it.
+
 ## Reproduce
 
 ```bash

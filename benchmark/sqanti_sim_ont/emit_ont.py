@@ -10,7 +10,7 @@ Usage: emit_ont.py ROOT --emit-metrics out.json     (ROOT has work/ and h2h/)
 import datetime, json, os, random, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "sqanti3_filter_h2h"))
 from score_h2h import build_labels, load, metrics, table
-from emit_metrics import risk_coverage, methods_for
+from emit_metrics import by_category, risk_coverage, methods_for
 
 SETTINGS = ["none", "sr_1000000"]
 PIGS = ("PIG", "PIG+bam", "PIG+bam(ont)")
@@ -52,10 +52,13 @@ def one(root):
                          **risk_coverage(specs[n][0], specs[n][1], pred, ids, label)}
         ref = "SQ3rules" if s == "none" else "allSJ3"; cis = {n: ci(preds[n], preds[ref]) for n in PIGS}
         if s == "none": out["bootstrap_auprc_diff_vs_SQ3rules_95ci_no_short_reads"] = cis
-        else: out["bootstrap_auprc_diff_vs_allSJ3_95ci"][s] = cis
+        else:
+            out["bootstrap_auprc_diff_vs_allSJ3_95ci"][s] = cis
+            out.setdefault("bootstrap_auprc_diff_vs_SRcount_95ci", {})[s] = {n: ci(preds[n], preds["SRcount"]) for n in PIGS}
         hifi = {r["isoform_id"]: r["confidence_class"] for r in table(f"{h2h}/{s}/pigbam.adjudicated.tsv")}
         ont = {r["isoform_id"]: r["confidence_class"] for r in table(f"{h2h}/{s}/pigbam_ont.adjudicated.tsv")}
         out["hifi_vs_ont_preset"][s] = {"isoforms_with_a_different_class": sum(1 for t in hifi if hifi[t] != ont.get(t))}
+        out.setdefault("by_category", {})[s] = by_category(specs, preds, None if s == "none" else cls, ids, label, cat)
         out["indel_near_gate"][s] = indel_gate_rates(f"{h2h}/{s}/pigbam.junctions.tsv")
         print(s, {n: out[s][n]["auprc"] for n in preds}, cis, out["hifi_vs_ont_preset"][s], out["indel_near_gate"][s], file=sys.stderr)
     prov = {}
