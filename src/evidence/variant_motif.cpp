@@ -654,8 +654,10 @@ void HaplotypeProvider::read_fit(const std::string& chrom, const Junction& intro
     // Heterozygous records are placed by haplotype index, and the file links two of them only
     // inside one phase set. As for the motifs, every placement of the groups under the compared
     // reads is read: a group matters when turning it over changes which haplotypes hold the reads
-    // under some placement of the others. With two or more that matter, the sequence the reads
-    // would fit is a composition by allele order, not something the file says.
+    // under some placement of the others. With two or more that matter the file does not say how
+    // they lie to each other, but the reads do: every such group lies under the reads, so a
+    // placement the reads fit is one their bases carry (read-backed phasing). The file as written
+    // is taken when the reads fit it, else the first placement they fit.
     std::vector<std::string> groups, matter;
     const VcfLocal::Rec* of_group = nullptr;
     auto group_of = [&](int r) {
@@ -669,34 +671,47 @@ void HaplotypeProvider::read_fit(const std::string& chrom, const Junction& intro
         group_of(e.rec);
         for (const int r : e.also) group_of(r);
       }
-    bool open = false, some = base.key.find('U') != std::string::npos;
+    bool open = false;
+    std::vector<Fit> fits{base};   // per placement; [0] is the file as written
     if (nh == 2 && groups.size() <= kMaxGroups) {
       const unsigned n = 1u << groups.size();
-      std::vector<std::string> keys(n);
-      keys[0] = base.key;
+      fits.resize(n);
       std::vector<std::string> flipped;
       for (unsigned o = 1; o < n; ++o) {
         flipped.clear();
         for (std::size_t g = 0; g < groups.size(); ++g) if ((o >> g) & 1u) flipped.push_back(groups[g]);
-        keys[o] = fit_of(vcf.local(chrom, lo, hi, refw, ref_.get(), 0, &flipped)).key;
-        if (keys[o].find('U') != std::string::npos) some = true;
+        fits[o] = fit_of(vcf.local(chrom, lo, hi, refw, ref_.get(), 0, &flipped));
       }
       for (std::size_t g = 0; g < groups.size(); ++g)
         for (unsigned o = 0; o < n; ++o)
-          if (keys[o] != keys[o ^ (1u << g)]) { matter.push_back(groups[g]); break; }
+          if (fits[o].key != fits[o ^ (1u << g)].key) { matter.push_back(groups[g]); break; }
     } else if (groups.size() >= 2) {
       open = true;   // more groups than are tried, or more than two haplotypes to permute
     } else {
       matter = groups;
     }
-    if (open || matter.size() >= 2) {
-      if (some) m.phase_unlinked = true;   // a reading of the file holds the reads; the file does not say it is the one
+    const bool read_phased = !open && matter.size() >= 2;
+    const Fit* chosen = nullptr;
+    for (std::size_t o = 0; o < (read_phased ? fits.size() : 1) && chosen == nullptr; ++o)
+      if (fits[o].key.find('U') != std::string::npos) chosen = &fits[o];
+    if (open) {
+      if (chosen != nullptr) m.phase_unlinked = true;   // a reading of the file holds the reads; too many groups to place
       continue;
     }
-    if (base.key.find('U') == std::string::npos) continue;
-    for (std::size_t h = 0; h < nh && first + h < m.unspliced.size(); ++h) m.unspliced[first + h] = base.key[h] == 'U';
+    if (chosen == nullptr) continue;
+    for (std::size_t h = 0; h < nh; ++h)
+      if (chosen->n_fit[h] > m.fit_reads_fitting || (chosen->n_fit[h] == m.fit_reads_fitting && chosen->n[h] > m.fit_reads)) {
+        m.fit_reads = chosen->n[h];
+        m.fit_reads_fitting = chosen->n_fit[h];
+      }
+    for (std::size_t h = 0; h < nh && first + h < m.unspliced.size(); ++h) m.unspliced[first + h] = chosen->key[h] == 'U';
     explained = true;
     vcf.count_unspliced();
+    if (read_phased) {   // the haplotype index comes from the reads, not the file: no phase set to share
+      if (f < m.file_set.size()) m.file_set[f] = kUnusableSet;
+      phase = MotifPhase::kUnphased;
+      continue;
+    }
     if (!matter.empty())
       for (const VcfLocal::Rec& rec : L.recs) if (rec.group == matter[0]) of_group = &rec;
     const bool unphased = of_group != nullptr && !of_group->phased;

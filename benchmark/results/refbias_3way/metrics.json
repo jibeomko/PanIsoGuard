@@ -1,7 +1,7 @@
 {
   "command": "SAMPLE=<id> bash benchmark/refbias_3way/run.sh all; benchmark/refbias_3way/classify_junctions.py per B arm; benchmark/refbias_3way/score.py --work W --data D --genome GRCh38.fa --classes B1=... B2=... --label <ID> --emit-metrics ...; benchmark/refbias_3way/case.py for metrics.cases",
   "data_provenance": "real public HPRC R2 Kinnex Iso-Seq of HG03516 (ESN), HG02717 (GWD) and HG00621 (CHS) through four arms on the same reads: A GRCh38 + GENCODE v49 + IsoQuant 3.13 + SQANTI3 6.0.1; B1 SNV-personalized diploid (assembly SNVs on the GRCh38 backbone); B2 HPRC R2 phased assembly diploid with liftoff annotation and paftools liftover; C panisoguard adjudicate post hoc on A with --bam and both SNV-consensus haplotypes, with the assembly's calls as haploid VCFs, and with the person's 1000 Genomes short-read calls. No private data.",
-  "generated_utc": "2026-12-02T16:06:39Z",
+  "generated_utc": "2026-12-05T08:32:21Z",
   "metrics": {
     "cases": {
       "HSD17B7": {
@@ -1188,9 +1188,9 @@
           "1kgp_unphased": {
             "arms": {
               "B1": {
-                "V": 50,
+                "V": 53,
                 "V_and_T": 18,
-                "V_rule": 80,
+                "V_rule": 84,
                 "V_rule_and_T": 32,
                 "contradicted_by_reads_by_label": {},
                 "created": {
@@ -1239,7 +1239,7 @@
                       "n": 5
                     },
                     "deleted|same-canonical": {
-                      "explained_here_too": 15,
+                      "explained_here_too": 17,
                       "n": 42
                     },
                     "deleted|same-noncanonical": {
@@ -1251,7 +1251,7 @@
                       "n": 3
                     },
                     "unspliced|same-canonical": {
-                      "explained_here_too": 11,
+                      "explained_here_too": 12,
                       "n": 28
                     },
                     "unspliced|same-noncanonical": {
@@ -1259,25 +1259,26 @@
                       "n": 9
                     },
                     "unspliced|shifted-novel": {
-                      "explained_here_too": 0,
+                      "explained_here_too": 1,
                       "n": 6
                     }
                   },
-                  "explained_here_too": 46,
+                  "explained_here_too": 50,
                   "n": 135
                 },
-                "precision": 0.4,
+                "precision": 0.38095238095238093,
                 "precision_ci": [
-                  0.3,
-                  0.5125
+                  0.27380952380952384,
+                  0.47619047619047616
                 ],
-                "precision_in_rescued_isoforms": 0.36,
+                "precision_in_rescued_isoforms": 0.33962264150943394,
                 "read_fit": {
                   "in_T": 0,
-                  "n": 14,
+                  "n": 18,
                   "other_by_label": {
-                    "same-canonical": 12,
-                    "same-noncanonical": 2
+                    "same-canonical": 15,
+                    "same-noncanonical": 2,
+                    "shifted-novel": 1
                   },
                   "precision": 0.0,
                   "sensitivity_unspliced": 0.0,
@@ -1290,10 +1291,10 @@
                 ]
               },
               "B2": {
-                "V": 50,
-                "V_and_T": 46,
-                "V_rule": 80,
-                "V_rule_and_T": 74,
+                "V": 53,
+                "V_and_T": 49,
+                "V_rule": 84,
+                "V_rule_and_T": 78,
                 "contradicted_by_reads_by_label": {},
                 "created": {
                   "in_T_snv_class": 34,
@@ -1321,19 +1322,19 @@
                     "n": 35
                   },
                   "deleted": {
-                    "found": 27,
+                    "found": 29,
                     "n": 86
                   },
                   "explained_here_only": 0,
-                  "found": 74,
+                  "found": 78,
                   "missed_by_state": {
                     "a base at the motif unknown": 10,
                     "no explaining variant in the call set": 78,
-                    "phase not given (unlinked)": 5
+                    "phase not given (unlinked)": 1
                   },
                   "n": 167,
                   "read_fit": {
-                    "found": 13,
+                    "found": 15,
                     "n": 46
                   }
                 },
@@ -1355,46 +1356,46 @@
                   "explained_here_too": 4,
                   "n": 6
                 },
-                "precision": 0.925,
+                "precision": 0.9285714285714286,
                 "precision_ci": [
-                  0.8625,
-                  0.975
+                  0.8690476190476191,
+                  0.9761904761904762
                 ],
-                "precision_in_rescued_isoforms": 0.92,
+                "precision_in_rescued_isoforms": 0.9245283018867925,
                 "read_fit": {
-                  "in_T": 13,
-                  "n": 14,
+                  "in_T": 17,
+                  "n": 18,
                   "other_by_label": {
                     "unassessable": 1
                   },
-                  "precision": 0.9285714285714286,
-                  "sensitivity_unspliced": 0.07027027027027027,
-                  "unspliced": 13
+                  "precision": 0.9444444444444444,
+                  "sensitivity_unspliced": 0.0918918918918919,
+                  "unspliced": 17
                 },
-                "sensitivity": 0.32456140350877194,
+                "sensitivity": 0.34210526315789475,
                 "sensitivity_ci": [
-                  0.2719298245614035,
-                  0.38596491228070173
+                  0.2850877192982456,
+                  0.40789473684210525
                 ]
               }
             },
             "summary": {
-              "V": 50,
-              "V_rule": 80,
+              "V": 53,
+              "V_rule": 84,
               "explained_junctions": {
                 "created": 38,
                 "deleted": 28,
-                "unspliced": 14
+                "unspliced": 18
               },
               "held_phase_unknown": 0,
               "indels_applied_at_motifs": 53,
               "junction_phase": {
                 "phased": 40,
-                "unphased": 40
+                "unphased": 44
               },
               "junctions_compared_with_the_reads": 6172,
-              "junctions_unlinked": 13,
-              "junctions_unspliced_on_a_haplotype": 14,
+              "junctions_unlinked": 9,
+              "junctions_unspliced_on_a_haplotype": 18,
               "read_phase": {
                 "created": {
                   "NA": 17,
@@ -1405,23 +1406,23 @@
                   "uninformative": 7
                 },
                 "unspliced": {
-                  "NA": 13,
+                  "NA": 17,
                   "uninformative": 1
                 }
               },
               "rescued_by_reason": {
                 "haplotype_deletion": 24,
-                "haplotype_unspliced": 12,
+                "haplotype_unspliced": 15,
                 "haplotype_variant": 25
               },
-              "rescued_isoforms": 61,
+              "rescued_isoforms": 64,
               "rescued_sqanti3_rules": {
                 "haplotype_deletion": {
                   "Artifact": 22,
                   "Isoform": 2
                 },
                 "haplotype_unspliced": {
-                  "Artifact": 11,
+                  "Artifact": 14,
                   "Isoform": 1
                 },
                 "haplotype_variant": {
@@ -1484,7 +1485,7 @@
           },
           "C_1kgp": {
             "max_rss_gb": 0.6,
-            "wall": "10:22.45"
+            "wall": "10:15.25"
           },
           "C_adjudicate": {
             "max_rss_gb": 0.6,
@@ -2195,10 +2196,10 @@
           "1kgp_unphased": {
             "arms": {
               "B1": {
-                "V": 48,
-                "V_and_T": 18,
-                "V_rule": 105,
-                "V_rule_and_T": 34,
+                "V": 52,
+                "V_and_T": 19,
+                "V_rule": 114,
+                "V_rule_and_T": 35,
                 "contradicted_by_reads_by_label": {},
                 "created": {
                   "in_T_snv_class": 34,
@@ -2226,14 +2227,13 @@
                     "n": 37
                   },
                   "deleted": {
-                    "found": 0,
+                    "found": 1,
                     "n": 1
                   },
                   "explained_here_only": 0,
-                  "found": 34,
+                  "found": 35,
                   "missed_by_state": {
-                    "no explaining variant in the call set": 3,
-                    "phase not given (unlinked)": 1
+                    "no explaining variant in the call set": 3
                   },
                   "n": 38,
                   "read_fit": {
@@ -2248,7 +2248,7 @@
                       "n": 8
                     },
                     "deleted|same-canonical": {
-                      "explained_here_too": 26,
+                      "explained_here_too": 28,
                       "n": 78
                     },
                     "deleted|same-noncanonical": {
@@ -2256,7 +2256,7 @@
                       "n": 51
                     },
                     "deleted|shifted-novel": {
-                      "explained_here_too": 0,
+                      "explained_here_too": 1,
                       "n": 3
                     },
                     "deleted|unassessable": {
@@ -2264,50 +2264,50 @@
                       "n": 1
                     },
                     "unspliced|same-canonical": {
-                      "explained_here_too": 13,
+                      "explained_here_too": 16,
                       "n": 45
                     },
                     "unspliced|same-noncanonical": {
-                      "explained_here_too": 2,
+                      "explained_here_too": 3,
                       "n": 9
                     },
                     "unspliced|shifted-novel": {
-                      "explained_here_too": 2,
+                      "explained_here_too": 3,
                       "n": 11
                     }
                   },
-                  "explained_here_too": 70,
+                  "explained_here_too": 78,
                   "n": 206
                 },
-                "precision": 0.3238095238095238,
+                "precision": 0.30701754385964913,
                 "precision_ci": [
-                  0.23809523809523808,
-                  0.41904761904761906
+                  0.22807017543859648,
+                  0.39473684210526316
                 ],
-                "precision_in_rescued_isoforms": 0.375,
+                "precision_in_rescued_isoforms": 0.36538461538461536,
                 "read_fit": {
-                  "in_T": 0,
-                  "n": 18,
+                  "in_T": 1,
+                  "n": 27,
                   "other_by_label": {
-                    "same-canonical": 14,
-                    "same-noncanonical": 2,
-                    "shifted-novel": 2
+                    "same-canonical": 19,
+                    "same-noncanonical": 3,
+                    "shifted-novel": 4
                   },
-                  "precision": 0.0,
-                  "sensitivity_unspliced": 0.0,
-                  "unspliced": 0
+                  "precision": 0.037037037037037035,
+                  "sensitivity_unspliced": 0.047619047619047616,
+                  "unspliced": 1
                 },
-                "sensitivity": 0.4788732394366197,
+                "sensitivity": 0.49295774647887325,
                 "sensitivity_ci": [
-                  0.352112676056338,
-                  0.5915492957746479
+                  0.36619718309859156,
+                  0.6056338028169014
                 ]
               },
               "B2": {
-                "V": 48,
-                "V_and_T": 45,
-                "V_rule": 105,
-                "V_rule_and_T": 100,
+                "V": 52,
+                "V_and_T": 49,
+                "V_rule": 114,
+                "V_rule_and_T": 107,
                 "contradicted_by_reads_by_label": {},
                 "created": {
                   "in_T_snv_class": 37,
@@ -2334,20 +2334,20 @@
                     "n": 41
                   },
                   "deleted": {
-                    "found": 46,
+                    "found": 49,
                     "n": 130
                   },
                   "explained_here_only": 0,
-                  "found": 100,
+                  "found": 107,
                   "missed_by_state": {
                     "a base at the motif unknown": 16,
                     "disrupted": 1,
                     "no explaining variant in the call set": 101,
-                    "phase not given (unlinked)": 17
+                    "phase not given (unlinked)": 10
                   },
                   "n": 235,
                   "read_fit": {
-                    "found": 17,
+                    "found": 21,
                     "n": 64
                   }
                 },
@@ -2366,7 +2366,7 @@
                       "n": 1
                     },
                     "deleted|shifted-novel": {
-                      "explained_here_too": 0,
+                      "explained_here_too": 1,
                       "n": 2
                     },
                     "deleted|unassessable": {
@@ -2374,51 +2374,53 @@
                       "n": 1
                     },
                     "unspliced|shifted-novel": {
-                      "explained_here_too": 0,
+                      "explained_here_too": 1,
                       "n": 1
                     }
                   },
-                  "explained_here_too": 4,
+                  "explained_here_too": 6,
                   "n": 9
                 },
-                "precision": 0.9523809523809523,
+                "precision": 0.9385964912280702,
                 "precision_ci": [
-                  0.9047619047619048,
-                  0.9904761904761905
+                  0.8947368421052632,
+                  0.9824561403508771
                 ],
-                "precision_in_rescued_isoforms": 0.9375,
+                "precision_in_rescued_isoforms": 0.9423076923076923,
                 "read_fit": {
-                  "in_T": 18,
-                  "n": 18,
-                  "other_by_label": {},
-                  "precision": 1.0,
-                  "sensitivity_unspliced": 0.06642066420664207,
-                  "unspliced": 18
+                  "in_T": 25,
+                  "n": 27,
+                  "other_by_label": {
+                    "shifted-novel": 2
+                  },
+                  "precision": 0.9259259259259259,
+                  "sensitivity_unspliced": 0.09225092250922509,
+                  "unspliced": 25
                 },
-                "sensitivity": 0.30864197530864196,
+                "sensitivity": 0.33024691358024694,
                 "sensitivity_ci": [
-                  0.25925925925925924,
-                  0.35802469135802467
+                  0.2777777777777778,
+                  0.38271604938271603
                 ]
               }
             },
             "summary": {
-              "V": 48,
-              "V_rule": 105,
+              "V": 52,
+              "V_rule": 114,
               "explained_junctions": {
                 "created": 41,
                 "deleted": 46,
-                "unspliced": 18
+                "unspliced": 27
               },
               "held_phase_unknown": 1,
               "indels_applied_at_motifs": 118,
               "junction_phase": {
                 "phased": 42,
-                "unphased": 63
+                "unphased": 72
               },
               "junctions_compared_with_the_reads": 8992,
-              "junctions_unlinked": 30,
-              "junctions_unspliced_on_a_haplotype": 18,
+              "junctions_unlinked": 21,
+              "junctions_unspliced_on_a_haplotype": 27,
               "read_phase": {
                 "created": {
                   "NA": 14,
@@ -2429,23 +2431,23 @@
                   "uninformative": 10
                 },
                 "unspliced": {
-                  "NA": 17,
-                  "uninformative": 1
+                  "NA": 24,
+                  "uninformative": 3
                 }
               },
               "rescued_by_reason": {
                 "haplotype_deletion": 39,
-                "haplotype_unspliced": 7,
+                "haplotype_unspliced": 12,
                 "haplotype_variant": 25
               },
-              "rescued_isoforms": 71,
+              "rescued_isoforms": 76,
               "rescued_sqanti3_rules": {
                 "haplotype_deletion": {
                   "Artifact": 36,
                   "Isoform": 3
                 },
                 "haplotype_unspliced": {
-                  "Artifact": 6,
+                  "Artifact": 11,
                   "Isoform": 1
                 },
                 "haplotype_variant": {
@@ -2508,7 +2510,7 @@
           },
           "C_1kgp": {
             "max_rss_gb": 0.6,
-            "wall": "12:05.56"
+            "wall": "12:04.76"
           },
           "C_adjudicate": {
             "max_rss_gb": 0.6,
@@ -3232,9 +3234,9 @@
           "1kgp_unphased": {
             "arms": {
               "B1": {
-                "V": 52,
+                "V": 61,
                 "V_and_T": 12,
-                "V_rule": 135,
+                "V_rule": 149,
                 "V_rule_and_T": 30,
                 "contradicted_by_reads_by_label": {},
                 "created": {
@@ -3285,11 +3287,11 @@
                       "n": 5
                     },
                     "deleted|same-canonical": {
-                      "explained_here_too": 40,
+                      "explained_here_too": 42,
                       "n": 140
                     },
                     "deleted|same-noncanonical": {
-                      "explained_here_too": 20,
+                      "explained_here_too": 21,
                       "n": 78
                     },
                     "deleted|shifted-novel": {
@@ -3301,7 +3303,7 @@
                       "n": 1
                     },
                     "unspliced|same-canonical": {
-                      "explained_here_too": 27,
+                      "explained_here_too": 33,
                       "n": 103
                     },
                     "unspliced|same-noncanonical": {
@@ -3309,28 +3311,28 @@
                       "n": 11
                     },
                     "unspliced|shifted-novel": {
-                      "explained_here_too": 3,
+                      "explained_here_too": 7,
                       "n": 20
                     }
                   },
-                  "explained_here_too": 100,
+                  "explained_here_too": 113,
                   "n": 366
                 },
-                "precision": 0.2222222222222222,
+                "precision": 0.20134228187919462,
                 "precision_ci": [
-                  0.15555555555555556,
-                  0.2962962962962963
+                  0.1342281879194631,
+                  0.26174496644295303
                 ],
-                "precision_in_rescued_isoforms": 0.23076923076923078,
+                "precision_in_rescued_isoforms": 0.19672131147540983,
                 "read_fit": {
                   "in_T": 1,
-                  "n": 38,
+                  "n": 52,
                   "other_by_label": {
-                    "same-canonical": 31,
-                    "same-noncanonical": 3,
-                    "shifted-novel": 3
+                    "same-canonical": 40,
+                    "same-noncanonical": 4,
+                    "shifted-novel": 7
                   },
-                  "precision": 0.02631578947368421,
+                  "precision": 0.019230769230769232,
                   "sensitivity_unspliced": 0.02040816326530612,
                   "unspliced": 1
                 },
@@ -3341,10 +3343,10 @@
                 ]
               },
               "B2": {
-                "V": 52,
-                "V_and_T": 48,
-                "V_rule": 135,
-                "V_rule_and_T": 126,
+                "V": 61,
+                "V_and_T": 57,
+                "V_rule": 149,
+                "V_rule_and_T": 140,
                 "contradicted_by_reads_by_label": {},
                 "created": {
                   "in_T_snv_class": 31,
@@ -3371,20 +3373,20 @@
                     "n": 33
                   },
                   "deleted": {
-                    "found": 60,
+                    "found": 63,
                     "n": 222
                   },
-                  "explained_here_only": 2,
-                  "found": 124,
+                  "explained_here_only": 3,
+                  "found": 137,
                   "missed_by_state": {
                     "a base at the motif unknown": 16,
                     "disrupted": 1,
                     "no explaining variant in the call set": 217,
-                    "phase not given (unlinked)": 31
+                    "phase not given (unlinked)": 18
                   },
                   "n": 389,
                   "read_fit": {
-                    "found": 33,
+                    "found": 43,
                     "n": 134
                   }
                 },
@@ -3414,46 +3416,46 @@
                   "explained_here_too": 6,
                   "n": 12
                 },
-                "precision": 0.9333333333333333,
+                "precision": 0.9395973154362416,
                 "precision_ci": [
-                  0.8888888888888888,
-                  0.9703703703703703
+                  0.8993288590604027,
+                  0.9731543624161074
                 ],
-                "precision_in_rescued_isoforms": 0.9230769230769231,
+                "precision_in_rescued_isoforms": 0.9344262295081968,
                 "read_fit": {
-                  "in_T": 37,
-                  "n": 38,
+                  "in_T": 51,
+                  "n": 52,
                   "other_by_label": {
                     "shifted-novel": 1
                   },
-                  "precision": 0.9736842105263158,
-                  "sensitivity_unspliced": 0.07414829659318638,
-                  "unspliced": 37
+                  "precision": 0.9807692307692307,
+                  "sensitivity_unspliced": 0.10220440881763528,
+                  "unspliced": 51
                 },
-                "sensitivity": 0.23076923076923078,
+                "sensitivity": 0.2564102564102564,
                 "sensitivity_ci": [
-                  0.19597069597069597,
-                  0.2673992673992674
+                  0.2216117216117216,
+                  0.2948717948717949
                 ]
               }
             },
             "summary": {
-              "V": 52,
-              "V_rule": 135,
+              "V": 61,
+              "V_rule": 149,
               "explained_junctions": {
                 "created": 35,
                 "deleted": 62,
-                "unspliced": 38
+                "unspliced": 52
               },
               "held_phase_unknown": 0,
               "indels_applied_at_motifs": 167,
               "junction_phase": {
                 "phased": 58,
-                "unphased": 77
+                "unphased": 91
               },
               "junctions_compared_with_the_reads": 11508,
-              "junctions_unlinked": 57,
-              "junctions_unspliced_on_a_haplotype": 38,
+              "junctions_unlinked": 43,
+              "junctions_unspliced_on_a_haplotype": 52,
               "read_phase": {
                 "created": {
                   "NA": 14,
@@ -3464,23 +3466,23 @@
                   "uninformative": 9
                 },
                 "unspliced": {
-                  "NA": 34,
+                  "NA": 48,
                   "uninformative": 4
                 }
               },
               "rescued_by_reason": {
                 "haplotype_deletion": 30,
-                "haplotype_unspliced": 22,
+                "haplotype_unspliced": 36,
                 "haplotype_variant": 18
               },
-              "rescued_isoforms": 70,
+              "rescued_isoforms": 84,
               "rescued_sqanti3_rules": {
                 "haplotype_deletion": {
                   "Artifact": 30
                 },
                 "haplotype_unspliced": {
-                  "Artifact": 20,
-                  "Isoform": 2
+                  "Artifact": 31,
+                  "Isoform": 5
                 },
                 "haplotype_variant": {
                   "Artifact": 18
@@ -3542,7 +3544,7 @@
           },
           "C_1kgp": {
             "max_rss_gb": 0.6,
-            "wall": "7:24.39"
+            "wall": "7:33.21"
           },
           "C_adjudicate": {
             "max_rss_gb": 0.6,

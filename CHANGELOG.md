@@ -38,9 +38,12 @@ this project uses [Semantic Versioning](https://semver.org) (pre-1.0: minor/patc
   reason is `haplotype_unspliced` (`n_novel_jx_variant_unspliced` in the JSONL,
   `haplotype_vcf_junctions_unspliced_on_a_haplotype` in the provenance log). As at the motifs,
   every placement of the phase groups under the reads is read, so the call does not depend on
-  how records the file does not link are written; with two or more groups that decide which
-  haplotype holds the reads the junction is `unlinked` and not explained (54 more inputs in
-  CTest `integration_vcf_phase_matrix`). The thresholds are in `[axis_variant]`;
+  how records the file does not link are written. With two or more groups that decide which
+  haplotype holds the reads, the reads place them, since the groups lie under the reads and the
+  reads carry or lack each of them (read-backed phasing): the placement the reads fit is taken
+  and the junction is `unphased`, so a claim across junctions is held as for any unphased
+  allele; more than six groups leave it `unlinked` and not explained (54 more inputs in CTest
+  `integration_vcf_phase_matrix`). The thresholds are in `[axis_variant]`;
   `fit_max_distance` is set for HiFi reads.
 - The haplotype of the junction reads. With `--bam` and either haplotype input, the reads that
   use a junction explained on some haplotypes only are assigned to a haplotype by the sample's
@@ -66,7 +69,7 @@ this project uses [Semantic Versioning](https://semver.org) (pre-1.0: minor/patc
   are found, 31 of 35 and 38 of 43 splice-site junctions and about a quarter of the junctions
   that have no intron on the assembly: short reads rarely call a deletion above 50 bp, and
   most of these junctions have no insertion or deletion in the call set to compare the reads
-  with. With the phase removed from every genotype, 126 of 135 and 100 of 105.
+  with. With the phase removed from every genotype, 140 of 149 and 107 of 114.
 - A third individual in the reference-bias benchmarks: HG00621 (CHS, East Asian; the first two
   are West African). 167 of 173 junctions explained from the assembly's calls are confirmed
   (0.97), 73 % of those the assembly accounts for, and 79 of 85 with its 1000 Genomes calls

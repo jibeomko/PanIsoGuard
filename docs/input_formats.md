@@ -236,12 +236,17 @@ provenance log counts these junctions (`haplotype_vcf_junctions_unspliced_on_a_h
 
 Heterozygous records under the compared reads are placed by haplotype index, as at the motifs.
 Every placement of their groups is read, and a group matters when turning it over changes which
-haplotypes hold the reads. With two or more groups that matter, the sequence the reads fit would
-be a composition by allele order, which the file does not state: the junction is not explained
-and is marked `unlinked`. With one, a claim across junctions needs that group's phase set, as
-above, and an unphased one is marked `unphased` in `variant_phase`. A record that changes the
-sequence by less than the reads' tolerance does not matter. Haplotype FASTAs keep the
-reference's coordinates and carry no insertion or deletion, so nothing is compared with them.
+haplotypes hold the reads. With two or more groups that matter, the file does not say how they
+lie to each other, but the reads do: each such group lies under the compared reads, so a
+placement whose haplotype the reads fit is one their bases carry (read-backed phasing). The file
+as written is taken when the reads fit it, else the first placement they fit; the junction is
+marked `unphased` in `variant_phase`, and a claim across junctions is held as for any unphased
+allele. With more than six groups, which are not all placed, the junction is not explained and
+is marked `unlinked`. With one group that matters, a claim across junctions needs that group's
+phase set, as above, and an unphased one is marked `unphased` in `variant_phase`. A record
+that changes the sequence by less than the reads' tolerance does not matter. Haplotype FASTAs
+keep the reference's coordinates and carry no insertion or deletion, so nothing is compared
+with them.
 The three thresholds are in `[axis_variant]`; `fit_max_distance` is set for HiFi reads, and
 reads with more errors need a larger value.
 

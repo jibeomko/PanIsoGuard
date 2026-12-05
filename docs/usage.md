@@ -85,7 +85,8 @@ records that disagree on one base, a symbolic allele without an end. Heterozygou
 linked only inside one phase set: where what a haplotype carries depends on how two unlinked
 records lie to each other, the motif is not known on any haplotype, and a rescue that needs two
 or more junctions on one haplotype is held (`haplotype_phase_unknown`) unless their alleles
-share a set. An unphased heterozygous genotype on its own is applied by allele order, as
+share a set. For the junction reads' fit the reads place such records, which lie under them. An
+unphased heterozygous genotype on its own is applied by allele order, as
 `bcftools consensus -H 1` and `-H 2` would, and the junction table marks it `unphased`. With
 `--bam`, the reads that use a junction explained on one haplotype only are assigned to a
 haplotype by the sample's other heterozygous sites; when they all come from the other

@@ -32,8 +32,8 @@ show the precision-recall trade-offs under each tested input configuration.
   110 of 116 called junctions are confirmed (0.95) and 27 % and 34 % of the assembly's are
   found: nearly all the splice-site junctions (31 of 35, 38 of 43) and about a quarter of the
   junctions where the person's genome has no intron, most of which have no insertion or
-  deletion in a short-read call set; with the phase removed from that call set, 126 of 135 and
-  100 of 105. A third individual of another ancestry (HG00621, East Asian; the first two are
+  deletion in a short-read call set; with the phase removed from that call set, 140 of 149 and
+  107 of 114. A third individual of another ancestry (HG00621, East Asian; the first two are
   West African) gives the same picture: 167 of 173 confirmed with the assembly's calls (73 %
   of the assembly's found) and 79 of 85 with its short-read calls (35 %). Consensus FASTAs
   carry substitutions only and reach the splice-site SNV class alone (31 of 32, 37 of 39 and

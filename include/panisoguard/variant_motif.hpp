@@ -269,8 +269,10 @@ class HaplotypeProvider {
   // least `min_reads` reads can be compared with it and `min_share` of them fit. Only a file
   // with an insertion or deletion there is compared, under every placement of its phase groups
   // (as `motifs` reads them): with two or more groups that decide which haplotypes hold the
-  // reads, the junction stays unexplained and `phase_unlinked` is set. Sets `unspliced`, the fit
-  // counts and, when a haplotype explains the junction, the verdict and the phase fields of `m`.
+  // reads, the placement the reads fit is taken (the groups lie under the reads, which carry
+  // them) and the junction counts as unphased; with more groups than are placed it stays
+  // unexplained and `phase_unlinked` is set. Sets `unspliced`, the fit counts and, when a
+  // haplotype explains the junction, the verdict and the phase fields of `m`.
   void read_fit(const std::string& chrom, const Junction& intron, const JunctionReads& reads, int min_reads,
                 double min_share, int max_distance, JunctionMotifs& m) const;
   std::size_t n_haplotypes() const;

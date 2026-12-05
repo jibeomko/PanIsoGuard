@@ -12,9 +12,11 @@ A second block asks the same of the junction reads' fit to a haplotype (--bam wi
 fixtures tests/data/tiny/fit_ref.fa and fit.bam: the reads of the intron chrU:101-160 carry a 60-base
 deletion eight bases to its right. A second record lies under those reads, which do not carry it: six
 bases deleted (a haplotype with both records does not hold the reads) or one base substituted (it
-still does). Every pair of genotypes 1|0, 0|1, 1|1 in the three modes: 54 inputs. The verdict must
-be REFERENCE_BIAS exactly when a haplotype that holds the reads is guaranteed under either
-orientation of records the file does not link.
+still does). Every pair of genotypes 1|0, 0|1, 1|1 in the three modes: 54 inputs. Records the file
+does not link lie under the reads, which carry or lack each of them, so the reads place them: the
+verdict must be REFERENCE_BIAS exactly when a haplotype holds the reads under some orientation the
+file allows (the written one inside a phase set, either one otherwise), and the same when the second
+record's alleles are written in the other order.
 
 Usage: vcf_phase_matrix.py <panisoguard> [--bgzip PATH] [--tabix PATH] [--work DIR]
 Exit 0 when every case holds, 1 otherwise; prints the failures.
@@ -97,7 +99,7 @@ def fit_block(pig, bgzip, tabix, work, failures):
             for ga, gb in itertools.product(("1|0", "0|1", "1|1"), repeat=2):
                 # a haplotype holds the reads when it carries the 60-base deletion and not the six-base one
                 holds = lambda b: any(x == "1" and not (kind == "deletion" and y == "1") for x, y in zip(ga.split("|"), b.split("|")))
-                guaranteed = holds(gb) and (mode == "same_ps" or holds(swapped(gb)))
+                guaranteed = holds(gb) or (mode != "same_ps" and holds(swapped(gb)))
                 gts = [g.replace("|", "/") if mode == "unphased" else g + ":" + ps for g, ps in ((ga, "1"), (gb, "1" if mode == "same_ps" else "2"))]
                 fmt = "GT" if mode == "unphased" else "GT:PS"
                 name = f"fit_{kind}_{mode}_{ga[0]}{ga[2]}_{gb[0]}{gb[2]}"

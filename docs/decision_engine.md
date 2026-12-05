@@ -101,7 +101,8 @@ flags stay visible in the `evidence` block of `attribution.jsonl`.
      that disagree on one base, an allele without a sequence. Heterozygous records are linked
      only inside one phase set (`PS`): when what a haplotype carries at a junction depends
      on how two unlinked groups of records lie to each other, the motif is not evaluable on
-     any haplotype (`unlinked` in the junction table), and a rescue of two or more
+     any haplotype (`unlinked` in the junction table; for the junction reads' fit, the
+     reads place such groups, as they lie under them), and a rescue of two or more
      explained junctions that rest on heterozygous alleles needs those alleles in one phase
      set; unphased alleles or different sets do not establish a common haplotype, so the
      call is held (`haplotype_phase_unknown`). In every case the call is the same whichever
