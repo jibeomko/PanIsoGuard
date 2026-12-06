@@ -187,8 +187,8 @@ if(PANISOGUARD_BUILD_TESTS)
               "${CMAKE_SOURCE_DIR}/benchmark/config_equivalence/ci_check.py"
               $<TARGET_FILE:panisoguard>)
     # The worked locus (examples/worked_locus): every verdict recomputed with the Python stdlib
-    # and compared with the binary, and the 42-line rule replay against attribution.jsonl, so a
-    # rule change cannot silently outdate the example or the replay.
+    # and compared with the binary, and the rule replay (rules_replay.py) against
+    # attribution.jsonl, so a rule change cannot silently outdate the example or the replay.
     add_test(NAME integration_worked_locus
       COMMAND ${Python3_EXECUTABLE}
               "${CMAKE_SOURCE_DIR}/examples/worked_locus/check_worked_locus.py"
