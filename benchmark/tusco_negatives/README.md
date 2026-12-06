@@ -17,10 +17,10 @@ novel isoform, and what a filter does with it is a real-data precision check.
 | HG02717 Kinnex (no short reads) | 37 | 7 | 3 | 0 | 5 |
 | total without short reads (one run per data set) | | 13 | 3 | 0 | 8 |
 
-- Thirteen presumed-false novel isoforms in total: PanIsoGuard confirms 3 (23 %), SQANTI3's
-  default rules filter keeps 8 (62 %). With short reads (PacBio) PanIsoGuard confirms none and
-  rejects 3 of 4 as `ARTIFACT`; without short reads it holds the same four.
-- The three it confirms are HG02717 chains with 3, 3 and 5 whole-chain reads lifted by
+- Thirteen presumed-false novel isoforms in total: PanIsoGuard lifts 3 to probable (23 %),
+  SQANTI3's default rules filter keeps 8 (62 %). With short reads (PacBio) PanIsoGuard confirms
+  none and rejects 3 of 4 as `ARTIFACT`; without short reads it holds the same four.
+- The three it lifts are HG02717 chains with 3, 3 and 5 whole-chain reads lifted by
   `chain_support`, right at the ≥ 3 threshold; no sign, canonical motifs, kept by SQANTI3 too.
   TUSCO is a strong prior, not a truth: a universal single-isoform gene can still express an
   unannotated isoform in one lymphoblastoid line, so these three are suspicious, not proven

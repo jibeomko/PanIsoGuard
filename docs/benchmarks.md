@@ -129,11 +129,11 @@ Full tables, bootstrap confidence intervals and caveats are in
   ([benchmark/lrgasp_wtc11](../benchmark/lrgasp_wtc11)).
 - Real-data negative controls are limited: failure of amplicon support does not prove a
   transcript is absent. The 26 amplicon-unsupported LRGASP chains, adjudicated
-  as would-be isoforms with no caller in the loop, are confirmed 0 times on PacBio and 3 times on
-  ONT, where 8-60 reads carry them end to end; SQANTI3's rules filter keeps 18 of the 26
-  ([benchmark/lrgasp_targets](../benchmark/lrgasp_targets)). Of the 13 novel isoforms IsoQuant
-  reports in TUSCO's 46 single-isoform genes, PanIsoGuard confirms 3 and SQANTI3's filter keeps 8
-  ([benchmark/tusco_negatives](../benchmark/tusco_negatives)).
+  as would-be isoforms with no caller in the loop, are lifted to probable 0 times on PacBio and
+  3 times on ONT, where 8-60 reads carry them end to end; SQANTI3's rules filter keeps 18 of the
+  26 ([benchmark/lrgasp_targets](../benchmark/lrgasp_targets)). Of the 13 novel isoforms
+  IsoQuant reports in TUSCO's 46 single-isoform genes, PanIsoGuard lifts 3 to probable and
+  SQANTI3's filter keeps 8 ([benchmark/tusco_negatives](../benchmark/tusco_negatives)).
 
 These comparisons support a conservative operating point with explicit abstention.
 With short reads, AUPRC is similar to the simple junction-support rule within bootstrap
