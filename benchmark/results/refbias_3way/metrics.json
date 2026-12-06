@@ -1,7 +1,7 @@
 {
   "command": "SAMPLE=<id> bash benchmark/refbias_3way/run.sh all; benchmark/refbias_3way/classify_junctions.py per B arm; benchmark/refbias_3way/score.py --work W --data D --genome GRCh38.fa --classes B1=... B2=... --label <ID> --emit-metrics ...; benchmark/refbias_3way/case.py for metrics.cases",
   "data_provenance": "real public HPRC R2 Kinnex Iso-Seq of HG03516 (ESN), HG02717 (GWD) and HG00621 (CHS) through four arms on the same reads: A GRCh38 + GENCODE v49 + IsoQuant 3.13 + SQANTI3 6.0.1; B1 SNV-personalized diploid (assembly SNVs on the GRCh38 backbone); B2 HPRC R2 phased assembly diploid with liftoff annotation and paftools liftover; C panisoguard adjudicate post hoc on A with --bam and both SNV-consensus haplotypes, with the assembly's calls as haploid VCFs, and with the person's 1000 Genomes short-read calls. No private data.",
-  "generated_utc": "2026-12-06T05:07:23Z",
+  "generated_utc": "2026-12-06T05:14:18Z",
   "metrics": {
     "cases": {
       "HSD17B7": {
@@ -127,12 +127,12 @@
           "at_the_intron": "start",
           "chrom": "chr1",
           "panel_allele_frequency": {
-            "AFR": 0.1932,
-            "AMR": 0.0418,
+            "AFR": 0.193169,
+            "AMR": 0.0418367,
             "EAS": 0.0,
-            "EUR": 0.0253,
-            "SAS": 0.0067,
-            "all": 0.0665
+            "EUR": 0.0252765,
+            "SAS": 0.00665557,
+            "all": 0.0665209
           },
           "panel_id": "1:162806951:A:G",
           "panel_samples": 3202,
@@ -223,12 +223,12 @@
           "bases_removed": 36,
           "chrom": "chr4",
           "panel_allele_frequency": {
-            "AFR": 0.0554,
-            "AMR": 0.0173,
-            "EAS": 0.012,
-            "EUR": 0.0213,
-            "SAS": 0.0715,
-            "all": 0.0379
+            "AFR": 0.0554311,
+            "AMR": 0.0173469,
+            "EAS": 0.0119658,
+            "EUR": 0.021327,
+            "SAS": 0.0715474,
+            "all": 0.037945
           },
           "panel_id": "4:1728037:ACAAAGCGGA:A",
           "panel_samples": 3202,

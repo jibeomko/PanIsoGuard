@@ -112,7 +112,7 @@ def main():
     case = {"junction": a.junction,
             "variant": {"chrom": chrom, "pos": vpos, "ref": rec[3], "alt": rec[4], "panel_id": rec[2], "rsid": a.rsid,
                         "panel_samples": len(cols) - 9,
-                        "panel_allele_frequency": {"all": round(float(info["AF"]), 4), **{p: round(float(info[f"AF_{p}"]), 4) for p in ("AFR", "AMR", "EAS", "EUR", "SAS")}}},
+                        "panel_allele_frequency": {"all": float(info["AF"]), **{p: float(info[f"AF_{p}"]) for p in ("AFR", "AMR", "EAS", "EUR", "SAS")}}},
             "individuals": {}}
     if deletion:
         case["variant"]["bases_removed"] = removed; case["junction_length"] = end - start + 1
