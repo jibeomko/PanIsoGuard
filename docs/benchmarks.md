@@ -100,8 +100,8 @@ Full tables, bootstrap confidence intervals and caveats are in
   `ont` presets give the same class to every isoform, because the indel-near sign is read in
   excess of the reads' own indel rate ([benchmark/sqanti_sim_ont](../benchmark/sqanti_sim_ont)).
 - On the other callers' output (IsoQuant, Bambu, ESPRESSO, TALON, same alignment, no short
-  reads) it raises precision every time, by 0.01-0.02 where the caller is already strict and by
-  0.32 on TALON, where SQANTI3's rules filter adds nothing; +0.30 of that is not calling TALON's
+  reads) it raises precision every time, by 0.01-0.02 on IsoQuant, Bambu and ESPRESSO and by
+  0.32 on TALON, where SQANTI3's rules filter adds 0.01; +0.30 of that is not calling TALON's
   1,022 incomplete splice matches novel (on its NIC and NNC isoforms, 0.698 to 0.716). It is not
   a substitute for a caller's own read-count filter but stacks on it
   ([benchmark/caller_filters](../benchmark/caller_filters#isms-and-nicnnc-apart)).
