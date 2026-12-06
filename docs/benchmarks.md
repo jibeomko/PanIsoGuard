@@ -39,12 +39,11 @@ show the precision-recall trade-offs under each tested input configuration.
   carry substitutions only and reach the splice-site SNV class alone (31 of 32, 37 of 39 and
   35 of 36 on an SNV-personalized genome). As isoform verdicts fewer are recovered, because a
   verdict needs every novel junction of the isoform explained (206, 136 and 114 isoforms). The
-  reads that use a junction
-  explained on one haplotype come from that haplotype at 35 of 36 testable junctions
-  ([benchmark/refbias_phasing](../benchmark/refbias_phasing)); `adjudicate --bam` makes the
-  same check per junction and does not count a contradicted one. Homozygous junctions cannot
-  be checked this way. A junction that an indel or structural variant moves to another
-  position it does not see.
+  reads that use a splice-site junction explained on one haplotype come from that haplotype at
+  35 of 36 testable junctions ([benchmark/refbias_phasing](../benchmark/refbias_phasing));
+  `adjudicate --bam` makes the same check per junction of every kind and does not count a
+  contradicted one. Homozygous junctions cannot be checked this way. A junction that an indel
+  or structural variant moves to another position it does not see.
 
 PanIsoGuard evaluates existing caller output. It can consume SQANTI3's QC results or compute
 structural categories, splice motifs and downstream A content with `--no-sqanti3`; that mode
