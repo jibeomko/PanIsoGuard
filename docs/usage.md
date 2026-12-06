@@ -251,13 +251,14 @@ same gene at a shared intron (a novel combination of known junctions, which no s
 can reach) and counts the reads that carry each such chain end to end. The fraction with at
 least 3 is what the `chain_support` lift would do to chains that are probably wrong, in your
 data. In simulation, where nothing expressed is unannotated, wrong combinations reach 3 reads
-in 0-0.1 % of cases (and the deleted genuine transcripts in 100 %); on real PacBio and Kinnex
-data a third to a half of the recombinants of two expressed isoforms do, with as many reads as
-their parents, which is what unannotated combinatorial isoforms look like rather than chimeras
-([benchmark/chain_support](../benchmark/chain_support)). The number is an upper bound on the
-false-lift rate and a measure of how much of your transcriptome the annotation misses. Decoys
-on a contig the BAM header does not name cannot be measured: they are left out of the table
-and of every fraction, and counted in the JSON (`decoys_built`, `decoys_not_evaluable`).
+in 0-0.1 % of cases (and the deleted genuine transcripts in 100 %); in real cDNA libraries
+(PacBio, Kinnex, ONT) a third to a half of the recombinants of two expressed isoforms do, with
+as many reads as their parents, which is what unannotated combinatorial isoforms look like
+rather than chimeras ([benchmark/chain_support](../benchmark/chain_support)). The number is an
+upper bound on the false-lift rate and a measure of how much of your transcriptome the
+annotation misses. Decoys on a contig the BAM header does not name cannot be measured: they are
+left out of the table and of every fraction, and counted in the JSON (`decoys_built`,
+`decoys_not_evaluable`).
 
 ## A worked locus
 

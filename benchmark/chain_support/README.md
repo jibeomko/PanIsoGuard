@@ -189,7 +189,7 @@ where nothing expressed is unannotated, 0 / 3,198.
   LRGASP PacBio, 18 % also have ≥ 3 reads in the ONT cDNA library of the same cells, against
   30 % of the annotated parents lifted in PacBio (the ONT library is shallower); from ONT to
   PacBio 73 % against 79 %; between the two Kinnex individuals 86 % / 92 % and 42 % / 52 %.
-  Restricted to decoys whose two parents are expressed in both libraries, 75-93 % of the
+  Restricted to decoys whose two parents are expressed in both libraries, 73-93 % of the
   lifted ones are lifted in the other library too. A chimera made during one library's
   reverse transcription would not recur in another platform or another person at the rate
   of the real transcripts.
