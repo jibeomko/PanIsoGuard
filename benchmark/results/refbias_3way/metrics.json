@@ -297,6 +297,21 @@
             "annotation_incompatible": 42,
             "intronless": 0,
             "n": 68,
+            "sqanti3_rules": {
+              "discarded": 68,
+              "discarded_by_reasons": {
+                "RTS_stage+all_canonical": 8,
+                "RTS_stage+all_canonical+perc_A_downstream_TTS": 1,
+                "all_canonical": 36,
+                "all_canonical+perc_A_downstream_TTS": 23
+              },
+              "discarded_with": {
+                "RTS_stage": 9,
+                "all_canonical": 68,
+                "perc_A_downstream_TTS": 24
+              },
+              "kept": 0
+            },
             "unassessable": 23
           },
           "deletion_read_fit": {
@@ -314,6 +329,24 @@
             },
             "intronless": 29,
             "n": 164,
+            "sqanti3_rules": {
+              "discarded": 152,
+              "discarded_by_reasons": {
+                "RTS_stage": 37,
+                "RTS_stage+all_canonical": 42,
+                "RTS_stage+all_canonical+perc_A_downstream_TTS": 7,
+                "RTS_stage+perc_A_downstream_TTS": 24,
+                "all_canonical": 25,
+                "all_canonical+perc_A_downstream_TTS": 2,
+                "perc_A_downstream_TTS": 15
+              },
+              "discarded_with": {
+                "RTS_stage": 110,
+                "all_canonical": 76,
+                "perc_A_downstream_TTS": 48
+              },
+              "kept": 12
+            },
             "unassessable": 40
           },
           "every_novel_junction_in_T": 220,
@@ -325,6 +358,21 @@
             "annotation_incompatible": 44,
             "intronless": 0,
             "n": 72,
+            "sqanti3_rules": {
+              "discarded": 72,
+              "discarded_by_reasons": {
+                "RTS_stage+all_canonical": 8,
+                "RTS_stage+all_canonical+perc_A_downstream_TTS": 1,
+                "all_canonical": 40,
+                "all_canonical+perc_A_downstream_TTS": 23
+              },
+              "discarded_with": {
+                "RTS_stage": 9,
+                "all_canonical": 72,
+                "perc_A_downstream_TTS": 24
+              },
+              "kept": 0
+            },
             "unassessable": 25
           },
           "deletion_read_fit": {
@@ -342,6 +390,24 @@
             },
             "intronless": 76,
             "n": 384,
+            "sqanti3_rules": {
+              "discarded": 364,
+              "discarded_by_reasons": {
+                "RTS_stage": 88,
+                "RTS_stage+all_canonical": 103,
+                "RTS_stage+all_canonical+perc_A_downstream_TTS": 27,
+                "RTS_stage+perc_A_downstream_TTS": 61,
+                "all_canonical": 43,
+                "all_canonical+perc_A_downstream_TTS": 16,
+                "perc_A_downstream_TTS": 26
+              },
+              "discarded_with": {
+                "RTS_stage": 279,
+                "all_canonical": 189,
+                "perc_A_downstream_TTS": 130
+              },
+              "kept": 20
+            },
             "unassessable": 100
           },
           "every_novel_junction_in_T": 446,
@@ -408,6 +474,20 @@
               "annotation_incompatible": 12,
               "intronless": 0,
               "n": 25,
+              "sqanti3_rules": {
+                "discarded": 25,
+                "discarded_by_reasons": {
+                  "RTS_stage+all_canonical": 4,
+                  "all_canonical": 15,
+                  "all_canonical+perc_A_downstream_TTS": 6
+                },
+                "discarded_with": {
+                  "RTS_stage": 4,
+                  "all_canonical": 25,
+                  "perc_A_downstream_TTS": 6
+                },
+                "kept": 0
+              },
               "unassessable": 10
             },
             "deletion_read_fit": {
@@ -425,6 +505,23 @@
               },
               "intronless": 5,
               "n": 39,
+              "sqanti3_rules": {
+                "discarded": 36,
+                "discarded_by_reasons": {
+                  "RTS_stage": 6,
+                  "RTS_stage+all_canonical": 13,
+                  "RTS_stage+all_canonical+perc_A_downstream_TTS": 2,
+                  "RTS_stage+perc_A_downstream_TTS": 5,
+                  "all_canonical": 3,
+                  "perc_A_downstream_TTS": 7
+                },
+                "discarded_with": {
+                  "RTS_stage": 26,
+                  "all_canonical": 18,
+                  "perc_A_downstream_TTS": 14
+                },
+                "kept": 3
+              },
               "unassessable": 10
             },
             "every_novel_junction_in_T": 60,
@@ -436,6 +533,20 @@
               "annotation_incompatible": 12,
               "intronless": 0,
               "n": 26,
+              "sqanti3_rules": {
+                "discarded": 26,
+                "discarded_by_reasons": {
+                  "RTS_stage+all_canonical": 4,
+                  "all_canonical": 16,
+                  "all_canonical+perc_A_downstream_TTS": 6
+                },
+                "discarded_with": {
+                  "RTS_stage": 4,
+                  "all_canonical": 26,
+                  "perc_A_downstream_TTS": 6
+                },
+                "kept": 0
+              },
               "unassessable": 11
             },
             "deletion_read_fit": {
@@ -453,6 +564,24 @@
               },
               "intronless": 12,
               "n": 88,
+              "sqanti3_rules": {
+                "discarded": 82,
+                "discarded_by_reasons": {
+                  "RTS_stage": 17,
+                  "RTS_stage+all_canonical": 28,
+                  "RTS_stage+all_canonical+perc_A_downstream_TTS": 10,
+                  "RTS_stage+perc_A_downstream_TTS": 10,
+                  "all_canonical": 9,
+                  "all_canonical+perc_A_downstream_TTS": 1,
+                  "perc_A_downstream_TTS": 7
+                },
+                "discarded_with": {
+                  "RTS_stage": 65,
+                  "all_canonical": 48,
+                  "perc_A_downstream_TTS": 28
+                },
+                "kept": 6
+              },
               "unassessable": 22
             },
             "every_novel_junction_in_T": 110,
@@ -518,6 +647,20 @@
               "annotation_incompatible": 20,
               "intronless": 0,
               "n": 25,
+              "sqanti3_rules": {
+                "discarded": 25,
+                "discarded_by_reasons": {
+                  "RTS_stage+all_canonical": 3,
+                  "all_canonical": 14,
+                  "all_canonical+perc_A_downstream_TTS": 8
+                },
+                "discarded_with": {
+                  "RTS_stage": 3,
+                  "all_canonical": 25,
+                  "perc_A_downstream_TTS": 8
+                },
+                "kept": 0
+              },
               "unassessable": 5
             },
             "deletion_read_fit": {
@@ -535,6 +678,24 @@
               },
               "intronless": 10,
               "n": 52,
+              "sqanti3_rules": {
+                "discarded": 48,
+                "discarded_by_reasons": {
+                  "RTS_stage": 15,
+                  "RTS_stage+all_canonical": 14,
+                  "RTS_stage+all_canonical+perc_A_downstream_TTS": 1,
+                  "RTS_stage+perc_A_downstream_TTS": 6,
+                  "all_canonical": 7,
+                  "all_canonical+perc_A_downstream_TTS": 1,
+                  "perc_A_downstream_TTS": 4
+                },
+                "discarded_with": {
+                  "RTS_stage": 36,
+                  "all_canonical": 23,
+                  "perc_A_downstream_TTS": 12
+                },
+                "kept": 4
+              },
               "unassessable": 13
             },
             "every_novel_junction_in_T": 73,
@@ -546,6 +707,20 @@
               "annotation_incompatible": 22,
               "intronless": 0,
               "n": 28,
+              "sqanti3_rules": {
+                "discarded": 28,
+                "discarded_by_reasons": {
+                  "RTS_stage+all_canonical": 3,
+                  "all_canonical": 17,
+                  "all_canonical+perc_A_downstream_TTS": 8
+                },
+                "discarded_with": {
+                  "RTS_stage": 3,
+                  "all_canonical": 28,
+                  "perc_A_downstream_TTS": 8
+                },
+                "kept": 0
+              },
               "unassessable": 6
             },
             "deletion_read_fit": {
@@ -563,6 +738,24 @@
               },
               "intronless": 22,
               "n": 108,
+              "sqanti3_rules": {
+                "discarded": 101,
+                "discarded_by_reasons": {
+                  "RTS_stage": 27,
+                  "RTS_stage+all_canonical": 29,
+                  "RTS_stage+all_canonical+perc_A_downstream_TTS": 5,
+                  "RTS_stage+perc_A_downstream_TTS": 18,
+                  "all_canonical": 11,
+                  "all_canonical+perc_A_downstream_TTS": 3,
+                  "perc_A_downstream_TTS": 8
+                },
+                "discarded_with": {
+                  "RTS_stage": 79,
+                  "all_canonical": 48,
+                  "perc_A_downstream_TTS": 34
+                },
+                "kept": 7
+              },
               "unassessable": 29
             },
             "every_novel_junction_in_T": 132,
@@ -629,6 +822,21 @@
               "annotation_incompatible": 10,
               "intronless": 0,
               "n": 18,
+              "sqanti3_rules": {
+                "discarded": 18,
+                "discarded_by_reasons": {
+                  "RTS_stage+all_canonical": 1,
+                  "RTS_stage+all_canonical+perc_A_downstream_TTS": 1,
+                  "all_canonical": 7,
+                  "all_canonical+perc_A_downstream_TTS": 9
+                },
+                "discarded_with": {
+                  "RTS_stage": 2,
+                  "all_canonical": 18,
+                  "perc_A_downstream_TTS": 10
+                },
+                "kept": 0
+              },
               "unassessable": 8
             },
             "deletion_read_fit": {
@@ -646,6 +854,24 @@
               },
               "intronless": 14,
               "n": 73,
+              "sqanti3_rules": {
+                "discarded": 68,
+                "discarded_by_reasons": {
+                  "RTS_stage": 16,
+                  "RTS_stage+all_canonical": 15,
+                  "RTS_stage+all_canonical+perc_A_downstream_TTS": 4,
+                  "RTS_stage+perc_A_downstream_TTS": 13,
+                  "all_canonical": 15,
+                  "all_canonical+perc_A_downstream_TTS": 1,
+                  "perc_A_downstream_TTS": 4
+                },
+                "discarded_with": {
+                  "RTS_stage": 48,
+                  "all_canonical": 35,
+                  "perc_A_downstream_TTS": 22
+                },
+                "kept": 5
+              },
               "unassessable": 17
             },
             "every_novel_junction_in_T": 87,
@@ -657,6 +883,21 @@
               "annotation_incompatible": 10,
               "intronless": 0,
               "n": 18,
+              "sqanti3_rules": {
+                "discarded": 18,
+                "discarded_by_reasons": {
+                  "RTS_stage+all_canonical": 1,
+                  "RTS_stage+all_canonical+perc_A_downstream_TTS": 1,
+                  "all_canonical": 7,
+                  "all_canonical+perc_A_downstream_TTS": 9
+                },
+                "discarded_with": {
+                  "RTS_stage": 2,
+                  "all_canonical": 18,
+                  "perc_A_downstream_TTS": 10
+                },
+                "kept": 0
+              },
               "unassessable": 8
             },
             "deletion_read_fit": {
@@ -674,6 +915,24 @@
               },
               "intronless": 42,
               "n": 188,
+              "sqanti3_rules": {
+                "discarded": 181,
+                "discarded_by_reasons": {
+                  "RTS_stage": 44,
+                  "RTS_stage+all_canonical": 46,
+                  "RTS_stage+all_canonical+perc_A_downstream_TTS": 12,
+                  "RTS_stage+perc_A_downstream_TTS": 33,
+                  "all_canonical": 23,
+                  "all_canonical+perc_A_downstream_TTS": 12,
+                  "perc_A_downstream_TTS": 11
+                },
+                "discarded_with": {
+                  "RTS_stage": 135,
+                  "all_canonical": 93,
+                  "perc_A_downstream_TTS": 68
+                },
+                "kept": 7
+              },
               "unassessable": 49
             },
             "every_novel_junction_in_T": 204,

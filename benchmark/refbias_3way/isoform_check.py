@@ -21,6 +21,9 @@ Isoforms: the NIC/NNC models of arm A (IsoQuant on GRCh38) in three groups,
    contained in one, no intron left, or still novel; and how often that agrees with 2.
 4. The catalog view: the rescued and withT models the assembly shows annotation-compatible or
    intronless, by PanIsoGuard class in both runs and by SQANTI3's rules filter.
+5. SQANTI3's rules filter on the REFERENCE_BIAS models of each run, by what explains them: kept,
+   discarded, and the columns whose rule the discarded ones fail (rules_filtering_reasons.txt;
+   its "NA value in <column>" is a note that a rule could not be tested, not a failed one).
 
 Writes WORK/armB2/isoform_check.tsv (one row per model) and, with --emit-metrics, the counts into
 the envelope as metrics.isoform_check.samples.<label>, with metrics.isoform_check.pooled summed
@@ -74,6 +77,8 @@ def main():
     cat = {p["isoform"]: p["structural_category"] for p in csv.DictReader(open(f"{W}/armA/sq/iq_classification.txt"), delimiter="\t")}
     nicnnc = {i for i, c in cat.items() if c in ("novel_in_catalog", "novel_not_in_catalog")}
     rules = {p["isoform"]: p["filter_result"] for p in csv.DictReader(open(f"{W}/armA/sq/rules/rules_RulesFilter_classification.txt"), delimiter="\t")}
+    why = {p["isoform"]: sorted({x.split(":")[0].strip() for x in p["filter_reason"].split(";") if ":" in x})
+           for p in csv.DictReader(open(f"{W}/armA/sq/rules/rules_filtering_reasons.txt"), delimiter="\t")}
     jx_of = collections.defaultdict(list)
     for p in csv.DictReader(open(f"{W}/armA/sq/iq_junctions.txt"), delimiter="\t"):
         if p["junction_category"] == "novel":
@@ -170,7 +175,7 @@ def main():
         row = {"isoform": t, "group": "rescued" if t in rb else ("withT" if t in withT else "control"), "n_novel": len(ks),
                "n_novel_in_T": sum(k in T for k in ks), "chain_reads_grch38": len(names), "reads_on_assembly": nf,
                **{f"n_{k}": st[k] for k in ("annotation_compatible", "intronless", "annotation_incompatible")}, "assembly": status,
-               "sqanti3_rules": rules.get(t, "NA")}
+               "sqanti3_rules": rules.get(t, "NA"), "sqanti3_reasons": "+".join(why.get(t, [])) or "-"}
         for run, _ in RUNS:
             p = adj[run].get(t, {})
             row[f"{run}_class"] = p.get("confidence_class", "NA"); row[f"{run}_reason"] = p.get("verdict_reason", "NA")
@@ -199,6 +204,10 @@ def main():
                 b["closed_on_grch38"] = {c: sum(r[f"{run}_closed"] == c for r in rs) for c in AGREE}
                 ass = [r for r in rs if r["assembly"] != "unassessable"]
                 b["closed_agrees_with_assembly"] = {"assessable": len(ass), "agree": sum(AGREE[r[f"{run}_closed"]] == r["assembly"] for r in ass)}
+            disc = [r for r in rs if r["sqanti3_rules"] == "Artifact"]
+            b["sqanti3_rules"] = {"kept": sum(r["sqanti3_rules"] == "Isoform" for r in rs), "discarded": len(disc),
+                                  "discarded_with": dict(sorted(collections.Counter(x for r in disc for x in r["sqanti3_reasons"].split("+")).items())),   # a model can fail several
+                                  "discarded_by_reasons": dict(sorted(collections.Counter(r["sqanti3_reasons"] for r in disc).items()))}
             blk[k] = b
         res[run] = blk
     ctl_rows = [r for r in rows if r["group"] == "control"]

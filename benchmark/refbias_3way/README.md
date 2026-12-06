@@ -632,9 +632,13 @@ the junctions its run explains removed is also compared with GENCODE directly.
 | assessable | 139 | 79 | 66 | 284 |
 | annotation-compatible / intronless / incompatible | 79 / 42 / 18 | 46 / 22 / 11 | 47 / 12 / 7 | 172 / 76 / 36 |
 | explained gaps removed on GRCh38, same category | 135 | 68 | 65 | 268 |
+| discarded by SQANTI3's rules filter | 181 | 101 | 82 | 364 |
+| failing `RTS_stage` / canonical junctions / intra-priming | 135 / 93 / 68 | 79 / 48 / 34 | 65 / 48 / 28 | 279 / 189 / 130 |
 | a splice site created by the variant | 18 | 28 | 26 | 72 |
 | assessable | 10 | 22 | 15 | 47 |
 | annotation-incompatible | 10 | 22 | 12 | 44 |
+| discarded by SQANTI3's rules filter | 18 | 28 | 26 | 72 |
+| failing `RTS_stage` / canonical junctions / intra-priming | 2 / 18 / 10 | 3 / 28 / 8 | 4 / 26 / 6 | 9 / 72 / 24 |
 | **1000 Genomes calls**: `REFERENCE_BIAS` | 91 | 77 | 64 | 232 |
 | every novel junction in T | 87 | 73 | 60 | 220 |
 | deletion or read fit, assessable | 56 | 39 | 29 | 124 |
@@ -655,6 +659,15 @@ the junctions its run explains removed is also compared with GENCODE directly.
   explained by the person's genome, not that the isoform is a known transcript.
 - **GRCh38 alone.** Removing the explained gaps gives the same category as the assembly for 268
   of 284; that is agreement on the category, not on the transcript.
+- **Why SQANTI3 discards them.** Its rules filter discards 364 of the 384 models explained by a
+  deletion or the reads' fit and all 72 with a created splice site. Of the 364, 279 fail the
+  RT-switching rule (`RTS_stage`, SQANTI3's sign of a direct repeat at the junction), 88 of
+  them that rule alone; 189 fail the canonical-junction rule and 130 the intra-priming rule
+  (`perc_A_downstream_TTS`), and a model can fail several. The 72 with a created site all fail
+  the canonical-junction rule, 9 of them `RTS_stage` too. With the 1000 Genomes calls the
+  filter discards 152 of 164, 110 of them failing `RTS_stage`, and 68 of 68. Its
+  `NA value in min_cov`, on all 436 because the run has no short reads, is a rule it could
+  not test and is not counted (envelope: `isoform_check.<run>.<kind>.sqanti3_rules`).
 - **Controls.** Of the 1,163 assessable controls, 563 have no novel junction (annotated
   junctions in a new combination, or a retained intron), and 65 of them are compatible; of the
   600 with a novel junction, 2 are.

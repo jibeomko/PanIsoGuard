@@ -137,6 +137,11 @@ this project uses [Semantic Versioning](https://semver.org) (pre-1.0: minor/patc
   assigned reads from the haplotype with the deletion and none of the 458 with a gap on the
   assembly; the two non-carriers have none in 1,493 reads. With the gap closed the isoform is
   an annotated transcript. `cases` also gains, per isoform, the row of `isoform_check.py`.
+- Why SQANTI3's rules filter discards the `REFERENCE_BIAS` models of that benchmark
+  (`isoform_check.py`, envelope `isoform_check.<run>.<kind>.sqanti3_rules`). With the
+  assembly's calls it discards 364 of the 384 models explained by a deletion or the reads' fit,
+  279 of them failing its RT-switching rule (88 that rule alone), and all 72 with a created
+  splice site for a non-canonical junction.
 - Ruleset `builtin-0.0.8` (TOML `default-0.0.8`). Every tracked benchmark envelope was
   regenerated with the 0.1.1 binary: no verdict and no score of 0.1.0 changed; `refbias_3way`
   gains the VCF arm and `chain_support` the read-share analysis. Junction reads are compared
