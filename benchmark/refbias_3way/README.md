@@ -626,6 +626,9 @@ the junctions its run explains removed is also compared with GENCODE directly.
 
 | | HG03516 | HG02717 | HG00621 | all |
 |---|---:|---:|---:|---:|
+| novel junctions of arm A | 21,099 | 16,014 | 12,409 | 49,522 |
+| of them in T | 546 | 324 | 228 | 1,098 |
+| NIC/NNC models of arm A | 19,139 | 17,269 | 14,816 | 51,224 |
 | **assembly calls**: `REFERENCE_BIAS` | 206 | 136 | 114 | 456 |
 | every novel junction in T | 204 | 132 | 110 | 446 |
 | deletion or read fit | 188 | 108 | 88 | 384 |
@@ -651,6 +654,10 @@ the junctions its run explains removed is also compared with GENCODE directly.
 | 1000 Genomes calls: `REFERENCE_BIAS` / held / `NOVEL_PROBABLE` | 44 / 72 / 27 | 31 / 35 / 18 | 28 / 31 / 17 | 103 / 138 / 62 |
 | SQANTI3's rules filter: `Artifact` / `Isoform` | 137 / 6 | 78 / 6 | 71 / 5 | 286 / 17 |
 
+- **How much of the output.** The assembly accounts for 1,098 of the 49,522 novel junctions,
+  2.2 % (2.6, 2.0 and 1.8 % in the three individuals). The `REFERENCE_BIAS` models are 456 of
+  the 51,224 NIC/NNC models with the assembly's calls, 0.9 % (1.1, 0.8 and 0.8 %), and 232
+  with the 1000 Genomes calls, 0.5 %.
 - **What a rescued isoform is.** Where a deletion or the reads' fit explains the junction, the
   reads on the person's genome are mostly annotation-compatible or intronless (248 of 284):
   the apparent splice is the genome difference. Where the variant creates a splice site, 44 of

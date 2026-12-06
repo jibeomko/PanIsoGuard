@@ -25,6 +25,9 @@ Isoforms: the NIC/NNC models of arm A (IsoQuant on GRCh38) in three groups,
    discarded, and the columns whose rule the discarded ones fail (rules_filtering_reasons.txt;
    its "NA value in <column>" is a note that a rule could not be tested, not a failed one).
 
+The counts come with what they are a share of: the NIC/NNC models of arm A, their novel junctions,
+and those of them in T.
+
 Writes WORK/armB2/isoform_check.tsv (one row per model) and, with --emit-metrics, the counts into
 the envelope as metrics.isoform_check.samples.<label>, with metrics.isoform_check.pooled summed
 over the individuals present.
@@ -193,7 +196,7 @@ def main():
     STAT = ("annotation_compatible", "intronless", "annotation_incompatible", "unassessable")
     AGREE = {"annotated_chain": "annotation_compatible", "contained_in_annotated_chain": "annotation_compatible",
              "no_intron_left": "intronless", "still_novel": "annotation_incompatible"}
-    res = {"criteria": None}
+    res = {"criteria": None, "nic_nnc_models": len(nicnnc), "novel_junctions": len(lab), "novel_junctions_in_T": len(T)}   # what the counts below are a share of
     for run, _ in RUNS:
         res_r = [r for r in rows if r[f"{run}_class"] == "REFERENCE_BIAS"]
         blk = {"reference_bias": len(res_r), "every_novel_junction_in_T": sum(r["n_novel"] > 0 and r["n_novel_in_T"] == r["n_novel"] for r in res_r)}

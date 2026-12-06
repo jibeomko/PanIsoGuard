@@ -352,6 +352,9 @@
           "every_novel_junction_in_T": 220,
           "reference_bias": 232
         },
+        "nic_nnc_models": 51224,
+        "novel_junctions": 49522,
+        "novel_junctions_in_T": 1098,
         "vcf": {
           "created": {
             "annotation_compatible": 3,
@@ -527,6 +530,9 @@
             "every_novel_junction_in_T": 60,
             "reference_bias": 64
           },
+          "nic_nnc_models": 14816,
+          "novel_junctions": 12409,
+          "novel_junctions_in_T": 228,
           "vcf": {
             "created": {
               "annotation_compatible": 3,
@@ -701,6 +707,9 @@
             "every_novel_junction_in_T": 73,
             "reference_bias": 77
           },
+          "nic_nnc_models": 17269,
+          "novel_junctions": 16014,
+          "novel_junctions_in_T": 324,
           "vcf": {
             "created": {
               "annotation_compatible": 0,
@@ -877,6 +886,9 @@
             "every_novel_junction_in_T": 87,
             "reference_bias": 91
           },
+          "nic_nnc_models": 19139,
+          "novel_junctions": 21099,
+          "novel_junctions_in_T": 546,
           "vcf": {
             "created": {
               "annotation_compatible": 0,

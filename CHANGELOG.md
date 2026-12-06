@@ -141,7 +141,9 @@ this project uses [Semantic Versioning](https://semver.org) (pre-1.0: minor/patc
   (`isoform_check.py`, envelope `isoform_check.<run>.<kind>.sqanti3_rules`). With the
   assembly's calls it discards 364 of the 384 models explained by a deletion or the reads' fit,
   279 of them failing its RT-switching rule (88 that rule alone), and all 72 with a created
-  splice site for a non-canonical junction.
+  splice site for a non-canonical junction. The block also holds what those counts are a
+  share of: the assembly accounts for 1,098 of 49,522 novel junctions (2.2 %), and the 456
+  models are 0.9 % of the 51,224 NIC/NNC models.
 - Ruleset `builtin-0.0.8` (TOML `default-0.0.8`). Every tracked benchmark envelope was
   regenerated with the 0.1.1 binary: no verdict and no score of 0.1.0 changed; `refbias_3way`
   gains the VCF arm and `chain_support` the read-share analysis. Junction reads are compared
