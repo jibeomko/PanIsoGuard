@@ -127,8 +127,10 @@ SQANTI-SIM chr22 truth set
 ([`benchmark/results/sqanti_sim/sweep.tsv`](../benchmark/results/sqanti_sim/sweep.tsv),
 [`sweep.py`](../benchmark/sqanti_sim/sweep.py)) finds AUPRC flat (0.970-0.971) across the
 `sj_min_uniq_reads × require_canonical_motif × perc_A_degradation` grid, with the shipped
-defaults within 1e-4 of the best cell; the only drop is the support cliff once
-`sj_min_uniq_reads` exceeds the data's coverage (AUPRC 0.919). The defaults have not been
+defaults within 1e-4 of the best cell. Its short-read junctions are derived from the truth (50
+reads each, canonical motif), so the two short-read knobs cannot act below 50 and the grid
+mostly tests the degradation threshold; the only drop is the support cliff once
+`sj_min_uniq_reads` exceeds those 50 reads (AUPRC 0.816). The defaults have not been
 swept on other data sets. The confidence classes are labels, not a probability and not an
 ordered scale: on SQANTI-SIM without the BAM, `UNRESOLVED` is more precise than
 `UNCONFIRMED` at every short-read depth

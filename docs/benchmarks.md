@@ -145,8 +145,10 @@ uncertainty; the benefits include per-call reasoning and genomic reference-bias 
 
 **Thresholds.** On SQANTI-SIM (GENCODE v49 chr22), trying a grid of threshold values changes
 AUPRC very little (0.970-0.971), and the default is within 0.0001 of the best
-([benchmark/results/sqanti_sim/sweep.tsv](../benchmark/results/sqanti_sim/sweep.tsv)); the
-whole-chain read threshold is flat from 2 to 10 ([benchmark/chain_support](../benchmark/chain_support)).
+([benchmark/results/sqanti_sim/sweep.tsv](../benchmark/results/sqanti_sim/sweep.tsv)); that
+grid's short-read junctions come from the truth with 50 reads each, so it tests the
+degradation threshold, not the short-read ones. The whole-chain read threshold is flat from 2
+to 10 ([benchmark/chain_support](../benchmark/chain_support)).
 The same thresholds, untouched, hold on chr20 and chr19
 ([benchmark/sqanti_sim_heldout](../benchmark/sqanti_sim_heldout)) and on the chr22 design re-simulated
 as ONT reads ([benchmark/sqanti_sim_ont](../benchmark/sqanti_sim_ont)).
