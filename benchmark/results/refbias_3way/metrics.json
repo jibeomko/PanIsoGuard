@@ -1,7 +1,7 @@
 {
   "command": "SAMPLE=<id> bash benchmark/refbias_3way/run.sh all; benchmark/refbias_3way/classify_junctions.py per B arm; benchmark/refbias_3way/score.py --work W --data D --genome GRCh38.fa --classes B1=... B2=... --label <ID> --emit-metrics ...; benchmark/refbias_3way/case.py for metrics.cases",
   "data_provenance": "real public HPRC R2 Kinnex Iso-Seq of HG03516 (ESN), HG02717 (GWD) and HG00621 (CHS) through four arms on the same reads: A GRCh38 + GENCODE v49 + IsoQuant 3.13 + SQANTI3 6.0.1; B1 SNV-personalized diploid (assembly SNVs on the GRCh38 backbone); B2 HPRC R2 phased assembly diploid with liftoff annotation and paftools liftover; C panisoguard adjudicate post hoc on A with --bam and both SNV-consensus haplotypes, with the assembly's calls as haploid VCFs, and with the person's 1000 Genomes short-read calls. No private data.",
-  "generated_utc": "2026-12-05T08:32:21Z",
+  "generated_utc": "2026-12-06T05:07:23Z",
   "metrics": {
     "cases": {
       "HSD17B7": {
@@ -72,6 +72,14 @@
               {
                 "exons": 9,
                 "isoform": "transcript23485.chr1.nnic",
+                "on_the_assembly": {
+                  "annotation_compatible": 0,
+                  "annotation_incompatible": 9,
+                  "category": "annotation_incompatible",
+                  "chain_reads": 9,
+                  "explained_junctions_removed_on_grch38": "still_novel",
+                  "intronless": 0
+                },
                 "panisoguard_1kgp_calls": "REFERENCE_BIAS",
                 "panisoguard_assembly_calls": "REFERENCE_BIAS",
                 "panisoguard_reason": "haplotype_variant",
@@ -131,6 +139,102 @@
           "pos": 162806951,
           "ref": "A",
           "rsid": "rs74116796"
+        }
+      },
+      "TACC3": {
+        "annotated_exons_over_the_junction": {
+          "genes": [
+            "TACC3"
+          ],
+          "transcripts": 25,
+          "transcripts_coding_there": 22
+        },
+        "individuals": {
+          "HG00621": {
+            "isoforms": [
+              {
+                "exons": 17,
+                "isoform": "transcript605.chr4.nnic",
+                "on_the_assembly": {
+                  "annotation_compatible": 20,
+                  "annotation_incompatible": 0,
+                  "category": "annotation_compatible",
+                  "chain_reads": 20,
+                  "explained_junctions_removed_on_grch38": "annotated_chain",
+                  "intronless": 0
+                },
+                "panisoguard_1kgp_calls": "REFERENCE_BIAS",
+                "panisoguard_assembly_calls": "REFERENCE_BIAS",
+                "panisoguard_reason": "haplotype_deletion",
+                "sqanti3_reasons": "all_canonical: non_canonical; NA value in min_cov",
+                "sqanti3_rules_filter": "Artifact",
+                "structural_category": "novel_not_in_catalog"
+              }
+            ],
+            "on_the_assembly": {
+              "contig": "HG00621#1#CM087849.1",
+              "label": "unspliced",
+              "motif": "NA",
+              "reads": 458,
+              "reads_same_canonical": 0,
+              "reads_unspliced": 458,
+              "sequence_across_the_gap": {
+                "in_assembly_haplotypes": "1",
+                "in_grch38": false,
+                "reads_with_75_bases_each_side": 455
+              }
+            },
+            "panel_genotype": "1|0",
+            "reads_contiguous": 458,
+            "reads_over_the_junction": 931,
+            "reads_with_another_gap": 15,
+            "reads_with_the_gap": 458,
+            "tool": {
+              "haplotype_motifs": "DEL,CG-AG",
+              "read_phase": "consistent",
+              "reads_from_the_explaining_haplotype": 200,
+              "reads_from_the_other_haplotype": 0,
+              "ref_motif": "CG-AG",
+              "spanning_reads": 458,
+              "variant_1kgp_calls": "deleted",
+              "variant_assembly_calls": "deleted"
+            }
+          },
+          "HG02717": {
+            "panel_genotype": "0|0",
+            "reads_contiguous": 999,
+            "reads_over_the_junction": 1004,
+            "reads_with_another_gap": 5,
+            "reads_with_the_gap": 0
+          },
+          "HG03516": {
+            "panel_genotype": "0|0",
+            "reads_contiguous": 450,
+            "reads_over_the_junction": 489,
+            "reads_with_another_gap": 39,
+            "reads_with_the_gap": 0
+          }
+        },
+        "junction": "chr4:1728043-1728078",
+        "junction_length": 36,
+        "strand": "+",
+        "variant": {
+          "alt": "A",
+          "bases_removed": 36,
+          "chrom": "chr4",
+          "panel_allele_frequency": {
+            "AFR": 0.0554,
+            "AMR": 0.0173,
+            "EAS": 0.012,
+            "EUR": 0.0213,
+            "SAS": 0.0715,
+            "all": 0.0379
+          },
+          "panel_id": "4:1728037:ACAAAGCGGA:A",
+          "panel_samples": 3202,
+          "pos": 1728037,
+          "ref": "ACAAAGCGGAGACTCCGCACGGAGCCGAGGAAGAATG",
+          "rsid": "rs745892211"
         }
       }
     },

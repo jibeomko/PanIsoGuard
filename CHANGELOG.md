@@ -130,6 +130,13 @@ this project uses [Semantic Versioning](https://semver.org) (pre-1.0: minor/patc
   junction, 66 of 66 assigned reads from the haplotype with the variant and all 70 at a GT-AG
   intron on the assembly; the two non-carriers have none in 1,639 reads. SQANTI3's rules
   filter discards the isoform as non-canonical.
+- A second junction followed the same way, of the other kind (`case.py` now also takes a
+  deletion of the panel over the junction; envelope block `cases.TACC3`). In TACC3 a 36-base
+  deletion inside a coding exon (rs745892211, 3.8 % in the panel) leaves a CG-AG gap on
+  GRCh38. The carrier, HG00621, has it in 458 of 931 reads over those bases, 200 of 200
+  assigned reads from the haplotype with the deletion and none of the 458 with a gap on the
+  assembly; the two non-carriers have none in 1,493 reads. With the gap closed the isoform is
+  an annotated transcript. `cases` also gains, per isoform, the row of `isoform_check.py`.
 - Ruleset `builtin-0.0.8` (TOML `default-0.0.8`). Every tracked benchmark envelope was
   regenerated with the 0.1.1 binary: no verdict and no score of 0.1.0 changed; `refbias_3way`
   gains the VCF arm and `chain_support` the read-share analysis. Junction reads are compared

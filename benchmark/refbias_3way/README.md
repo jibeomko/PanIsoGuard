@@ -664,10 +664,13 @@ the junctions its run explains removed is also compared with GENCODE directly.
   `withT` models that neither call set explains, `NOVEL_PROBABLE` in both runs with an RT-switch
   sign.
 
-## One junction followed through: HSD17B7
+## Two junctions followed through: HSD17B7 and TACC3
 
 The tables above count junctions. `case.py` follows one of them through every individual, to
-show what a verdict rests on (envelope block `cases`). The junction is
+show what a verdict rests on (envelope block `cases`). Two were followed, one of each kind:
+a splice site that a variant creates, and a gap where the person lacks the bases.
+
+**A created splice site.** The junction is
 chr1:162,806,951-162,812,297 on the plus strand, in HSD17B7.
 
 At chr1:162,806,951 GRCh38 has A and rs74116796 has G: the first two bases of the intron read
@@ -693,7 +696,9 @@ PanIsoGuard reads the variant from the person's 1000 Genomes calls, which do not
 the assembly, and from the assembly's own calls: canonical on one haplotype, `read_phase`
 `consistent`, isoform `REFERENCE_BIAS` (`haplotype_variant`) with either. The reads say the
 same thing three ways. The junction is used in the carrier only, from the haplotype with the
-G only, and on that haplotype it is an ordinary GT-AG intron.
+G only, and on that haplotype it is an ordinary GT-AG intron. The 9 reads with the isoform's
+whole chain have, on the assembly, a chain that no lifted GENCODE transcript has
+(`isoform_check.py`): the isoform is novel in the person too.
 
 One individual carries the allele here, and the effect of the longer exon on the protein was
 not examined.
@@ -707,6 +712,51 @@ case.py --name HSD17B7 --junction chr1:162806951-162812297 --rsid rs74116796 \
     --emit-metrics ../results/refbias_3way/metrics.json
 ```
 
+**A deletion.** The junction is chr4:1,728,043-1,728,078 on the plus strand, 36 bases inside
+an exon of TACC3: 25 annotated transcripts have an exon over them, 22 with the bases in the
+CDS. `case.py` takes a junction of this kind when the panel's record is a deletion over it.
+
+GRCh38 has a 36-base unit twice in a row there (chr4:1,728,038-1,728,073 and
+1,728,074-1,728,109, one base apart). The panel's record at chr4:1,728,037 removes the first
+copy (rs745892211), and the junction's gap leaves the same sequence. In the 1000 Genomes
+panel the deletion is at 3.8 % in all 3,202 samples, 7.2 % in the South Asian and 1.2 % in the
+East Asian ones. HG00621 is heterozygous (`1|0`); HG03516 and HG02717 are `0|0`.
+
+| | HG00621 (del/ref) | HG03516 (ref/ref) | HG02717 (ref/ref) |
+|---|---:|---:|---:|
+| reads over the 36 bases and 10 on either side | 931 | 489 | 1,004 |
+| of them with that gap | 458 (49.2 %) | 0 | 0 |
+| of them with no gap there | 458 | 450 | 999 |
+| of them with another gap of 5 bases or more | 15 | 39 | 5 |
+| junction reads assigned to a haplotype: with the deletion / without | 200 / 0 | | |
+| junction reads with no gap on the person's assembly | 458 of 458 | | |
+| reads with the isoform's whole chain: an annotated chain on the assembly | 20 of 20 | | |
+
+Most reads with another gap have the annotated intron that skips the exon
+(chr4:1,723,871-1,730,886; 4, 34 and 3 reads in the three columns). In HG00621 10 of the
+other 11 have a gap of 35 to 54 bases that overlaps the junction's.
+
+On GRCh38 the gap is CG-AG, and SQANTI3's rules filter discards the isoform
+(`all_canonical: non_canonical`), as in HSD17B7. PanIsoGuard finds the deletion in the
+person's 1000 Genomes calls and in the assembly's: `deleted` on one haplotype, `read_phase`
+`consistent`, isoform `REFERENCE_BIAS` (`haplotype_deletion`) with either. On the assembly
+the 458 reads cross with no gap, and the most frequent 150 bases they have across it (455
+reads have 75 on each side) are in haplotype 1 and nowhere within 5 kb in GRCh38
+(`sequence_check.py`). With the gap closed the isoform's chain is an annotated one.
+
+The two junctions look alike on GRCh38, a non-canonical novel junction in a model that
+SQANTI3 discards, and differ in the person. In HSD17B7 the reads splice, at a site the
+reference lacks, and the isoform is novel. In TACC3 they do not splice, and the isoform is a
+known transcript of a shorter allele. One individual carries each allele.
+
+```bash
+tabix "$KGP_URL/1kGP_high_coverage_Illumina.chr4.filtered.SNV_INDEL_SV_phased_panel.vcf.gz" chr4:1728037-1728037 > deletion.vcf
+case.py --name TACC3 --junction chr4:1728043-1728078 --rsid rs745892211 \
+    --individual HG03516=$WORK1,$DATA1 --individual HG02717=$WORK2,$DATA2 --individual HG00621=$WORK3,$DATA3 \
+    --panel-record deletion.vcf --panel-columns columns.txt --annotation gencode.v49.annotation.gtf \
+    --emit-metrics ../results/refbias_3way/metrics.json
+```
+
 ## Deliverables
 
 `run.sh` (all arms; `SAMPLE=`, `WORK=` and tool paths as env vars), `classify_junctions.py`
@@ -716,6 +766,7 @@ junction table and `--call-set NAME=PREFIX[,VCF]` a run with another call set;
 `--label <ID> --emit-metrics` adds the individual to the tracked envelope checked by
 `benchmark/results/collect.py --check`), `fetch_1kgp.sh` and `novel_isoform_regions.py` (the
 1000 Genomes genotypes of the regions that hold a novel junction), `case.py` (one junction
-through every individual), `sequence_check.py` and `isoform_check.py` (the standard on
-sequence, and the whole chains on the assembly). `classify_junctions.py` also counts, per junction, the unspliced
-reads that have a deletion operation of the intron's length (`n_unspliced_deletion_op`).
+through every individual, for a splice-site variant or a deletion), `sequence_check.py` and
+`isoform_check.py` (the standard on sequence, and the whole chains on the assembly).
+`classify_junctions.py` also counts, per junction, the unspliced reads that have a deletion
+operation of the intron's length (`n_unspliced_deletion_op`).
