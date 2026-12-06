@@ -201,7 +201,7 @@ where nothing expressed is unannotated, 0 / 3,198.
   distinct isoform from a rare recombinant of two expressed ones: that is why the lift stops at
   `NOVEL_PROBABLE`. The conditional column is a per-dataset knob: run `decoys` on your own
   BAM to see how combinatorial your expressed genes are at your depth before trusting the
-  lifted NIC calls as a set. 1-12 min genome-wide, 0.4 GB.
+  lifted NIC calls as a set. 1-11 min genome-wide, 0.53 GB (0.1.1).
 
 ## Reproduce
 

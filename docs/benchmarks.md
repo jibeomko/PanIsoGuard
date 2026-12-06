@@ -171,17 +171,20 @@ between implementation checks and independent evidence.
 ## Runtime & memory
 
 One thread, one `adjudicate` run with the long-read BAM, measured with `/usr/bin/time`
-(GENCODE v49 unless noted):
+(GENCODE v49 unless noted; version 0.1.1, each run alone with its inputs in the page cache;
+read from disk, a genome-wide run takes up to 1.5 times as long). The VCF row is the
+`C_vcf` cost in [refbias_3way](../benchmark/refbias_3way), which includes the reads' fit
+against each haplotype:
 
 | Data set | Isoforms | BAM | Other inputs | Wall time | Peak RAM |
 |---|---:|---:|---|---:|---:|
-| SQANTI-SIM chr22, FLAIR | 1,579 | 14 MB | SJ.tab | 0.5 s | 18 MB |
-| GM12878 ONT direct RNA, 285 novel chains | 285 | 0.27 GB | | 4 s | 0.41 GB |
-| LRGASP WTC11 PacBio, IsoQuant | 78,256 | 3.5 GB | SJ.tab | 2.2 min | 0.59 GB |
-| LRGASP WTC11 ONT, IsoQuant | 39,542 | 12.4 GB | SJ.tab | 5.9 min | 0.44 GB |
-| HG03516 Kinnex, IsoQuant | 68,011 | 5.1 GB | Two haplotype FASTAs | 3.3 min | 0.47 GB |
-| HG03516 Kinnex, IsoQuant | 68,011 | 5.1 GB | Two haploid VCFs (8.0 M records) | 3.6 min | 0.6 GB |
-| `decoys` on the same BAMs | 139,003 decoys | | | 1-12 min | 0.41 GB |
+| SQANTI-SIM chr22, FLAIR | 1,579 | 14 MB | SJ.tab | 0.4 s | 18 MB |
+| GM12878 ONT direct RNA, 285 novel chains | 285 | 0.27 GB | | 3 s | 0.53 GB |
+| LRGASP WTC11 PacBio, IsoQuant | 78,256 | 3.5 GB | SJ.tab | 2.1 min | 0.59 GB |
+| LRGASP WTC11 ONT, IsoQuant | 39,542 | 12.4 GB | SJ.tab | 5.8 min | 0.55 GB |
+| HG03516 Kinnex, IsoQuant | 68,011 | 5.1 GB | Two haplotype FASTAs | 3.3 min | 0.57 GB |
+| HG03516 Kinnex, IsoQuant | 68,011 | 5.1 GB | Two haploid VCFs (8.0 M records) | 4.2 min | 0.6 GB |
+| `decoys` on the same BAMs | 139,003 decoys | | | 1-11 min | 0.53 GB |
 
 Building the GENCODE v49 catalog takes about 3 s of that; the rest is reading the BAM at each
 junction and chain. The callers and the alignment take most of the total time of a study.
