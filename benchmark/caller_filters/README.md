@@ -94,10 +94,13 @@ isoforms per class, which rules out every caller but TALON (697 genuine / 1,063 
 |---|---:|---:|---:|
 | SQANTI3 ML, default labels | 0.40 | 0.90 | n/a |
 | SQANTI3 ML, trained on the truth (2-fold CV) | 0.740 | 0.518 | 0.737 |
-| PanIsoGuard + BAM, no training | 0.716 | 0.709 | 0.629 |
+| PanIsoGuard + BAM, no training | 0.716 | 0.709 | 0.632 |
+
+PanIsoGuard's AUPRC ranks the isoforms by verdict class, as in `../sqanti3_filter_h2h`; the
+envelope holds it for every caller (`auprc` under each `panisoguard_bam` entry).
 
 Given ground-truth labels, SQANTI3's own features rank TALON's isoforms better than
-PanIsoGuard's rules do (AUPRC 0.737 vs 0.629) and reach a similar precision at lower recall.
+PanIsoGuard's rules do (AUPRC 0.737 vs 0.632) and reach a similar precision at lower recall.
 That is the ceiling of a supervised filter on a permissive caller; it needs labelled
 truth, which no real data set provides, and it says nothing about why an isoform was kept.
 

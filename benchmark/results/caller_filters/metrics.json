@@ -1,7 +1,7 @@
 {
   "command": "benchmark/caller_filters/run.sh; score_filters.py --work ... --pig-dir ... --caller ... --family ... --emit-metrics",
   "data_provenance": "chr22 SQANTI-SIM truth set (benchmark/sqanti_sim) called by FLAIR, IsoQuant, Bambu (NDR 0.5), ESPRESSO and TALON (filtered) on one alignment (benchmark/multicaller); SQANTI3 6.0.1 per caller; PanIsoGuard runs of benchmark/chain_support (ruleset 0.0.5); Bambu NDR 0.3/0.2/0.1 and TALON before talon_filter_transcripts re-run for the caller-knob comparison. Public/simulated.",
-  "generated_utc": "2026-12-03T13:07:41Z",
+  "generated_utc": "2026-12-06T07:39:14Z",
   "metrics": {
     "caller_own_knob": {
       "bambu": {
@@ -144,6 +144,7 @@
             "panisoguard_bam": {
               "FP": 120,
               "TP": 389,
+              "auprc": 0.763,
               "coverage": 0.929,
               "prec": 0.764,
               "rec": 0.951,
@@ -168,6 +169,7 @@
         "panisoguard_bam": {
           "FP": 120,
           "TP": 389,
+          "auprc": 0.763,
           "coverage": 0.922,
           "prec": 0.764,
           "rec": 0.951,
@@ -176,6 +178,7 @@
         "panisoguard_bam_sr1M": {
           "FP": 131,
           "TP": 393,
+          "auprc": 0.733,
           "coverage": 0.96,
           "prec": 0.75,
           "rec": 0.961,
@@ -206,6 +209,7 @@
             "panisoguard_bam": {
               "FP": 0,
               "TP": 0,
+              "auprc": 0.556,
               "coverage": 0.0,
               "prec": null,
               "rec": 0.0,
@@ -234,6 +238,7 @@
             "panisoguard_bam": {
               "FP": 7,
               "TP": 521,
+              "auprc": 0.987,
               "coverage": 0.955,
               "prec": 0.987,
               "rec": 0.956,
@@ -258,6 +263,7 @@
         "panisoguard_bam": {
           "FP": 7,
           "TP": 521,
+          "auprc": 0.986,
           "coverage": 0.921,
           "prec": 0.987,
           "rec": 0.939,
@@ -266,6 +272,7 @@
         "panisoguard_bam_sr1M": {
           "FP": 7,
           "TP": 524,
+          "auprc": 0.986,
           "coverage": 0.932,
           "prec": 0.987,
           "rec": 0.944,
@@ -296,6 +303,7 @@
             "panisoguard_bam": {
               "FP": 0,
               "TP": 0,
+              "auprc": 0.918,
               "coverage": 0.0,
               "prec": null,
               "rec": 0.0,
@@ -324,6 +332,7 @@
             "panisoguard_bam": {
               "FP": 4,
               "TP": 546,
+              "auprc": 0.984,
               "coverage": 0.786,
               "prec": 0.993,
               "rec": 0.948,
@@ -348,6 +357,7 @@
         "panisoguard_bam": {
           "FP": 4,
           "TP": 546,
+          "auprc": 0.953,
           "coverage": 0.632,
           "prec": 0.993,
           "rec": 0.748,
@@ -356,6 +366,7 @@
         "panisoguard_bam_sr1M": {
           "FP": 4,
           "TP": 549,
+          "auprc": 0.975,
           "coverage": 0.737,
           "prec": 0.993,
           "rec": 0.752,
@@ -386,6 +397,7 @@
             "panisoguard_bam": {
               "FP": 0,
               "TP": 0,
+              "auprc": 0.988,
               "coverage": 0.0,
               "prec": null,
               "rec": 0.0,
@@ -414,6 +426,7 @@
             "panisoguard_bam": {
               "FP": 4,
               "TP": 430,
+              "auprc": 0.99,
               "coverage": 0.948,
               "prec": 0.991,
               "rec": 0.958,
@@ -438,6 +451,7 @@
         "panisoguard_bam": {
           "FP": 4,
           "TP": 430,
+          "auprc": 0.988,
           "coverage": 0.702,
           "prec": 0.991,
           "rec": 0.708,
@@ -446,6 +460,7 @@
         "panisoguard_bam_sr1M": {
           "FP": 4,
           "TP": 435,
+          "auprc": 0.987,
           "coverage": 0.717,
           "prec": 0.991,
           "rec": 0.717,
@@ -476,6 +491,7 @@
             "panisoguard_bam": {
               "FP": 0,
               "TP": 0,
+              "auprc": 0.182,
               "coverage": 0.0,
               "prec": null,
               "rec": 0.0,
@@ -504,6 +520,7 @@
             "panisoguard_bam": {
               "FP": 196,
               "TP": 494,
+              "auprc": 0.715,
               "coverage": 0.94,
               "prec": 0.716,
               "rec": 0.965,
@@ -528,6 +545,7 @@
         "panisoguard_bam": {
           "FP": 196,
           "TP": 494,
+          "auprc": 0.632,
           "coverage": 0.392,
           "prec": 0.716,
           "rec": 0.709,
@@ -536,6 +554,7 @@
         "panisoguard_bam_sr1M": {
           "FP": 199,
           "TP": 491,
+          "auprc": 0.626,
           "coverage": 0.404,
           "prec": 0.712,
           "rec": 0.704,
