@@ -174,8 +174,9 @@ flags stay visible in the `evidence` block of `attribution.jsonl`.
        `chain_support_with_<mechanism>`), since 0.0.7. The RT-switch sign stopped demoting
        methodological support in ruleset 0.0.5: on SQANTI-SIM every isoform it held was
        genuine (26 / 0 with short reads, 57 / 0 without), and SQANTI3's `RTS_stage` is TRUE
-       on 12-18 % of LRGASP's experimentally validated isoforms (what the choice moves per
-       dataset: [benchmark/rts_sensitivity](../benchmark/rts_sensitivity)). The intra-priming sign still
+       on 12-18 % of LRGASP's experimentally validated isoforms that IsoQuant reconstructed,
+       known ones included (what the choice moves per dataset:
+       [benchmark/rts_sensitivity](../benchmark/rts_sensitivity)). The intra-priming sign still
        holds: the simulator does not model it (4 / 0 there says nothing), and on real Iso-Seq
        it marks 2,000-3,000 chain-supported isoforms per sample that SQANTI3's filter also
        rejects ([benchmark/refbias_3way](../benchmark/refbias_3way)). With `--bam`, the adjudicator counts the
