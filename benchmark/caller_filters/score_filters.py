@@ -13,6 +13,7 @@ Usage: score_filters.py --work W --pig-dir CHAIN_SUPPORT_OUT
          [--emit-metrics ../results/caller_filters/metrics.json]
 """
 import argparse, datetime, json, os, sys
+from collections import Counter
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "sqanti3_filter_h2h"))
 from score_h2h import GROUPS, build_labels, load, metrics, table  # noqa: E402
@@ -49,7 +50,8 @@ def pig_point(path, ids, label, denom):
     auprc = metrics(load("pig", path), ids, label)["auprc"]   # ranked by verdict class, as in sqanti3_filter_h2h
     out = pr(tp, fp, denom)
     out.update(coverage=round(len(dec) / len(ids), 3) if ids else None, selective_risk=round(wrong / len(dec), 3) if dec else None,
-               auprc=None if auprc != auprc else round(auprc, 3))
+               auprc=None if auprc != auprc else round(auprc, 3),
+               genuine_not_passed=dict(Counter(cls.get(t, "missing") for t in ids if label[t] == "genuine_novel" and cls.get(t) not in POSITIVE)))
     return out
 
 

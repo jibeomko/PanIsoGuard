@@ -1,7 +1,7 @@
 {
   "command": "benchmark/caller_filters/run.sh; score_filters.py --work ... --pig-dir ... --caller ... --family ... --emit-metrics",
   "data_provenance": "chr22 SQANTI-SIM truth set (benchmark/sqanti_sim) called by FLAIR, IsoQuant, Bambu (NDR 0.5), ESPRESSO and TALON (filtered) on one alignment (benchmark/multicaller); SQANTI3 6.0.1 per caller; PanIsoGuard runs of benchmark/chain_support (ruleset 0.0.5); Bambu NDR 0.3/0.2/0.1 and TALON before talon_filter_transcripts re-run for the caller-knob comparison. Public/simulated.",
-  "generated_utc": "2026-12-06T07:39:14Z",
+  "generated_utc": "2026-12-06T11:02:38Z",
   "metrics": {
     "caller_own_knob": {
       "bambu": {
@@ -146,6 +146,9 @@
               "TP": 389,
               "auprc": 0.763,
               "coverage": 0.929,
+              "genuine_not_passed": {
+                "UNCONFIRMED": 20
+              },
               "prec": 0.764,
               "rec": 0.951,
               "selective_risk": 0.236
@@ -171,6 +174,9 @@
           "TP": 389,
           "auprc": 0.763,
           "coverage": 0.922,
+          "genuine_not_passed": {
+            "UNCONFIRMED": 20
+          },
           "prec": 0.764,
           "rec": 0.951,
           "selective_risk": 0.236
@@ -180,6 +186,10 @@
           "TP": 393,
           "auprc": 0.733,
           "coverage": 0.96,
+          "genuine_not_passed": {
+            "ARTIFACT": 2,
+            "UNCONFIRMED": 14
+          },
           "prec": 0.75,
           "rec": 0.961,
           "selective_risk": 0.251
@@ -211,6 +221,9 @@
               "TP": 0,
               "auprc": 0.556,
               "coverage": 0.0,
+              "genuine_not_passed": {
+                "KNOWN_FRAGMENT": 10
+              },
               "prec": null,
               "rec": 0.0,
               "selective_risk": null
@@ -240,6 +253,9 @@
               "TP": 521,
               "auprc": 0.987,
               "coverage": 0.955,
+              "genuine_not_passed": {
+                "UNCONFIRMED": 24
+              },
               "prec": 0.987,
               "rec": 0.956,
               "selective_risk": 0.013
@@ -265,6 +281,10 @@
           "TP": 521,
           "auprc": 0.986,
           "coverage": 0.921,
+          "genuine_not_passed": {
+            "KNOWN_FRAGMENT": 10,
+            "UNCONFIRMED": 24
+          },
           "prec": 0.987,
           "rec": 0.939,
           "selective_risk": 0.013
@@ -274,6 +294,11 @@
           "TP": 524,
           "auprc": 0.986,
           "coverage": 0.932,
+          "genuine_not_passed": {
+            "ARTIFACT": 2,
+            "KNOWN_FRAGMENT": 10,
+            "UNCONFIRMED": 19
+          },
           "prec": 0.987,
           "rec": 0.944,
           "selective_risk": 0.017
@@ -305,6 +330,10 @@
               "TP": 0,
               "auprc": 0.918,
               "coverage": 0.0,
+              "genuine_not_passed": {
+                "KNOWN_FRAGMENT": 153,
+                "UNCONFIRMED": 1
+              },
               "prec": null,
               "rec": 0.0,
               "selective_risk": null
@@ -334,6 +363,9 @@
               "TP": 546,
               "auprc": 0.984,
               "coverage": 0.786,
+              "genuine_not_passed": {
+                "UNCONFIRMED": 30
+              },
               "prec": 0.993,
               "rec": 0.948,
               "selective_risk": 0.007
@@ -359,6 +391,10 @@
           "TP": 546,
           "auprc": 0.953,
           "coverage": 0.632,
+          "genuine_not_passed": {
+            "KNOWN_FRAGMENT": 153,
+            "UNCONFIRMED": 31
+          },
           "prec": 0.993,
           "rec": 0.748,
           "selective_risk": 0.007
@@ -368,6 +404,11 @@
           "TP": 549,
           "auprc": 0.975,
           "coverage": 0.737,
+          "genuine_not_passed": {
+            "ARTIFACT": 5,
+            "KNOWN_FRAGMENT": 153,
+            "UNCONFIRMED": 23
+          },
           "prec": 0.993,
           "rec": 0.752,
           "selective_risk": 0.014
@@ -399,6 +440,10 @@
               "TP": 0,
               "auprc": 0.988,
               "coverage": 0.0,
+              "genuine_not_passed": {
+                "KNOWN_FRAGMENT": 157,
+                "UNCONFIRMED": 1
+              },
               "prec": null,
               "rec": 0.0,
               "selective_risk": null
@@ -428,6 +473,9 @@
               "TP": 430,
               "auprc": 0.99,
               "coverage": 0.948,
+              "genuine_not_passed": {
+                "UNCONFIRMED": 19
+              },
               "prec": 0.991,
               "rec": 0.958,
               "selective_risk": 0.009
@@ -453,6 +501,10 @@
           "TP": 430,
           "auprc": 0.988,
           "coverage": 0.702,
+          "genuine_not_passed": {
+            "KNOWN_FRAGMENT": 157,
+            "UNCONFIRMED": 20
+          },
           "prec": 0.991,
           "rec": 0.708,
           "selective_risk": 0.009
@@ -462,6 +514,11 @@
           "TP": 435,
           "auprc": 0.987,
           "coverage": 0.717,
+          "genuine_not_passed": {
+            "ARTIFACT": 1,
+            "KNOWN_FRAGMENT": 157,
+            "UNCONFIRMED": 14
+          },
           "prec": 0.991,
           "rec": 0.717,
           "selective_risk": 0.011
@@ -493,6 +550,10 @@
               "TP": 0,
               "auprc": 0.182,
               "coverage": 0.0,
+              "genuine_not_passed": {
+                "KNOWN_FRAGMENT": 182,
+                "UNCONFIRMED": 2
+              },
               "prec": null,
               "rec": 0.0,
               "selective_risk": null
@@ -522,6 +583,9 @@
               "TP": 494,
               "auprc": 0.715,
               "coverage": 0.94,
+              "genuine_not_passed": {
+                "UNCONFIRMED": 18
+              },
               "prec": 0.716,
               "rec": 0.965,
               "selective_risk": 0.284
@@ -547,6 +611,11 @@
           "TP": 494,
           "auprc": 0.632,
           "coverage": 0.392,
+          "genuine_not_passed": {
+            "KNOWN_FRAGMENT": 182,
+            "UNCONFIRMED": 20,
+            "UNRESOLVED": 1
+          },
           "prec": 0.716,
           "rec": 0.709,
           "selective_risk": 0.284
@@ -556,6 +625,12 @@
           "TP": 491,
           "auprc": 0.626,
           "coverage": 0.404,
+          "genuine_not_passed": {
+            "ARTIFACT": 5,
+            "KNOWN_FRAGMENT": 182,
+            "UNCONFIRMED": 18,
+            "UNRESOLVED": 1
+          },
           "prec": 0.712,
           "rec": 0.704,
           "selective_risk": 0.287

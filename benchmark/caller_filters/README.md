@@ -25,13 +25,16 @@ coverage column here, so it is the perc_A + RTS rules.
 - Without short reads SQANTI3's rules filter does not add precision to four of the five
   callers (± 0.01) and costs 10-13 % of their genuine isoforms; FLAIR is the exception (+0.08).
 - PanIsoGuard raises precision on every caller: by 0.01-0.02 where the caller is already
-  strict (IsoQuant, ESPRESSO, Bambu), by 0.15 on FLAIR and 0.32 on TALON, keeping 71-95 % of the
-  genuine isoforms. The selective risk says where the gain is cheap: 0.7-1.3 % of its decisive
+  strict (IsoQuant, ESPRESSO, Bambu), by 0.15 on FLAIR and 0.32 on TALON, lifting 71-95 % of the
+  genuine isoforms. It discards none of the others: it holds 3-5 % of the genuine isoforms and
+  reports the genuine ISMs as known fragments (`genuine_not_passed` under each
+  `panisoguard_bam` entry of the envelope). The selective risk says where the gain is cheap: 0.7-1.3 % of its decisive
   calls are wrong on FLAIR, IsoQuant and ESPRESSO, 24-28 % on Bambu and TALON, whose false
   chains are carried by reads ([../chain_support](../chain_support)).
 - For a strict caller the gain is reasons, not precision. On IsoQuant PanIsoGuard moves
-  precision from 0.982 to 0.991 and holds 29 % of the genuine isoforms for review; what it adds
-  there is the per-isoform evidence, the reference-bias check and the verdict trail.
+  precision from 0.982 to 0.991, holds 3 % of the genuine isoforms for review and reports 26 %
+  (ISMs) as known fragments; what it adds there is the per-isoform evidence, the reference-bias
+  check and the verdict trail.
 
 ## ISMs and NIC+NNC apart
 
