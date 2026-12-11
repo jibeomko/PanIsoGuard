@@ -78,6 +78,18 @@ TEST_CASE("BAM chain support counts primary reads carrying the whole intron chai
   CHECK(s2.n_partial == 4);
   CHECK(s2.n_span == 0);      // no read reaches past the second intron
 
+  // Repeated queries sharing the same first donor hit the donor cache and preserve exact counts.
+  const ChainBamSupport s1_cached = r.chain_support(one);
+  CHECK(s1_cached.n_full == s1.n_full);
+  CHECK(s1_cached.n_partial == s1.n_partial);
+  CHECK(s1_cached.n_span == s1.n_span);
+  IntronChain alt_end = one;
+  alt_end.introns = {{2000, 2900}};
+  const ChainBamSupport s_alt = r.chain_support(alt_end);
+  CHECK(s_alt.evaluated);
+  CHECK(s_alt.n_full == 0);
+  CHECK(s_alt.n_span == 4);   // all four primary reads still span [2000, 2900)
+
   IntronChain mono = one;
   mono.introns.clear();
   CHECK_FALSE(r.chain_support(mono).evaluated);

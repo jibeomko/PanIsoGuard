@@ -106,17 +106,18 @@ int cmd_decoys(int argc, char** argv) {
     std::unordered_map<std::string, const Transcript*> by_id;
     for (const auto& t : ts) by_id.emplace(t.id, &t);
     // A chain on a contig the BAM header does not name was not looked for: neither it nor its
-    // parents enter a count.
+    // parents enter a count. Evaluate parents lazily alongside their gene's decoys so first-donor
+    // BAM queries stay hot in BamReader's donor cache within each gene.
     std::unordered_map<std::string, int> parent_full;
     Tally parents;
-    for (const auto& d : decoys) {
-      for (const std::string* p : {&d.parent_a, &d.parent_b}) {
-        if (parent_full.count(*p)) continue;
-        const ChainBamSupport s = bam.chain_support(by_id.at(*p)->chain);
-        parent_full[*p] = s.n_full;
-        if (s.evaluated) parents.add(s.n_full >= min_full);
-      }
-    }
+    auto parent_reads = [&](const std::string& pid) -> int {
+      const auto it = parent_full.find(pid);
+      if (it != parent_full.end()) return it->second;
+      const ChainBamSupport ps = bam.chain_support(by_id.at(pid)->chain);
+      parent_full.emplace(pid, ps.n_full);
+      if (ps.evaluated) parents.add(ps.n_full >= min_full);
+      return ps.n_full;
+    };
     std::ofstream tsv(out_prefix + ".decoys.tsv");
     if (!tsv) throw std::runtime_error("cannot write " + out_prefix + ".decoys.tsv");
     tsv << "decoy_id\tchrom\tstrand\tgene_id\tn_introns\tparent_a\tparent_b\tintrons_1based\t"
@@ -129,7 +130,7 @@ int cmd_decoys(int argc, char** argv) {
       ++k;   // the decoy's number in the set built from this annotation and seed, whatever the BAM holds
       if (!s.evaluated) { ++not_evaluable; continue; }
       const bool lifted = s.n_full >= min_full;
-      const int pa = parent_full[d.parent_a], pb = parent_full[d.parent_b];
+      const int pa = parent_reads(d.parent_a), pb = parent_reads(d.parent_b);
       all.add(lifted);
       by_n[d.chain.introns.size()].add(lifted);
       if (pa >= min_full && pb >= min_full) both_parents.add(lifted);

@@ -3,9 +3,12 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
+#include <list>
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <unordered_map>
+#include <utility>
 #include <vector>
 
 #include <htslib/hts.h>
@@ -14,10 +17,41 @@
 namespace panisoguard {
 
 struct BamReader::Impl {
+  struct DonorKey {
+    int tid = -1;
+    int64_t donor = 0;
+    bool operator==(const DonorKey& o) const { return tid == o.tid && donor == o.donor; }
+  };
+  struct DonorKeyHash {
+    std::size_t operator()(const DonorKey& k) const {
+      const uint64_t a = static_cast<uint64_t>(static_cast<uint32_t>(k.tid));
+      const uint64_t b = static_cast<uint64_t>(k.donor);
+      return static_cast<std::size_t>((a * 0x9e3779b97f4a7c15ULL) ^ b);
+    }
+  };
+  struct DonorRead {
+    int64_t pos = 0;
+    int64_t end = 0;
+    Strand strand = Strand::kUnknown;
+    std::vector<Junction> introns;
+  };
+  struct DonorEntry {
+    std::vector<DonorRead> reads;
+    std::size_t bytes = 0;
+  };
+  using DonorLru = std::list<std::pair<DonorKey, DonorEntry>>;
+
+  static constexpr std::size_t kMaxDonorCacheBytes = 32u * 1024u * 1024u;
+
   htsFile* fp = nullptr;
   sam_hdr_t* hdr = nullptr;
   hts_idx_t* idx = nullptr;
   std::string path;
+  mutable DonorLru donor_lru;
+  mutable std::unordered_map<DonorKey, DonorLru::iterator, DonorKeyHash> donor_map;
+  mutable std::size_t donor_cache_bytes = 0;
+
+  const std::vector<DonorRead>& donor_reads(int tid, const std::string& chrom, int64_t donor) const;
 };
 
 BamReader::BamReader(const std::string& path, const std::string& reference) : impl_(new Impl) {
@@ -176,40 +210,70 @@ JunctionBamFeatures BamReader::features_at_junction(const std::string& chrom, co
   return f;
 }
 
-ChainBamSupport BamReader::chain_support(const IntronChain& chain) const {
-  ChainBamSupport s;
-  if (chain.monoexonic()) return s;
-  const int tid = sam_hdr_name2tid(impl_->hdr, chain.chrom.c_str());
-  if (tid < 0) return s;
+const std::vector<BamReader::Impl::DonorRead>& BamReader::Impl::donor_reads(int tid, const std::string& chrom,
+                                                                            int64_t donor) const {
+  const DonorKey key{tid, donor};
+  const auto hit = donor_map.find(key);
+  if (hit != donor_map.end()) {
+    donor_lru.splice(donor_lru.begin(), donor_lru, hit->second);
+    return hit->second->second.reads;
+  }
+
   // A read carrying the chain aligns across the first intron's donor base, so fetching the
-  // reads at that one position is enough (and far cheaper than the whole isoform span in a
-  // deep, isoform-rich locus). n_partial is counted over the same reads.
-  const int64_t beg = chain.introns.front().start > 0 ? chain.introns.front().start - 1 : 0;
-  const int64_t end = chain.introns.front().start + 1;
-  const Itr itr = query(impl_->idx, impl_->path, tid, beg, end);
+  // reads at that one position suffices for every isoform or decoy sharing that first donor.
+  const int64_t beg = donor > 0 ? donor - 1 : 0;
+  const int64_t end = donor + 1;
+  const Itr itr = query(idx, path, tid, beg, end);
   const Rec rec = new_record();
   bam1_t* b = rec.get();
-  std::vector<Junction> introns;
+  std::vector<DonorRead> reads;
+  std::size_t bytes = sizeof(DonorEntry) + 64u;
   int ret;
-  while ((ret = sam_itr_next(impl_->fp, itr.get(), b)) >= 0) {
+  while ((ret = sam_itr_next(fp, itr.get(), b)) >= 0) {
     if (b->core.flag & (BAM_FUNMAP | BAM_FSECONDARY | BAM_FSUPPLEMENTARY)) continue;
-    if (!strand_compatible(b, chain.strand)) continue;
-    introns.clear();
+    DonorRead dr;
+    dr.pos = b->core.pos;
+    dr.strand = read_strand(b);
     const uint32_t* cig = bam_get_cigar(b);
     int64_t rpos = b->core.pos;
     for (int i = 0; i < static_cast<int>(b->core.n_cigar); ++i) {
       const int op = bam_cigar_op(cig[i]);
       const int len = bam_cigar_oplen(cig[i]);
-      if (op == BAM_CREF_SKIP) { introns.push_back(Junction{rpos, rpos + len}); rpos += len; }
+      if (op == BAM_CREF_SKIP) { dr.introns.push_back(Junction{rpos, rpos + len}); rpos += len; }
       else if (op == BAM_CMATCH || op == BAM_CEQUAL || op == BAM_CDIFF || op == BAM_CDEL) rpos += len;
     }
-    // aligned on both sides of the chain: before its first intron and after its last
-    if (b->core.pos < chain.introns.front().start && rpos > chain.introns.back().end) ++s.n_span;
-    if (introns.empty()) continue;
-    if (contiguous_subchain(chain.introns, introns)) ++s.n_full;
-    else if (contiguous_subchain(introns, chain.introns)) ++s.n_partial;
+    dr.end = rpos;
+    bytes += sizeof(DonorRead) + dr.introns.capacity() * sizeof(Junction);
+    reads.push_back(std::move(dr));
   }
-  check_read(ret, impl_->path, chain.chrom);
+  check_read(ret, path, chrom);
+
+  while (!donor_lru.empty() && donor_cache_bytes + bytes > kMaxDonorCacheBytes) {
+    donor_cache_bytes -= donor_lru.back().second.bytes;
+    donor_map.erase(donor_lru.back().first);
+    donor_lru.pop_back();
+  }
+  donor_lru.emplace_front(key, DonorEntry{std::move(reads), bytes});
+  donor_map[key] = donor_lru.begin();
+  donor_cache_bytes += bytes;
+  return donor_lru.front().second.reads;
+}
+
+ChainBamSupport BamReader::chain_support(const IntronChain& chain) const {
+  ChainBamSupport s;
+  if (chain.monoexonic()) return s;
+  const int tid = sam_hdr_name2tid(impl_->hdr, chain.chrom.c_str());
+  if (tid < 0) return s;
+  const int64_t first_start = chain.introns.front().start;
+  const int64_t last_end = chain.introns.back().end;
+  for (const Impl::DonorRead& r : impl_->donor_reads(tid, chain.chrom, first_start)) {
+    if (chain.strand != Strand::kUnknown && r.strand != Strand::kUnknown && r.strand != chain.strand) continue;
+    // aligned on both sides of the chain: before its first intron and after its last
+    if (r.pos < first_start && r.end > last_end) ++s.n_span;
+    if (r.introns.empty()) continue;
+    if (contiguous_subchain(chain.introns, r.introns)) ++s.n_full;
+    else if (contiguous_subchain(r.introns, chain.introns)) ++s.n_partial;
+  }
   s.evaluated = true;
   return s;
 }
