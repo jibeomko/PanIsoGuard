@@ -6,6 +6,9 @@
 #include <map>
 #include <memory>
 
+#include <htslib/hts.h>
+#include <htslib/vcf.h>
+
 #include "panisoguard/adjudicator.hpp"
 #include "panisoguard/gtf.hpp"
 #include "panisoguard/variant_motif.hpp"
@@ -140,10 +143,38 @@ TEST_CASE("VcfHaplotypes refuses what it cannot read safely", "[vcf]") {
   REQUIRE_THROWS_WITH(VcfHaplotypes(tiny("two_jx_twosample.vcf.gz")), Catch::Contains("--vcf-sample"));
   CHECK_NOTHROW(VcfHaplotypes(tiny("two_jx_twosample.vcf.gz"), "S2"));
   REQUIRE_THROWS_WITH(VcfHaplotypes(tiny("two_jx_twosample.vcf.gz"), "S9"), Catch::Contains("S9"));
-  // S2 of the two-sample file carries both variants on haplotype 1
+  // S1 is 0|0 (reference) at both sites; S2 carries both variants on haplotype 1 (1|0)
+  VcfHaplotypes s1(tiny("two_jx_twosample.vcf.gz"), "S1");
   VcfHaplotypes s2(tiny("two_jx_twosample.vcf.gz"), "S2");
   WindowPhase wp;
+  CHECK(s1.overlay("chrT2", 20, 22, "GG", wp) == std::vector<std::string>{"GG", "GG"});
+  CHECK(s1.overlay("chrT2", 60, 62, "GG", wp) == std::vector<std::string>{"GG", "GG"});
   CHECK(s2.overlay("chrT2", 20, 22, "GG", wp) == std::vector<std::string>{"GT", "GG"});
+  CHECK(s2.overlay("chrT2", 60, 62, "GG", wp) == std::vector<std::string>{"GT", "GG"});
+  // Multi-sample BCF subsetting gives the exact same haplotypes as the VCF
+  const std::string two_bcf = scratch("two_jx_twosample.bcf");
+  {
+    htsFile* in_fp = hts_open(tiny("two_jx_twosample.vcf.gz").c_str(), "r");
+    REQUIRE(in_fp != nullptr);
+    bcf_hdr_t* h = bcf_hdr_read(in_fp);
+    REQUIRE(h != nullptr);
+    htsFile* out_fp = hts_open(two_bcf.c_str(), "wb");
+    REQUIRE(out_fp != nullptr);
+    REQUIRE(bcf_hdr_write(out_fp, h) == 0);
+    bcf1_t* rec = bcf_init();
+    while (bcf_read(in_fp, h, rec) == 0) REQUIRE(bcf_write(out_fp, h, rec) == 0);
+    bcf_destroy(rec);
+    REQUIRE(hts_close(out_fp) == 0);
+    bcf_hdr_destroy(h);
+    REQUIRE(hts_close(in_fp) == 0);
+    REQUIRE(bcf_index_build(two_bcf.c_str(), 14) == 0);
+  }
+  VcfHaplotypes bcf_s1(two_bcf, "S1");
+  VcfHaplotypes bcf_s2(two_bcf, "S2");
+  CHECK(bcf_s1.overlay("chrT2", 60, 62, "GG", wp) == std::vector<std::string>{"GG", "GG"});
+  CHECK(bcf_s2.overlay("chrT2", 60, 62, "GG", wp) == std::vector<std::string>{"GT", "GG"});
+  std::remove(two_bcf.c_str());
+  std::remove((two_bcf + ".csi").c_str());
   // an uncompressed, unindexed VCF is refused
   const std::string plain = scratch("plain.vcf");
   { std::ofstream(plain) << "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tS1\n"; }

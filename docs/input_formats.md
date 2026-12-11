@@ -106,8 +106,10 @@ is the largest genotype in the file, read once when the file is opened. A contig
 the VCF header is not evaluable; a contig present without records is reference.
 `--haplotype-vcf` and `--reference-haplotype` are not combined in one run.
 
-- Opening reads the whole file once, every sample's columns included. From a panel of many
-  samples, write the sample's own file first (`bcftools view -s NAME -c 1`).
+- Opening streams the file once to check every record and determine the sample's ploidy,
+  unpacking only the selected sample's genotype column. From a large panel where most sites do
+  not vary in the sample, writing the sample's own file first (`bcftools view -s NAME -c 1`)
+  still avoids scanning sites the sample does not carry.
 - Every record is applied, whatever its FILTER column says, as `bcftools consensus` does. To
   leave records out, filter the file first (`bcftools view -f PASS`).
 - Contig names are those of `--reference` and the isoform file. A VCF or haplotype FASTA that

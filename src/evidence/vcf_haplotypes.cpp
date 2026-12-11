@@ -143,6 +143,17 @@ VcfHaplotypes::VcfHaplotypes(const std::string& path, const std::string& sample)
       bcf_sr_destroy(impl_->sr); delete impl_;
       throw std::runtime_error("--vcf-sample " + sample + " is not in " + path);
     }
+    // Subset the header to the target sample so htslib skips unpacking the other samples'
+    // columns during the initial ploidy/integrity scan and every windowed query. Names that
+    // use bcf_hdr_set_samples syntax ('-', leading '^', or ',') keep full-row indexing.
+    if (impl_->n_samples > 1 && sample != "-" && sample[0] != '^' && sample.find(',') == std::string::npos) {
+      if (bcf_hdr_set_samples(impl_->hdr, sample.c_str(), 0) != 0 || bcf_hdr_nsamples(impl_->hdr) != 1) {
+        bcf_sr_destroy(impl_->sr); delete impl_;
+        throw std::runtime_error("cannot select --vcf-sample " + sample + " in " + path);
+      }
+      impl_->n_samples = 1;
+      impl_->sample_idx = 0;
+    }
   } else if (impl_->n_samples > 1) {
     const int n = impl_->n_samples;   // read before the Impl is freed
     bcf_sr_destroy(impl_->sr); delete impl_;
