@@ -135,7 +135,7 @@ environment, so you do not need to install a system compiler or htslib first.
 git clone https://github.com/jibeomko/PanIsoGuard.git
 cd PanIsoGuard
 conda create -y -n panisoguard --override-channels -c conda-forge -c bioconda \
-    cxx-compiler c-compiler cmake make zlib "htslib>=1.18"
+    cxx-compiler c-compiler cmake make zlib "htslib>=1.17"
 conda activate panisoguard
 
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -160,7 +160,7 @@ export PATH="$PWD/build:$PATH"
 
 ### Use your own compiler and htslib
 
-You need a C++17 compiler, CMake 3.20 or newer, and htslib 1.18 or newer. Check your
+You need a C++17 compiler, CMake 3.20 or newer, and htslib 1.17 or newer. Check your
 distribution's htslib version before building. CMake searches the active `$CONDA_PREFIX`
 for htslib; for another installation, add `-DCMAKE_PREFIX_PATH=/path/to/prefix` to the
 configure command, replacing `/path/to/prefix` with the prefix containing htslib's

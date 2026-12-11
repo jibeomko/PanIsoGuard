@@ -23,9 +23,9 @@ requirements:
     - cmake >=3.20
     - make
   host:
-    - htslib >=1.18
+    - htslib >=1.17
   run:
-    - htslib >=1.18
+    - htslib >=1.17
 
 test:
   commands:

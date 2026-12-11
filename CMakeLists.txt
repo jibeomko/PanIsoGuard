@@ -22,29 +22,37 @@ if(DEFINED ENV{CONDA_PREFIX})
 endif()
 
 # --- htslib (required, never vendored, dynamically linked) -------------------
-find_package(HTSlib 1.18 REQUIRED)
+find_package(HTSlib 1.17 REQUIRED)
 
-# Hard-fail early if the linked htslib predates the symbols PanIsoGuard relies on
-# (hts_set_thread_pool was added in 1.18; sam_itr_regarray is used for batched
-# multi-locus BAM probing).
+# Hard-fail early if the linked htslib predates the 64-bit faidx, index-loading and
+# synced-BCF symbols PanIsoGuard calls (the newest, faidx_seq_len64, came with htslib 1.17).
 include(CheckCXXSourceCompiles)
 set(CMAKE_REQUIRED_INCLUDES "${HTSLIB_INCLUDE_DIRS}")
 set(CMAKE_REQUIRED_LIBRARIES "${HTSLIB_LIBRARIES}")
 check_cxx_source_compiles("
+#include <htslib/faidx.h>
+#include <htslib/hts.h>
 #include <htslib/sam.h>
-#include <htslib/thread_pool.h>
+#include <htslib/synced_bcf_reader.h>
+#include <htslib/tbx.h>
+#include <htslib/vcf.h>
 int main() {
-  (void)&sam_itr_regarray;
-  (void)&hts_set_thread_pool;
+  (void)&faidx_fetch_seq64;
+  (void)&faidx_seq_len64;
+  (void)&hts_idx_load3;
+  (void)&tbx_index_load3;
+  (void)&sam_itr_queryi;
+  (void)&bcf_sr_seek;
+  (void)&bcf_hdr_set_samples;
   return 0;
 }
-" HTSLIB_HAS_REQUIRED_SYMBOLS)
+" HTSLIB_HAS_PANISOGUARD_SYMBOLS)
 unset(CMAKE_REQUIRED_INCLUDES)
 unset(CMAKE_REQUIRED_LIBRARIES)
-if(NOT HTSLIB_HAS_REQUIRED_SYMBOLS)
+if(NOT HTSLIB_HAS_PANISOGUARD_SYMBOLS)
   message(FATAL_ERROR
-    "Linked htslib is missing sam_itr_regarray / hts_set_thread_pool (need >= 1.18). "
-    "Install a recent release, e.g.  conda install -c bioconda 'htslib>=1.18'")
+    "Linked htslib is missing a symbol PanIsoGuard calls (faidx_seq_len64 needs htslib 1.17). "
+    "Install htslib >= 1.17, e.g.  conda install -c conda-forge -c bioconda 'htslib>=1.17'")
 endif()
 message(STATUS "PanIsoGuard: using htslib ${HTSLIB_VERSION} (${HTSLIB_LIBRARY})")
 
