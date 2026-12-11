@@ -1,10 +1,12 @@
 # Architecture
 
 PanIsoGuard is an adjudication layer: it consumes the output of long-read
-isoform callers (and SQANTI3) plus optional evidence inputs, and re-classifies each
+isoform callers (with SQANTI3 classification, or built-in `--no-sqanti3`
+classification) plus optional evidence inputs, and re-classifies each
 *novel* isoform into a confidence class with a mechanistic attribution and a
-provenance/circularity flag. It does not call isoforms and does not recompute
-SQANTI3's QC features.
+provenance/circularity flag. It does not call isoforms; when given a SQANTI3
+classification table, it consumes SQANTI3's QC features as priors without
+recomputing them.
 
 The codebase (C++17, htslib-only) is organized into five layers, from the user
 boundary inward:
@@ -76,8 +78,9 @@ In-house parsers (no external parsing deps) under [`src/io/`](../src/io/):
 - **Reference GTF**: known-intron/known-transcript catalog (`gtf_reader.cpp`).
 - **STAR `SJ.tab`** (`sj_tab_reader.cpp`): short-read splice junctions.
 - **Pangenome junctions** (`pangenome_reader.cpp`): graph-haplotype-supported junctions.
-- **BAM/CRAM** (`src/evidence/bam_features.cpp`, htslib) and **haplotype FASTA**
-  (`src/evidence/variant_motif.cpp`, htslib `faidx`) are opened lazily by the
+- **BAM/CRAM** (`src/evidence/bam_features.cpp`, htslib), **haplotype FASTA**
+  (`src/evidence/variant_motif.cpp`, htslib `faidx`), and **haplotype VCF/BCF**
+  (`src/evidence/vcf_haplotypes.cpp`, htslib `synced_bcf_reader`) are opened by the
   evidence layer.
 
 ## 3. Core data model
@@ -100,11 +103,12 @@ for/against):
 | Axis | Module | Signal |
 |------|--------|--------|
 | Short-read SJ | `SjTable::find_exact` | the junction is corroborated by STAR `SJ.tab` |
-| Long-read BAM | `BamReader::features_at_junction` | read-level spanning / MAPQ / supplementary / indel features |
-| SQANTI priors | (read from the classification) | RTS_stage, all_canonical, perc_A_downstream_TTS |
-| Variant motif | `HaplotypeProvider::motifs` | a splice motif created or destroyed on a haplotype of the sample, or a deletion there equal to the junction |
+| Long-read BAM | `BamReader::features_at_junction`, `chain_support` | junction spanning / MAPQ / supplementary / indel features and whole-chain read counts |
+| SQANTI priors | classification table or `classify_isoforms` | `RTS_stage`, `all_canonical`, `perc_A_downstream_TTS` (`polyA_motif_found` when present) |
+| Variant motif | `HaplotypeProvider::motifs`, `read_fit` | a splice motif created or destroyed on a haplotype of the sample, a deletion equal to the junction, or reads fitting the haplotype without a gap |
 | Read haplotype | `BamReader::junction_reads`, `read_phase` | whether the reads that use a junction explained on some haplotypes come from those haplotypes |
 | Pangenome | `PangenomeJunctions::find_exact` | the junction is realizable on a pangenome graph path |
+| Caller consensus | `CallerSupport` | number of independent callers recovering the intron chain |
 
 All signals are assembled into one `EvidenceVector`
 ([`verdict.hpp`](../include/panisoguard/verdict.hpp)) per isoform by the adjudicator
@@ -154,11 +158,11 @@ PanIsoGuard/
 |-- cmake/FindHTSlib.cmake          # finds htslib for source and conda builds
 |-- config/rules.default.toml        # default thresholds and rule switches
 |-- include/panisoguard/             # C++ headers, one interface per module
-|   |-- types.hpp                    # Junction, IntronChain, Transcript, Evidence primitives
-|   |-- adjudicator.hpp              # per-isoform evidence collection and decision API
+|   |-- types.hpp, version.hpp       # Junction, IntronChain, Transcript, Evidence primitives
+|   |-- adjudicator.hpp, classify.hpp# per-isoform evidence collection, built-in --no-sqanti3 classifier
 |   |-- rules.hpp, verdict.hpp       # rule configuration, classes, mechanisms, rule traces
-|   |-- consensus.hpp, fingerprint.hpp
-|   |-- gtf.hpp, bed12.hpp, sqanti.hpp, sj_tab.hpp, pangenome.hpp
+|   |-- consensus.hpp, fingerprint.hpp, decoys.hpp
+|   |-- gtf.hpp, bed12.hpp, sqanti.hpp, sj_tab.hpp, pangenome.hpp, tsv.hpp
 |   `-- bam_features.hpp, variant_motif.hpp, result_writer.hpp
 |-- src/
 |   |-- cli/                         # commands: adjudicate, combine, decoys, example

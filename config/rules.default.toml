@@ -23,8 +23,8 @@ sj_require_canonical_motif = true   # require SJ.tab motif code >= 1
 consensus_min_callers      = 2      # a novel chain recovered by >= this many callers is
                                     # consensus-supported; consumed by evaluate() when
                                     # --caller-support (a `combine` matrix) is supplied and
-                                    # short-read support is UNKNOWN (promotes to MEDIUM, never
-                                    # HIGH). Matches the built-in default; raise to disable.
+                                    # short-read support is UNKNOWN (promotes to NOVEL_PROBABLE,
+                                    # never NOVEL_CONFIRMED). Matches the built-in default; raise to disable.
 
 # --- Axis B: artifact mechanism (engine-read where noted) --------------------
 # Priority order applied by the engine: mapping > noncanonical > rt_switch > degradation.
@@ -100,8 +100,8 @@ fit_max_distance = 3
 # bias. The haplotype axis applies the same rule: one haplotype must carry every junction. This is independent (non-circular) evidence only if the junction set comes
 # from population assemblies; PanIsoGuard cannot verify the file, so it applies the
 # same circularity firewall as the variant axis (--pangenome-provenance: population/
-# external promote; sample_derived/unknown are held AMBIGUOUS). Experimental: not yet
-# validated on real graph data (see GATE-1 in docs/decision_engine.md).
+# external promote; sample_derived/unknown are held UNRESOLVED). Validated on HPRC
+# v1.1 chr22 (GATE-1; see docs/decision_engine.md).
 [axis_pangenome]
 min_haplotypes = 1                  # >= this many graph haplotypes must carry a junction (1 = a single path)
 

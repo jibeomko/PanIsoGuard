@@ -10,10 +10,12 @@ and the engine emits a per-isoform `rule_trace`.
 - PanIsoGuard reports **orthogonal attribution + confidence + provenance**.
 - It never claims to beat the SQANTI3 random-forest filter or FLAIR2; the
   head-to-head is in [benchmark/sqanti3_filter_h2h](../benchmark/sqanti3_filter_h2h).
-- It **does not recompute SQANTI3 QC descriptors** (TSS/TTS, ORF/NMD, polyA/splice
-  motif): those are consumed as priors, while the
-  verdict rests on independent path-level evidence
-  ([relationship_to_sqanti3.md](relationship_to_sqanti3.md)).
+- With `--classification`, it **does not recompute SQANTI3 QC descriptors** (TSS/TTS, ORF/NMD,
+  polyA/splice motif): those are consumed as priors, while the verdict rests on independent
+  path-level evidence ([relationship_to_sqanti3.md](relationship_to_sqanti3.md)). With
+  `--no-sqanti3`, it derives `structural_category` (and, with `--reference`, `all_canonical`
+  and `perc_A_downstream_TTS`) using SQANTI3's definitions, leaving `RTS_stage` and
+  `polyA_motif_found` unevaluable.
 - Validation uses **public + simulated** data (SQANTI-SIM; HG002/HPRC; LRGASP). A
   clinical cohort is at most a real-world demo / engineering scale test, never the
   source of mechanistic ground truth.

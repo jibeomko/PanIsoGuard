@@ -12,13 +12,15 @@ The main modules and their input and output contracts. Types are defined under
 | Catalog builder (`gtf_reader.cpp`) | reference GTF | `Catalog` | Build the known-intron / known-transcript catalog (strand-aware `has_intron`). |
 | SJ.tab reader (`sj_tab_reader.cpp`) | STAR `SJ.out.tab` | `SjTable` | Short-read junction set with exact-coordinate lookup. |
 | Pangenome reader (`pangenome_reader.cpp`) | graph-junction TSV | `PangenomeJunctions` | Junctions present on a pangenome graph haplotype path. |
-| FASTA fetcher (`variant_motif.cpp`) | genome + haplotype FASTA (`faidx`) | `FastaFetcher` / `HaplotypeProvider` | Compare splice motifs between reference and a personalized haplotype. |
-| BAM reader (`bam_features.cpp`) | indexed BAM/CRAM (htslib) | `BamReader` | Per-junction read-level mapping features. |
+| FASTA fetcher (`variant_motif.cpp`) | genome + haplotype FASTA (`faidx`) | `FastaFetcher` / `HaplotypeProvider` | Compare splice motifs between reference and personalized haplotypes. |
+| VCF haplotypes (`vcf_haplotypes.cpp`) | indexed VCF/BCF (`synced_bcf_reader`) | `VcfHaplotypes` / `HaplotypeProvider` | Apply sample SNVs, indels and phase sets at splice boundaries and read-fit windows. |
+| BAM reader (`bam_features.cpp`) | indexed BAM/CRAM (htslib) | `BamReader` | Per-junction mapping features, whole-chain read support, and junction reads for phasing/fit. |
 
 ## Core
 
 | Module | Input | Output | Purpose |
 |--------|-------|--------|---------|
+| Built-in classifier (`classify.cpp`) | caller isoforms, `Catalog`, optional `FastaFetcher` | `SqantiTable` | Compute structural categories, splice motifs and downstream 3' A content for `--no-sqanti3`. |
 | Fingerprint (`fingerprint.cpp`) | `IntronChain` | 64-bit hash | FNV-1a over chrom+strand+sorted introns; caller-agnostic identity. |
 | Consensus / combine (`consensus.cpp`) | multiple callers' chains | `PIG.NNNNNN` ids + caller-support matrix | Integrate isoforms across callers by fingerprint. |
 | Adjudicator (`adjudicator.cpp`) | `SqantiTable`, `id` to `IntronChain` map, optional `Catalog`/`SjTable`/`BamReader`/`HaplotypeProvider`/`PangenomeJunctions` | `AdjudicationResult[]` | Per isoform: detect novel junctions, assemble `EvidenceVector`, apply `RuleEngine`. |
@@ -43,5 +45,5 @@ The main modules and their input and output contracts. Types are defined under
 |------|-------------------|
 | `IntronChain` | `chrom`, `strand`, `introns: Junction[]` (0-based half-open) |
 | `EvidenceVector` | novel-junction counts, short-read support count, BAM worst-case fractions, SQANTI prior flags, variant/pangenome rescue flags + circularity-risk state |
-| `Verdict` | `confidence: ConfidenceClass`, `primary_mechanism: Mechanism`, `circularity_flag: bool`, `rule_trace: string[]` |
+| `Verdict` | `confidence: ConfidenceClass`, `verdict: string`, `verdict_reason: string`, `primary_mechanism: Mechanism`, `circularity_flag: bool`, `rule_trace: string[]` |
 | `AdjudicationResult` | `isoform_id`, `chrom`, `strand`, `structural_category`, `evidence`, `verdict` |

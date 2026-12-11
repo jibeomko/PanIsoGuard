@@ -1,15 +1,17 @@
 # Relationship to SQANTI3 (what PanIsoGuard does *not* recompute)
 
-> **PanIsoGuard does not recompute SQANTI3 QC descriptors. It consumes them as priors
-> and integrates them with independent path-level evidence from caller consensus,
-> short-read junction support, long-read mapping, personalized haplotypes, and
-> pangenome-supported junctions.**
+> **When given a SQANTI3 classification table, PanIsoGuard does not recompute SQANTI3 QC
+> descriptors. It consumes them as priors and integrates them with independent path-level
+> evidence from caller consensus, short-read junction support, long-read mapping,
+> personalized haplotypes, and pangenome-supported junctions. For pipelines without SQANTI3,
+> `--no-sqanti3` computes only the structural category and (with `--reference`) canonical
+> splice motifs and downstream 3' A content.**
 
 [SQANTI3](https://github.com/ConesaLab/SQANTI3) is a mature transcript-QC tool: its
 classification file already provides transcript-level QC features and its junctions
 file provides junction-level attributes. PanIsoGuard is a decision layer on top of
-that output, not a reimplementation of it. To avoid being read as "SQANTI3 rebuilt", it
-deliberately does not recompute any of SQANTI3's descriptors.
+that output, not a full reimplementation of it. When `--classification` is supplied, it
+deliberately consumes SQANTI3's descriptors as-is without recomputing them.
 
 ## Overlap map
 
@@ -49,8 +51,11 @@ integrating orthogonal, largely SQANTI-independent evidence:
 - circularity firewall: rescues that would rest on the sample's own RNA-derived
   data are held `UNRESOLVED`, never promoted.
 
-It explicitly avoids re-deriving TSS/TTS, ORF/NMD, polyA motif, or splice motif, and
-makes no SQANTI3-style ML/rule QC filter; those would duplicate SQANTI3.
+It never derives TSS/TTS, ORF/NMD, polyA motif, or RT-switching, and makes no
+SQANTI3-style ML/rule QC filter; in `--no-sqanti3` mode ([`classify.cpp`](../src/core/classify.cpp))
+it computes `structural_category` against `--ref-gtf` plus `all_canonical` and
+`perc_A_downstream_TTS` when `--reference` is supplied, leaving `RTS_stage` and
+`polyA_motif_found` as `NA` (see [benchmark/no_sqanti3](../benchmark/no_sqanti3)).
 
 SQANTI3's filter is not a black box either. The rules filter writes, for every isoform it
 discards, the descriptor that failed (`*_filtering_reasons.txt`), the ML filter a probability,

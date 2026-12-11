@@ -4,8 +4,11 @@ What PanIsoGuard adds to SQANTI3's output, what it deliberately does not recompu
 
 PanIsoGuard takes SQANTI3's QC values as they are and combines them with other, independent
 evidence: caller agreement, short-read junctions, long-read alignments, the sample's
-haplotypes, and pangenome junctions. It does not recompute TSS/TTS, ORF/NMD, polyA or reference
-splice motifs, and it is not a SQANTI3-style QC filter (see
+haplotypes, and pangenome junctions. With a SQANTI3 classification table it does not recompute
+TSS/TTS, ORF/NMD, polyA or reference splice motifs; with `--no-sqanti3`
+([`src/core/classify.cpp`](../src/core/classify.cpp)) it derives only the structural category
+and, when `--reference` is given, canonical splice motifs and downstream 3' A content (never
+TSS/TTS, ORF/NMD, polyA motifs or RT-switching). It is not a SQANTI3-style QC filter (see
 [docs/relationship_to_sqanti3.md](relationship_to_sqanti3.md)). What it adds is the
 decision logic: fixed, readable rules that turn the evidence into a verdict. The thresholds
 are in [`config/rules.default.toml`](../config/rules.default.toml) and can be changed without
