@@ -125,7 +125,7 @@ strands listed, with the number of carrying haplotypes). It is population data, 
 assemblies.
 
 ```bash
-wget -O hprc_junctions.tsv.gz https://github.com/jibeomko/PanIsoGuard/releases/download/v0.1.0/hprc_v1.1_mc_grch38_deletion_junctions_ge50bp.tsv.gz
+wget -O hprc_junctions.tsv.gz https://github.com/jibeomko/PanIsoGuard/releases/download/v0.1.1/hprc_v1.1_mc_grch38_deletion_junctions_ge50bp.tsv.gz
 echo "1503dda3e41e819bd68bc42b4c50241657f40bc82fb2c8514b7da1168cfa3241  hprc_junctions.tsv.gz" | sha256sum -c
 gunzip hprc_junctions.tsv.gz    # -> --pangenome-junctions hprc_junctions.tsv
 ```

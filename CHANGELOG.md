@@ -3,7 +3,7 @@
 All notable, user-facing changes. Format follows [Keep a Changelog](https://keepachangelog.com);
 this project uses [Semantic Versioning](https://semver.org) (pre-1.0: minor/patch only).
 
-## [0.1.1] - 2026-11-19
+## [0.1.1] - 2026-12-11
 
 ### Added
 - The variant axis reads insertions and deletions. `--haplotype-vcf` applies every allele that
@@ -149,6 +149,8 @@ this project uses [Semantic Versioning](https://semver.org) (pre-1.0: minor/patc
   gains the VCF arm and `chain_support` the read-share analysis. Junction reads are compared
   with a haplotype only when `--bam` comes with a VCF that has insertions or deletions, which
   among the tracked benchmarks is `refbias_3way`'s VCF arms alone.
+- The `caller_filters` envelope holds PanIsoGuard's AUPRC, ranked by verdict class, and the
+  verdicts of the genuine isoforms it does not lift (`genuine_not_passed`).
 
 ### Changed
 - What a VCF leaves open stays unknown, never reference, in every way of writing it:
@@ -203,6 +205,15 @@ this project uses [Semantic Versioning](https://semver.org) (pre-1.0: minor/patc
   bases at the reference's coordinates were read from the shifted sequence.
 - The `haplotype_vcf_*` counters in the provenance log count each junction once, not once per
   isoform that uses it.
+- The reads at a chain's first donor are read from the BAM once and kept for the chains that
+  start there (the most recent donors, up to 32 MiB). Before, every isoform and every decoy
+  read them again. No count changes. Next to the build before it under the same load,
+  `adjudicate` took 0.7-1.0 times as long and `decoys` 0.3-0.6 times; peak memory rises by up
+  to 32 MiB.
+- With `--vcf-sample`, only that sample's genotypes are unpacked from a record, in the scan
+  when the file is opened and in every window. Before, every sample's were.
+- The build needs htslib 1.17 or newer (before, 1.18) and checks for the functions it calls;
+  the newest of them, `faidx_seq_len64`, came with 1.17.
 
 ### Fixed
 - `examples/tiny/run.sh` compares the provenance log without `diff -I`, which BusyBox `diff`
