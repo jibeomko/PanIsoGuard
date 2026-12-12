@@ -123,7 +123,7 @@ by [`MANIFEST.tsv`](../benchmark/results/MANIFEST.tsv):
 |------|--------|-------|
 | Pangenome rescue on a real graph | done for chr22 | HPRC v1.1 Minigraph-Cactus chr22 (`vg deconstruct`, population-deletion junctions, `--pangenome-junctions`); see [pangenome](../benchmark/pangenome). Not done: genome-wide scale, insertion- and inversion-based junctions, an in-process graph traversal. |
 | LRGASP caller output ([lrgasp/](../benchmark/lrgasp)) | blocked | The pre-run LRGASP caller GTFs are Synapse-gated. The multi-caller axis is scored on five-caller output in `multicaller` instead, and the validated LRGASP targets are used in `lrgasp_wtc11` and `lrgasp_targets`. |
-| HG002 long-read RNA | blocked | No public HG002/GM24385 long-read RNA-seq set was found (ENCODE, ENA). The variant axis is checked on HG002 variants and the full pipeline on `end2end` and `sirv`. |
+| HG002 long-read RNA | not run | A public set exists: PacBio's Revio Kinnex full-length RNA of HG002 (`flnc.bam`, 58.9 GB, downloads.pacbcloud.com/public/dataset/Kinnex-full-length-RNA/DATA-Revio-HG002-1/). It is not in the HPRC Release 2 Kinnex set. The variant axis is checked on HG002 variants (`hg002`), and with a person's own genotypes on real RNA in `refbias_3way` and `wtc11_refbias`. |
 
 **Thresholds.** `config/rules.default.toml` holds conservative defaults. A sweep on the
 SQANTI-SIM chr22 truth set
