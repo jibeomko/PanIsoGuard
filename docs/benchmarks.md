@@ -163,8 +163,8 @@ The confidence classes are labels, not an ordered scale or probabilities. Their 
 precision depends on which inputs are supplied; see the
 [per-class results](usage.md#confidence-classes). Motif-defined rescue counts check the
 implementation of the rescue rule, not independent biological accuracy. The
-[phasing analysis](../benchmark/refbias_phasing) tests 28 heterozygous junctions from two
-individuals, with 27 consistent and one contradicted; homozygous and insufficiently covered
+[phasing analysis](../benchmark/refbias_phasing) tests 36 heterozygous junctions from three
+individuals, with 35 consistent and one contradicted; homozygous and insufficiently covered
 junctions cannot be checked this way. See [validation](validation.md) for the distinction
 between implementation checks and independent evidence.
 
