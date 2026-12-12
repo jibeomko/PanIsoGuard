@@ -81,4 +81,5 @@ All 31 committed envelopes in `MANIFEST.tsv` (including `sqanti_sim`, `end2end`,
 - Heavy (needs callers/simulators): run its reproduction script to emit a
   schema-valid `metrics.json` with `status=tracked` and the `command` that produced
   it (or `status=transcribed_pending_tracked_run` before the tracked run finishes),
-  and list it in `MANIFEST.tsv`.
+  and list it in `MANIFEST.tsv`. Its inputs are environment variables and its tools
+  come from the files in [`../envs/`](../envs); add a row to [`../README.md`](../README.md).

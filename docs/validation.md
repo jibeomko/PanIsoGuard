@@ -107,7 +107,9 @@ by [`MANIFEST.tsv`](../benchmark/results/MANIFEST.tsv):
   and drift-checked by [`collect.py`](../benchmark/results/collect.py); the same drivers run
   in CI as the `integration_controlled_truth` and `integration_synthetic_axes` CTests.
 - `status=tracked`, heavy pipeline: the other protocols carry the result of a run with the
-  binary named in the envelope, produced by their documented `command`. The SQANTI-SIM
+  binary named in the envelope, produced by their documented `command`. What each one needs
+  to be run again (inputs, conda environments, order) is listed in
+  [`../benchmark/README.md`](../benchmark/README.md). The SQANTI-SIM
   threshold sweep is [`sqanti_sim/sweep.tsv`](../benchmark/results/sqanti_sim/sweep.tsv)
   (30 configurations via [`sweep.py`](../benchmark/sqanti_sim/sweep.py)); the pangenome
   protocol's sensitivity and firewall half is the `integration_pangenome_gate1` CTest.
