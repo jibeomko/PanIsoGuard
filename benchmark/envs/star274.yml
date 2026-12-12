@@ -1,0 +1,6 @@
+# conda env export -n star274   (linux-64; exported 2026-12-12, environment last changed 2026-09-16)
+name: star274
+channels:
+  - bioconda
+dependencies:
+  - star=2.7.4a=0
