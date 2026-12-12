@@ -102,6 +102,7 @@ that import `score_h2h.py` need scikit-learn: `PY=$CONDA/sqsim/bin/python`.
 | [refbias_cohort](refbias_cohort), [refbias_phasing](refbias_phasing) | `analyze.py`, `phase_check.py` | the work folders of hg03516_refbias, one per individual | pysam and scipy for `phase_check.py` |
 | [refbias_3way](refbias_3way) | `SAMPLE=<id> run.sh all`, `fetch_1kgp.sh`, `classify_junctions.py`, `score.py`, `case.py` | `BENCH` (or `DATA`), `GRCH38`, `REFGTF`; the folder hg03516_refbias made for that individual; 1000 Genomes high-coverage calls | flair300, sqanti3, isoquant, liftoff, pigval |
 | [vcf_haplotypes](vcf_haplotypes) | `run.sh` | `BENCH`, with the outputs of hg002 and hg03516_refbias | none |
+| [wtc11_refbias](wtc11_refbias) | `run.sh all` | `BENCH` (or `WORK`, the lrgasp_wtc11 folder), `GRCH38`, `REFGTF`; downloads WTC-11's public linked-read genotypes (2.1 GB); `CONTROL` = another person's VCFs (default HG00621's from refbias_3way) | pigval |
 | [pangenome](pangenome) | `derive_junctions.py`, `gate1_check.py` | the HPRC v1.1 Minigraph-Cactus graph | vg |
 
 ### Real long-read data

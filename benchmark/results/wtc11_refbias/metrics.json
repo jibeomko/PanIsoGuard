@@ -1,0 +1,314 @@
+{
+  "protocol": "wtc11_refbias",
+  "scope": "lrgasp_wtc11_ipsc_pacbio_ont_illumina_with_allen_linkedread_genotypes",
+  "status": "tracked",
+  "tool_version": "0.1.1",
+  "ruleset_version": "builtin-0.0.8",
+  "generated_utc": "2026-12-12T04:08:38Z",
+  "source": null,
+  "data_provenance": "real public LRGASP WTC11 (WTC-11 iPSC; ENCODE PacBio cDNA ENCSR507JOF, ONT cDNA ENCSR539ZXJ, Illumina ENCSR673UKZ) as aligned, called (IsoQuant 3.13), classified (SQANTI3 6.0.1, GENCODE v49) and adjudicated without genotypes by benchmark/lrgasp_wtc11; genotypes of the same line from the Allen Institute for Cell Science (10x linked-read WGS, Long Ranger 2.2.2 with GATK 4.0.3, phased, FILTER PASS: 4,611,422 records); control genotypes HG00621 (HPRC R2 assembly calls, refbias_3way C_vcf). No private data.",
+  "command": "bash benchmark/wtc11_refbias/run.sh all; benchmark/wtc11_refbias/score.py --work $BENCH/pig_lrgasp --emit-metrics ...",
+  "metrics": {
+    "pb_nosr": {
+      "isoforms": 78256,
+      "classes_without_genotypes": {
+        "KNOWN": 59704,
+        "NOVEL_PROBABLE": 8194,
+        "UNRESOLVED": 7363,
+        "KNOWN_FRAGMENT": 2132,
+        "UNCONFIRMED": 863
+      },
+      "classes_with_genotypes": {
+        "KNOWN": 59704,
+        "NOVEL_PROBABLE": 8187,
+        "UNRESOLVED": 7352,
+        "KNOWN_FRAGMENT": 2132,
+        "UNCONFIRMED": 818,
+        "REFERENCE_BIAS": 63
+      },
+      "verdicts_moved": 64,
+      "moves": {
+        "UNCONFIRMED -> REFERENCE_BIAS (haplotype_deletion)": 18,
+        "UNCONFIRMED -> REFERENCE_BIAS (haplotype_variant)": 18,
+        "UNRESOLVED -> REFERENCE_BIAS (haplotype_variant)": 7,
+        "NOVEL_PROBABLE -> REFERENCE_BIAS (haplotype_deletion)": 6,
+        "UNCONFIRMED -> REFERENCE_BIAS (haplotype_unspliced;mapping_sign)": 6,
+        "UNRESOLVED -> REFERENCE_BIAS (haplotype_deletion)": 4,
+        "UNCONFIRMED -> REFERENCE_BIAS (haplotype_unspliced)": 3,
+        "UNCONFIRMED -> REFERENCE_BIAS (haplotype_variant;mapping_sign)": 1,
+        "NOVEL_PROBABLE -> UNCONFIRMED (chain_support_with_noncanonical;haplotype_disrupted)": 1
+      },
+      "reference_bias_isoforms": 63,
+      "reference_bias_by_category": {
+        "novel_not_in_catalog": 63
+      },
+      "novel_junctions": 7134,
+      "explained_junctions": 74,
+      "explained_by": {
+        "haplotype_variant": 30,
+        "haplotype_deletion": 29,
+        "haplotype_unspliced": 15
+      },
+      "explained_variant_phase": {
+        "phased": 74
+      },
+      "explained_read_phase": {
+        "NA": 43,
+        "consistent": 16,
+        "uninformative": 15
+      },
+      "explained_on_both_haplotypes": 18,
+      "junction_reads_phased_motif_other": [
+        589,
+        0
+      ],
+      "vcf_counters": {
+        "haplotype_vcf_unphased_het_applied_at_motifs": 1,
+        "haplotype_vcf_indels_applied_at_motifs": 50,
+        "haplotype_vcf_deletions_equal_to_junctions": 29,
+        "haplotype_vcf_junctions_unspliced_on_a_haplotype": 15,
+        "haplotype_vcf_unapplied_alleles_at_motifs": 0,
+        "haplotype_vcf_missing_alleles_at_motifs": 0,
+        "haplotype_vcf_conflicting_records_at_motifs": 5,
+        "haplotype_vcf_ref_mismatches_at_motifs": 0
+      },
+      "wall_s": 302.16,
+      "peak_gb": 0.59
+    },
+    "pb_sr": {
+      "isoforms": 78256,
+      "classes_without_genotypes": {
+        "KNOWN": 59704,
+        "UNRESOLVED": 5574,
+        "NOVEL_PROBABLE": 5063,
+        "UNCONFIRMED": 3204,
+        "KNOWN_FRAGMENT": 2132,
+        "NOVEL_CONFIRMED": 1393,
+        "ARTIFACT": 1186
+      },
+      "classes_with_genotypes": {
+        "KNOWN": 59704,
+        "UNRESOLVED": 5571,
+        "NOVEL_PROBABLE": 5061,
+        "UNCONFIRMED": 3202,
+        "KNOWN_FRAGMENT": 2132,
+        "NOVEL_CONFIRMED": 1393,
+        "ARTIFACT": 1130,
+        "REFERENCE_BIAS": 63
+      },
+      "verdicts_moved": 63,
+      "moves": {
+        "ARTIFACT -> REFERENCE_BIAS (haplotype_deletion)": 23,
+        "ARTIFACT -> REFERENCE_BIAS (haplotype_variant)": 23,
+        "ARTIFACT -> REFERENCE_BIAS (haplotype_unspliced;mapping_sign)": 6,
+        "ARTIFACT -> REFERENCE_BIAS (haplotype_unspliced)": 3,
+        "UNCONFIRMED -> REFERENCE_BIAS (haplotype_deletion)": 2,
+        "NOVEL_PROBABLE -> REFERENCE_BIAS (haplotype_deletion)": 2,
+        "UNRESOLVED -> REFERENCE_BIAS (haplotype_variant)": 2,
+        "UNRESOLVED -> REFERENCE_BIAS (haplotype_deletion)": 1,
+        "ARTIFACT -> REFERENCE_BIAS (haplotype_variant;mapping_sign)": 1
+      },
+      "reference_bias_isoforms": 63,
+      "reference_bias_by_category": {
+        "novel_not_in_catalog": 63
+      },
+      "novel_junctions": 7134,
+      "explained_junctions": 74,
+      "explained_by": {
+        "haplotype_variant": 30,
+        "haplotype_deletion": 29,
+        "haplotype_unspliced": 15
+      },
+      "explained_variant_phase": {
+        "phased": 74
+      },
+      "explained_read_phase": {
+        "NA": 43,
+        "consistent": 16,
+        "uninformative": 15
+      },
+      "explained_on_both_haplotypes": 18,
+      "junction_reads_phased_motif_other": [
+        589,
+        0
+      ],
+      "vcf_counters": {
+        "haplotype_vcf_unphased_het_applied_at_motifs": 1,
+        "haplotype_vcf_indels_applied_at_motifs": 50,
+        "haplotype_vcf_deletions_equal_to_junctions": 29,
+        "haplotype_vcf_junctions_unspliced_on_a_haplotype": 15,
+        "haplotype_vcf_unapplied_alleles_at_motifs": 0,
+        "haplotype_vcf_missing_alleles_at_motifs": 0,
+        "haplotype_vcf_conflicting_records_at_motifs": 5,
+        "haplotype_vcf_ref_mismatches_at_motifs": 0
+      },
+      "explained_with_short_reads": 9,
+      "wall_s": 302.56,
+      "peak_gb": 0.63
+    },
+    "ont_nosr": {
+      "isoforms": 39542,
+      "classes_without_genotypes": {
+        "KNOWN": 34828,
+        "NOVEL_PROBABLE": 2757,
+        "UNRESOLVED": 890,
+        "KNOWN_FRAGMENT": 789,
+        "UNCONFIRMED": 278
+      },
+      "classes_with_genotypes": {
+        "KNOWN": 34828,
+        "NOVEL_PROBABLE": 2756,
+        "UNRESOLVED": 890,
+        "KNOWN_FRAGMENT": 789,
+        "UNCONFIRMED": 273,
+        "REFERENCE_BIAS": 6
+      },
+      "verdicts_moved": 7,
+      "moves": {
+        "UNCONFIRMED -> REFERENCE_BIAS (haplotype_variant)": 5,
+        "UNCONFIRMED -> REFERENCE_BIAS (haplotype_variant;mapping_sign)": 1,
+        "NOVEL_PROBABLE -> UNCONFIRMED (chain_support_with_noncanonical;haplotype_disrupted)": 1
+      },
+      "reference_bias_isoforms": 6,
+      "reference_bias_by_category": {
+        "novel_not_in_catalog": 6
+      },
+      "novel_junctions": 2951,
+      "explained_junctions": 9,
+      "explained_by": {
+        "haplotype_variant": 9
+      },
+      "explained_variant_phase": {
+        "phased": 9
+      },
+      "explained_read_phase": {
+        "NA": 5,
+        "consistent": 2,
+        "uninformative": 1,
+        "mixed": 1
+      },
+      "explained_on_both_haplotypes": 5,
+      "junction_reads_phased_motif_other": [
+        25,
+        1
+      ],
+      "vcf_counters": {
+        "haplotype_vcf_unphased_het_applied_at_motifs": 0,
+        "haplotype_vcf_indels_applied_at_motifs": 8,
+        "haplotype_vcf_deletions_equal_to_junctions": 0,
+        "haplotype_vcf_junctions_unspliced_on_a_haplotype": 0,
+        "haplotype_vcf_unapplied_alleles_at_motifs": 0,
+        "haplotype_vcf_missing_alleles_at_motifs": 0,
+        "haplotype_vcf_conflicting_records_at_motifs": 1,
+        "haplotype_vcf_ref_mismatches_at_motifs": 0
+      },
+      "wall_s": 659.79,
+      "peak_gb": 0.55
+    },
+    "ont_sr": {
+      "isoforms": 39542,
+      "classes_without_genotypes": {
+        "KNOWN": 34828,
+        "UNCONFIRMED": 1263,
+        "NOVEL_PROBABLE": 1068,
+        "KNOWN_FRAGMENT": 789,
+        "NOVEL_CONFIRMED": 693,
+        "UNRESOLVED": 451,
+        "ARTIFACT": 450
+      },
+      "classes_with_genotypes": {
+        "KNOWN": 34828,
+        "UNCONFIRMED": 1262,
+        "NOVEL_PROBABLE": 1068,
+        "KNOWN_FRAGMENT": 789,
+        "NOVEL_CONFIRMED": 693,
+        "UNRESOLVED": 451,
+        "ARTIFACT": 445,
+        "REFERENCE_BIAS": 6
+      },
+      "verdicts_moved": 7,
+      "moves": {
+        "ARTIFACT -> REFERENCE_BIAS (haplotype_variant)": 5,
+        "ARTIFACT -> REFERENCE_BIAS (haplotype_variant;mapping_sign)": 1,
+        "UNCONFIRMED -> ARTIFACT (unsupported_noncanonical;haplotype_disrupted)": 1
+      },
+      "reference_bias_isoforms": 6,
+      "reference_bias_by_category": {
+        "novel_not_in_catalog": 6
+      },
+      "novel_junctions": 2951,
+      "explained_junctions": 9,
+      "explained_by": {
+        "haplotype_variant": 9
+      },
+      "explained_variant_phase": {
+        "phased": 9
+      },
+      "explained_read_phase": {
+        "NA": 5,
+        "consistent": 2,
+        "uninformative": 1,
+        "mixed": 1
+      },
+      "explained_on_both_haplotypes": 5,
+      "junction_reads_phased_motif_other": [
+        25,
+        1
+      ],
+      "vcf_counters": {
+        "haplotype_vcf_unphased_het_applied_at_motifs": 0,
+        "haplotype_vcf_indels_applied_at_motifs": 8,
+        "haplotype_vcf_deletions_equal_to_junctions": 0,
+        "haplotype_vcf_junctions_unspliced_on_a_haplotype": 0,
+        "haplotype_vcf_unapplied_alleles_at_motifs": 0,
+        "haplotype_vcf_missing_alleles_at_motifs": 0,
+        "haplotype_vcf_conflicting_records_at_motifs": 1,
+        "haplotype_vcf_ref_mismatches_at_motifs": 0
+      },
+      "explained_with_short_reads": 0,
+      "wall_s": 644.15,
+      "peak_gb": 0.55
+    },
+    "platforms": {
+      "explained_pb": 74,
+      "explained_ont": 9,
+      "explained_both": 3,
+      "explained_pb_seen_by_ont": 4,
+      "explained_ont_seen_by_pb": 3,
+      "explained_by_one_of_two_observing": 1
+    },
+    "validation_targets": {
+      "called_rows": 248,
+      "moved": []
+    },
+    "control_pb_nosr": {
+      "genotypes": "pig_hg00621/mat.hap.vcf.gz; pig_hg00621/pat.hap.vcf.gz",
+      "explained_junctions": 81,
+      "explained_by": {
+        "haplotype_deletion": 44,
+        "haplotype_variant": 22,
+        "haplotype_unspliced": 15
+      },
+      "also_explained_by_wtc11": 49,
+      "same_reason_where_both": 49,
+      "explained_by_wtc11_only": 25,
+      "wtc11_only_by": {
+        "haplotype_deletion": 10,
+        "haplotype_variant": 8,
+        "haplotype_unspliced": 7
+      },
+      "explained_by_control_only": 32,
+      "control_only_by": {
+        "haplotype_deletion": 25,
+        "haplotype_unspliced": 7
+      },
+      "control_only_deletions_in_wtc11_calls": {
+        "no WTC-11 call": 19,
+        "deletion file (Long Ranger), PASS": 5,
+        "small-variant file, PASS": 1
+      },
+      "reference_bias_isoforms": 68
+    }
+  },
+  "notes": "No junction-level truth: the personal-genome alignment arms of refbias_3way were not run. The checks that do not come from the rule are the phase of the junction reads (read_phase), the second library and the short reads."
+}

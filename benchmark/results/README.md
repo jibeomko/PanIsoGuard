@@ -18,7 +18,7 @@ benchmark/results/
 |-- sqanti_sim/
 |   |-- metrics.json               # status=tracked (operating point of the sweep)
 |   `-- sweep.tsv                  # 30-configuration AUPRC threshold-sweep table
-`-- <protocol>/metrics.json        # status=tracked (all 31 protocols indexed in MANIFEST.tsv)
+`-- <protocol>/metrics.json        # status=tracked (all 32 protocols indexed in MANIFEST.tsv)
 ```
 
 Only small artifacts are tracked (`metrics.json`, `sweep.tsv`, `MANIFEST.tsv`); the
@@ -70,7 +70,7 @@ python3 benchmark/sqanti_sim/sweep.py "$PIG" \
 python3 benchmark/results/collect.py --check           # confirm schema-valid
 ```
 
-All 31 committed envelopes in `MANIFEST.tsv` (including `sqanti_sim`, `end2end`,
+All 32 committed envelopes in `MANIFEST.tsv` (including `sqanti_sim`, `end2end`,
 `hg002`, `pangenome`, `refbias_3way`, `lrgasp_wtc11` and `sqanti_sim_ont`) are
 `status=tracked` and schema-validated by `collect.py --check`.
 
