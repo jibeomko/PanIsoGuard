@@ -4,14 +4,14 @@
 # /usr/bin/time -v into $WORK/time.<stage>.txt.
 #   reads   ENCSR507JOF (PacBio cDNA, 3 reps) ENCSR539ZXJ (ONT cDNA, rep 1) ENCSR673UKZ (Illumina, rep 1)
 #   truth   LRGASP Supplementary Data 15 (WTC11 validation analysis) + the WTC11 consolidated models BED
-# Usage: run.sh <stage>...  or  run.sh all   (after raw/dl.sh has downloaded the reads)
+# Usage: run.sh <stage>...  or  run.sh all   (after dl.sh has downloaded the reads into $WORK/raw)
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PIG="${PIG:-$HERE/../../build/panisoguard}"
-WORK="${WORK:-/mnt/Data/PanIsoGuard_bench/pig_lrgasp}"
-GRCH38="${GRCH38:-/mnt/Data/LR-RNAseq/reference/GRCh38.primary_assembly.genome.fa}"
-REFGTF="${REFGTF:-/mnt/Data/LR-RNAseq/reference/gencode.v49.annotation.gtf}"
-STAR_IDX="${STAR_IDX:-/mnt/Data/LR-RNAseq/reference/STAR_index_v49}"
+WORK="${WORK:-${BENCH:?set WORK or BENCH}/pig_lrgasp}"
+GRCH38="${GRCH38:?set GRCH38 to GRCh38.primary_assembly.genome.fa}"
+REFGTF="${REFGTF:?set REFGTF to gencode.v49.annotation.gtf}"
+STAR_IDX="${STAR_IDX:?set STAR_IDX to a STAR index of GRCh38 with GENCODE v49}"
 THREADS="${THREADS:-16}"
 CONDA="${CONDA:-$HOME/miniconda3/envs}"
 MM2="${MM2:-$CONDA/flair300/bin/minimap2}"

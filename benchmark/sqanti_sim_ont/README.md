@@ -82,7 +82,7 @@ read covers: the verdict holds an isoform for missing short-read support where a
 ## Reproduce
 
 ```bash
-bash run.sh [/mnt/Data/PanIsoGuard_bench/pig_sqantisim_ont]   # PB=<the sqanti_sim root> for the chr22 design
+bash run.sh [ROOT]   # default $BENCH/pig_sqantisim_ont; PB=<the sqanti_sim root> for the chr22 design
 ```
 
 `run.sh` copies the chr22 design from the PacBio run, simulates with `sqanti-sim.py sim --ont

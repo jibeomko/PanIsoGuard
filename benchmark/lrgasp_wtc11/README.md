@@ -146,8 +146,9 @@ favoured isoforms detected by many pipelines, which read-support rules favour to
 ## Reproduce
 
 ```bash
-bash raw/dl.sh                         # ENCODE downloads (see the script; ~26 GB)
-WORK=/path/to/pig_lrgasp bash run.sh all   # targets, align, STAR, IsoQuant, SQANTI3, adjudicate, score
+WORK=/path/to/pig_lrgasp bash dl.sh    # ENCODE downloads into $WORK/raw (see the script; ~26 GB)
+WORK=/path/to/pig_lrgasp GRCH38=/path/to/GRCh38.primary_assembly.genome.fa REFGTF=/path/to/gencode.v49.annotation.gtf \
+  STAR_IDX=/path/to/STAR_index_v49 bash run.sh all   # targets, align, STAR, IsoQuant, SQANTI3, adjudicate, score
 ```
 
 `targets.py` joins Supplementary Data 15 (`supp/wtc11_validation_targets.tsv` and

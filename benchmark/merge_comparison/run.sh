@@ -8,12 +8,12 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 PIG="${PIG:-$HERE/../../build/panisoguard}"
 
-# --- placeholders (fill in; reuse the multicaller protocol's outputs) -------
-WORK=/path/to/sqanti_sim/work            # truth.truth.tsv, chr22_modified.gtf
-MULTI=/path/to/pig_multicaller           # matrix5.tsv + the 5 caller GTFs
-MERGECMP_BIN=$HOME/miniconda3/envs/mergecmp/bin     # gffcompare + ucsc-gtftogenepred + ucsc-genepredtobed
-TAMA=/path/to/tama                       # github.com/GenomeRIK/tama (python2 + biopython)
-PY2=python2                              # a python2 with numpy + biopython
+# --- inputs (environment; the multicaller protocol's outputs) ---------------
+WORK="${WORK:?set WORK to the sqanti_sim work folder}"            # truth.truth.tsv, chr22_modified.gtf
+MULTI="${MULTI:?set MULTI to the multicaller data folder}"           # matrix5.tsv + the 5 caller GTFs
+MERGECMP_BIN="${MERGECMP_BIN:-${CONDA:-$HOME/miniconda3/envs}/mergecmp/bin}"     # gffcompare + ucsc-gtftogenepred + ucsc-genepredtobed
+TAMA="${TAMA:?set TAMA to a checkout of github.com/GenomeRIK/tama}"                       # github.com/GenomeRIK/tama (python2 + biopython)
+PY2="${PY2:-python2}"                              # a python2 with numpy + biopython
 # ----------------------------------------------------------------------------
 OUT="${OUT:-$HERE/data}"; mkdir -p "$OUT/bed"; cd "$OUT"
 

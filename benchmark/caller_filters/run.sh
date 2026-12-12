@@ -6,14 +6,15 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PIG="${PIG:-$HERE/../../build/panisoguard}"
-WORK="${WORK:-/path/to/sqanti_sim/work}"            # aln.bam, chr22_modified.gtf, truth.truth.tsv, flair.isoforms.gtf, sqanti_out/
-MC="${MC:-/path/to/multicaller/data}"               # the other callers' GTFs + sq_<caller>/ SQANTI3 runs (../multicaller/run.sh)
+WORK="${WORK:?set WORK to the sqanti_sim work folder}"            # aln.bam, chr22_modified.gtf, truth.truth.tsv, flair.isoforms.gtf, sqanti_out/
+MC="${MC:?set MC to the multicaller data folder}"               # the other callers' GTFs + sq_<caller>/ SQANTI3 runs (../multicaller/run.sh)
 CHAIN="${CHAIN:-/tmp/chain_support}"                # ../chain_support/run.sh OUT: <caller>.{nosr,sr1M}.on.adjudicated.tsv
-H2H="${H2H:-/path/to/h2h_work}"                     # ../sqanti3_filter_h2h/run.sh OUT: none/rules/, sr_1000000/SJ.out.tab
-GENOME="${GENOME:-/path/to/chr22.fa}"
+H2H="${H2H:?set H2H to the sqanti3_filter_h2h OUT folder}"                     # ../sqanti3_filter_h2h/run.sh OUT: none/rules/, sr_1000000/SJ.out.tab
+GENOME="${GENOME:?set GENOME to chr22.fa}"
 OUT="${OUT:-/tmp/caller_filters}"; mkdir -p "$OUT"
-export PATH="${SQANTI3_BIN:-$HOME/miniconda3/envs/sqanti3/bin}:$PATH"
-RSCRIPT="${RSCRIPT:-$HOME/miniconda3/envs/bambu/bin/Rscript}"
+CONDA="${CONDA:-$HOME/miniconda3/envs}"
+export PATH="${SQANTI3_BIN:-$CONDA/sqanti3/bin}:$PATH"
+RSCRIPT="${RSCRIPT:-$CONDA/bambu/bin/Rscript}"
 
 # 1. SQANTI3's rules filter on each caller's classification (no coverage column: perc_A + RTS rules)
 for c in isoquant bambu espresso talon; do

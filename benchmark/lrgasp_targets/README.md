@@ -10,9 +10,9 @@ reported it. For the chains novel against v49: supported = positives, unsupporte
 SQANTI3's default rules filter runs on the same classification.
 
 ```
-bash run.sh /mnt/Data/PanIsoGuard_bench/pig_lrgasp                      # -> /mnt/Data/PanIsoGuard_bench/pig_lrgasp/targets_run
-score_targets.py --lrgasp /mnt/Data/PanIsoGuard_bench/pig_lrgasp --emit-metrics ../results/lrgasp_targets/metrics.json
-sr_absence.py --lrgasp /mnt/Data/PanIsoGuard_bench/pig_lrgasp --annotation gencode.v49.annotation.gtf \
+bash run.sh $BENCH/pig_lrgasp                      # -> $BENCH/pig_lrgasp/targets_run (env: GRCH38, REFGTF)
+score_targets.py --lrgasp $BENCH/pig_lrgasp --emit-metrics ../results/lrgasp_targets/metrics.json
+sr_absence.py --lrgasp $BENCH/pig_lrgasp --annotation gencode.v49.annotation.gtf \
     --genome GRCh38.primary_assembly.genome.fa \
     --emit-metrics ../results/lrgasp_targets/metrics.json                 # metrics.sr_absence
 ```

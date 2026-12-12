@@ -68,7 +68,8 @@ with divergence from the reference: an East Asian individual processed the same 
 ## Reproduce
 
 ```bash
-WORK=/path/to/hg03516 ./run.sh    # downloads HPRC HG03516 flnc + assemblies (public S3)
+WORK=/path/to/hg03516 GRCH38=/path/to/GRCh38.primary_assembly.genome.fa REFGTF=/path/to/gencode.v49.annotation.gtf \
+  ./run.sh    # downloads HPRC HG03516 flnc + assemblies (public S3)
 ```
 
 Public data only (HPRC Release 2 HG03516 Iso-Seq + assembly; GENCODE v49; GRCh38). Result

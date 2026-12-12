@@ -2,15 +2,15 @@
 # Held-out chromosome: the chr22 protocol (../sqanti_sim + ../sqanti3_filter_h2h) repeated unchanged on
 # another chromosome, with PanIsoGuard's thresholds left exactly as set on chr22. Two short-read
 # settings, the two of the main text: none, and 1 M wgsim pairs -> STAR 2-pass.
-# Usage: bash run.sh chr20 [/mnt/Data/PanIsoGuard_bench/pig_sqantisim_chr20]      then emit_heldout.py over the runs
+# Usage: bash run.sh chr20 [ROOT; default $BENCH/pig_sqantisim_chr20]      then emit_heldout.py over the runs
 set -euo pipefail
-CHROM=$1; ROOT=${2:-/mnt/Data/PanIsoGuard_bench/pig_sqantisim_$CHROM}
-SQSIM=$HOME/SQANTI-SIM; SQSIM_BIN=$HOME/miniconda3/envs/sqsim/bin; FLAIR_BIN=$HOME/miniconda3/envs/flair/bin
-SQANTI3_BIN=$HOME/miniconda3/envs/sqanti3/bin; STAR=$HOME/miniconda3/envs/star274/bin/STAR; PY=$SQSIM_BIN/python
-PIG=$HOME/PanIsoGuard/build/panisoguard
-GENOME=${GENOME:-/mnt/Data/LR-RNAseq/reference/GRCh38.primary_assembly.genome.fa}
-FULL_GTF=${FULL_GTF:-/mnt/Data/LR-RNAseq/reference/gencode.v49.annotation.gtf}
+CHROM=$1; ROOT=${2:-${BENCH:?give ROOT or set BENCH}/pig_sqantisim_$CHROM}
+CONDA=${CONDA:-$HOME/miniconda3/envs}; SQSIM=${SQSIM:-$HOME/SQANTI-SIM}; SQSIM_BIN=${SQSIM_BIN:-$CONDA/sqsim/bin}; FLAIR_BIN=${FLAIR_BIN:-$CONDA/flair/bin}
+SQANTI3_BIN=${SQANTI3_BIN:-$CONDA/sqanti3/bin}; STAR=${STAR:-$CONDA/star274/bin/STAR}; PY=${PY:-$SQSIM_BIN/python}
 HERE=$(cd "$(dirname "$0")" && pwd)
+PIG=${PIG:-$HERE/../../build/panisoguard}
+GENOME=${GENOME:?set GENOME to GRCh38.primary_assembly.genome.fa}
+FULL_GTF=${FULL_GTF:?set FULL_GTF to gencode.v49.annotation.gtf}
 W=$ROOT/work; mkdir -p "$W"; cd "$W"
 export PATH="$SQSIM_BIN:$PATH"
 echo "[$(date +%T)] $CHROM: inputs"

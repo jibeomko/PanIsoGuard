@@ -81,4 +81,4 @@ and also its price: the abstention costs recall that simpler filters keep.
 
 `run.sh` documents the exact commands; `prep_truth_sj.py` + `score.py` are the
 truth/SJ.tab builder and scorer. Tools: SQANTI-SIM (lean env: biopython, bcbio-gff,
-pysam, pbsim3, pbccs, gffread, minimap2, samtools, scikit-learn), FLAIR 3.x, SQANTI3 5.x.
+pysam, pbsim3, pbccs, gffread, minimap2, samtools, scikit-learn), FLAIR 3.x, SQANTI3 6.x.

@@ -6,11 +6,11 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PIG="${PIG:-$HERE/../../build/panisoguard}"
-WORK="${WORK:-/path/to/gm12878_mc}"        # the wholegenome_multicaller data dir: matrix.tsv + caller GTFs + ONT BAM
+WORK="${WORK:?set WORK to the wholegenome_multicaller data folder}"        # the wholegenome_multicaller data dir: matrix.tsv + caller GTFs + ONT BAM
 BAM="${BAM:-$WORK/gm.main.bam}"             # as wholegenome_multicaller/run.sh writes it
 MATRIX="${MATRIX:-$WORK/matrix.tsv}"
-HAP="${HAP:-/path/to/HG001/work}"          # per-chrom ref.fa/hap.fa (see benchmark/giab_cohort_rescue)
-REFGTF="${REFGTF:-/path/to/gencode.v49.annotation.gtf}"
+HAP="${HAP:?set HAP to the HG001 work folder of giab_cohort_rescue}"          # per-chrom ref.fa/hap.fa (see benchmark/giab_cohort_rescue)
+REFGTF="${REFGTF:?set REFGTF to gencode.v49.annotation.gtf}"
 OUT="${OUT:-/tmp/gm12878_realdata}"; mkdir -p "$OUT/scan"
 SCAN="$HERE/../hg002/scan_variant_axis.py"
 

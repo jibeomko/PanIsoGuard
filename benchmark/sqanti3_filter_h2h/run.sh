@@ -4,23 +4,24 @@
 #   oracle    the truth-derived SJ.tab from ../sqanti_sim (every simulated junction, 50 reads)
 #   sr_<N>    realistic: N wgsim read pairs from the simulated transcripts (weighted by their
 #             long-read counts) -> STAR 2-pass vs the reduced annotation -> SJ.out.tab
-# Edit the paths below, then: bash run.sh
+# Set the inputs below in the environment, then: bash run.sh
 set -euo pipefail
+HERE=$(cd "$(dirname "$0")" && pwd)
 
-# --- edit these ---------------------------------------------------------------
-SQSIM_WORK=/path/to/sqanti_sim/work    # has flair.isoforms.gtf, chr22_modified.gtf, truth.*, aln.bam
-FULL_GTF=/path/to/chr22.gtf            # unreduced chr22 annotation (transcript sequences)
-GENOME=/path/to/chr22.fa
-SQANTI3_BIN=$HOME/miniconda3/envs/sqanti3/bin
-STAR=$HOME/miniconda3/envs/star274/bin/STAR
-PY=$HOME/miniconda3/envs/sqsim/bin/python   # needs scikit-learn
-PIG=$HOME/PanIsoGuard/build/panisoguard
+# --- inputs (environment) -----------------------------------------------------
+SQSIM_WORK=${SQSIM_WORK:?set SQSIM_WORK to the sqanti_sim work folder}    # has flair.isoforms.gtf, chr22_modified.gtf, truth.*, aln.bam
+FULL_GTF=${FULL_GTF:?set FULL_GTF to the unreduced chr22.gtf}            # unreduced chr22 annotation (transcript sequences)
+GENOME=${GENOME:?set GENOME to chr22.fa}
+CONDA=${CONDA:-$HOME/miniconda3/envs}
+SQANTI3_BIN=${SQANTI3_BIN:-$CONDA/sqanti3/bin}
+STAR=${STAR:-$CONDA/star274/bin/STAR}
+PY=${PY:-$CONDA/sqsim/bin/python}   # needs scikit-learn
+PIG=${PIG:-$HERE/../../build/panisoguard}
 DEPTHS="250000 1000000 4000000"        # read pairs per realistic run
 OUT=${OUT:-h2h_work}
 MC=${MC:-}                             # optional: ../multicaller data (IsoQuant's counts and SQANTI3 run)
 CHAIN=${CHAIN:-}                       # optional: ../chain_support OUT (isoquant.nosr.on.*) and ../caller_filters OUT (rules_isoquant/)
 # ------------------------------------------------------------------------------
-HERE=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$OUT" && cd "$OUT"
 W=$SQSIM_WORK
 export PATH=$SQANTI3_BIN:$PATH

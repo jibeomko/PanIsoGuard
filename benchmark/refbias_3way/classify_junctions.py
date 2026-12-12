@@ -153,7 +153,8 @@ def main():
     ap.add_argument("--same-coordinates", action="store_true",
                     help="arm B shares GRCh38 coordinates; contigs are <chrom>_<hap>")
     ap.add_argument("--paf", nargs="*", default=[], help="assembly->GRCh38 PAFs (minimap2 -cx asm5 --cs) for liftover")
-    ap.add_argument("--paftools", default=os.path.expanduser("~/miniconda3/envs/flair300/bin/paftools.js"))
+    ap.add_argument("--paftools", default=os.path.join(os.environ.get("CONDA", os.path.expanduser("~/miniconda3/envs")), "flair300/bin/paftools.js"),
+                    help="paftools.js; default $CONDA/flair300/bin/paftools.js")
     ap.add_argument("--locus-window", type=int, default=100000, help="how far from j a read may lie and still count as 'at the locus'")
     ap.add_argument("--lift-slop", type=int, default=2, help="bp tolerance when comparing lifted coordinates")
     a = ap.parse_args()

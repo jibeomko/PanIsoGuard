@@ -5,9 +5,9 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PIG="${PIG:-$HERE/../../build/panisoguard}"
-WORK="${WORK:-/path/to/hg03516}"; mkdir -p "$WORK"; cd "$WORK"
-GRCH38="${GRCH38:-/path/to/GRCh38.primary_assembly.genome.fa}"   # + .fai
-REFGTF="${REFGTF:-/path/to/gencode.v49.annotation.gtf}"
+WORK="${WORK:?set WORK to the folder for this individual}"; mkdir -p "$WORK"; cd "$WORK"
+GRCH38="${GRCH38:?set GRCH38 to GRCh38.primary_assembly.genome.fa}"   # + .fai
+REFGTF="${REFGTF:?set REFGTF to gencode.v49.annotation.gtf}"
 SCAN="$HERE/../hg002/scan_variant_axis.py"
 ISOQUANT="${ISOQUANT:-isoquant}"; BCF="${BCF:-bcftools}"; TBX="${TBX:-tabix}"
 S3=s3://human-pangenomics/working/HPRC/HG03516

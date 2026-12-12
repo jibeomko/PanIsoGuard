@@ -255,7 +255,7 @@ short-read rule; 3 vs 3 after the fix). Since 0.0.4, `PARTIAL` to `UNCONFIRMED`.
 
 ```bash
 bash ../sqanti_sim/run.sh     # the truth set (once)
-bash run.sh                   # edit the paths at the top first; MC= and CHAIN= add IsoQuant to the count baselines
+bash run.sh                   # env: SQSIM_WORK, FULL_GTF, GENOME; MC= and CHAIN= add IsoQuant to the count baselines
 ```
 
 ## Per-class precision (`per_class.py`)

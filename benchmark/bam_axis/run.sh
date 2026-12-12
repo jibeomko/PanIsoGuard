@@ -10,7 +10,7 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PIG="${PIG:-$HERE/../../build/panisoguard}"
-WORK="${WORK:-/path/to/sqanti_sim/work}"   # the shared sqanti_sim work dir (FLAIR + SQANTI3 + aln.bam)
+WORK="${WORK:?set WORK to the sqanti_sim work folder}"   # the shared sqanti_sim work dir (FLAIR + SQANTI3 + aln.bam)
 CFG="${CFG:-$HERE/../../config/rules.default.toml}"
 OUT="${OUT:-/tmp/bam_axis}"; mkdir -p "$OUT"
 

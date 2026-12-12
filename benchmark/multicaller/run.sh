@@ -9,21 +9,22 @@
 # precision/recall curve over the consensus threshold (the F1-optimal threshold scales
 # with the number of callers).
 #
-# Inputs are gitignored and live off-repo. Paths below are placeholders to fill in; the
+# Inputs are gitignored and live off-repo; WORK and GENOME come from the environment. The
 # committed result is benchmark/results/multicaller/metrics.json.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 PIG="${PIG:-$HERE/../../build/panisoguard}"
 
-# --- placeholders (fill in) -------------------------------------------------
-WORK=/path/to/sqanti_sim/work        # aln.bam, chr22_modified.gtf, truth.truth.tsv, flair.isoforms.gtf, sqanti_out/
-GENOME=/path/to/chr22.fa             # + .fai
-ISOQUANT=isoquant                    # conda env: isoquant
-BAMBU_RS=Rscript                     # conda env: bambu (bioconductor-bambu + r-biocmanager)
-ESPRESSO_BIN=$HOME/miniconda3/envs/espresso/bin
-SAMTOOLS=samtools
+# --- inputs (environment) ---------------------------------------------------
+WORK="${WORK:?set WORK to the sqanti_sim work folder}"        # aln.bam, chr22_modified.gtf, truth.truth.tsv, flair.isoforms.gtf, sqanti_out/
+GENOME="${GENOME:?set GENOME to chr22.fa}"             # + .fai
+ISOQUANT="${ISOQUANT:-isoquant}"                    # conda env: isoquant
+BAMBU_RS="${BAMBU_RS:-Rscript}"                     # conda env: bambu (bioconductor-bambu + r-biocmanager)
+CONDA="${CONDA:-$HOME/miniconda3/envs}"
+ESPRESSO_BIN="${ESPRESSO_BIN:-$CONDA/espresso/bin}"
+SAMTOOLS="${SAMTOOLS:-samtools}"
 # TALON 6.0 on py3.7 needs a pyranges/importlib.metadata shim (see notes at bottom).
-TALON_BIN=$HOME/miniconda3/envs/talon/bin
+TALON_BIN="${TALON_BIN:-$CONDA/talon/bin}"
 # ----------------------------------------------------------------------------
 
 REF="$WORK/chr22_modified.gtf"; ALN="$WORK/aln.bam"

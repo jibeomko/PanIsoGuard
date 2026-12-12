@@ -17,7 +17,7 @@ For every target novel against GENCODE v49 (SQANTI3 NIC/NNC) that the run with t
     either end of the junction: a micro-exon that the long-read aligners did not place.
 Writes targets_run/sr_absence.tsv and, with --emit-metrics, metrics.sr_absence in the envelope.
 
-Usage: sr_absence.py --lrgasp /mnt/Data/PanIsoGuard_bench/pig_lrgasp --annotation gencode.v49.gtf --genome GRCh38.fa
+Usage: sr_absence.py --lrgasp $BENCH/pig_lrgasp --annotation gencode.v49.gtf --genome GRCh38.fa
        [--emit-metrics m.json]
 """
 import argparse, collections, csv, json, sys

@@ -111,7 +111,7 @@ junction reads do not contradict (`read_phase`), `V` = those inside `REFERENCE_B
 - cost per arm: wall time, CPU-hours, peak RSS, disk; C counted as adjudicate only (arm A
   is sunk cost for both A and C).
 
-## Inputs on disk (HG03516, `/mnt/Data/PanIsoGuard_bench/pig_hg03516`, 38 GB)
+## Inputs on disk (HG03516, `$BENCH/pig_hg03516`, 38 GB)
 
 | file | what | made by |
 |---|---|---|
@@ -123,22 +123,22 @@ junction reads do not contradict (`read_phase`), `V` = those inside `REFERENCE_B
 | `{mat,pat}_consensus.fa` | bcftools consensus, SNV only, length-matched to GRCh38 | `geno.sh` |
 | `scan/`, `refbias_unique.tsv` | the 40-junction rescue subset and its per-chromosome adjudicate inputs | `scan_refbias.sh` |
 
-HG02717 (`/mnt/Data/PanIsoGuard_bench/pig_hg02717`) has the same set (69,228 models, 24,941 novel; 46
+HG02717 (`$BENCH/pig_hg02717`) has the same set (69,228 models, 24,941 novel; 46
 rescue junctions). Run HG03516 first, replicate on HG02717 once the scripts are fixed.
-HG00621 (`/mnt/Data/PanIsoGuard_bench/pig_hg00621`) has two flnc files, `flnc1.bam` and
+HG00621 (`$BENCH/pig_hg00621`) has two flnc files, `flnc1.bam` and
 `flnc2.bam` (21 GB; `run.sh` aligns every `flnc*.bam`), 63,493 models, 20,088 novel, and 47
 rescue junctions.
 
-Reference: `/mnt/Data/LR-RNAseq/reference/GRCh38.primary_assembly.genome.fa`,
-`gencode.v49.annotation.gtf`.
+Reference: `$GRCH38` (`GRCh38.primary_assembly.genome.fa`) and `$REFGTF`
+(`gencode.v49.annotation.gtf`).
 
 ## Prerequisites and known snags
 
 - liftoff: `conda create -n liftoff --override-channels -c conda-forge -c bioconda liftoff=1.6.3`
   (bioconda has 1.6.3; it pulls minimap2); `run.sh` expects it at `$CONDA/liftoff/bin/liftoff`.
-- SQANTI3 (`~/miniconda3/envs/sqanti3`) works only with that env's `bin` first in
+- SQANTI3 (`$CONDA/sqanti3`) works only with that env's `bin` first in
   `PATH`: the wrapper's `#!/usr/bin/env python` otherwise picks another python and fails on
-  `BCBio`. `export PATH=$HOME/miniconda3/envs/sqanti3/bin:$PATH` as the h2h script does.
+  `BCBio`. `export PATH=$CONDA/sqanti3/bin:$PATH` as the h2h script does.
 - The asm5 PAF (`B2_paf`) is kept under `paf/`; `paftools.js liftover <aln.paf>
   <query.bed>` lifts BED in query (assembly) coordinates to the target (GRCh38) and
   writes `contig_start_end[_t5][_t3]` names for partial lifts, which the classifier treats

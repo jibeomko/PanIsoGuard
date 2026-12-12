@@ -110,10 +110,10 @@ about accuracy.
 ## Reproduce
 
 ```bash
-WORK=/path/to/gm12878_mc ./run.sh   # needs the wholegenome_multicaller combine + the ONT BAM
-# the data dir of wholegenome_multicaller/run.sh: gm.main.bam + matrix.tsv; override with BAM=... MATRIX=... when named otherwise
-                                     # + the HG001 SNV-consensus haplotypes (see giab_cohort_rescue)
-                                     # PY=<python with pysam> for chain_wobble.py
+WORK=/path/to/gm12878_mc HAP=/path/to/HG001/work REFGTF=/path/to/gencode.v49.annotation.gtf ./run.sh
+# WORK: the data dir of wholegenome_multicaller/run.sh (gm.main.bam + matrix.tsv; BAM=... MATRIX=... when named otherwise)
+# HAP:  the HG001 SNV-consensus haplotypes (see giab_cohort_rescue)
+# PY=<python with pysam> for chain_wobble.py
 ```
 
 All inputs are public (ENCODE GM12878 ONT dRNA `ENCFF440ZML`; GIAB HG001 v4.2.1; GENCODE v49);

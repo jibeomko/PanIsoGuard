@@ -7,12 +7,12 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 PIG="${PIG:-$HERE/../../build/panisoguard}"
 
-# --- placeholders (fill in) -------------------------------------------------
-BAM=/path/to/gm12878.sorted.bam        # ENCODE GM12878 ONT dRNA, minimap2 to GRCh38
-GENOME=/path/to/GRCh38.primary_assembly.genome.fa   # + .fai
-REFGTF=/path/to/gencode.v49.annotation.gtf
-ISOQUANT=isoquant; BAMBU_RS=Rscript; ESPRESSO_BIN=$HOME/miniconda3/envs/espresso/bin
-SAMTOOLS=samtools
+# --- inputs (environment) ---------------------------------------------------
+BAM="${BAM:?set BAM to the GM12878 ONT dRNA alignment}"        # ENCODE GM12878 ONT dRNA, minimap2 to GRCh38
+GENOME="${GENOME:?set GENOME to GRCh38.primary_assembly.genome.fa}"   # + .fai
+REFGTF="${REFGTF:?set REFGTF to gencode.v49.annotation.gtf}"
+ISOQUANT="${ISOQUANT:-isoquant}"; BAMBU_RS="${BAMBU_RS:-Rscript}"; ESPRESSO_BIN="${ESPRESSO_BIN:-${CONDA:-$HOME/miniconda3/envs}/espresso/bin}"
+SAMTOOLS="${SAMTOOLS:-samtools}"
 # ----------------------------------------------------------------------------
 OUT="${OUT:-$HERE/data}"; mkdir -p "$OUT"   # data/ is gitignored
 

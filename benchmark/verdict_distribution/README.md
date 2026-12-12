@@ -8,7 +8,7 @@ and `benchmark/refbias_3way` (HG03516 and HG02717 Kinnex with the personal haplo
 reads) already wrote; nothing is re-run.
 
 ```
-W=/mnt/Data   # the work roots of the two protocols
+W=$BENCH   # the benchmark data root, with the work folders of the two protocols
 benchmark/verdict_distribution/score_distribution.py \
   --run lrgasp_pb_nosr=$W/pig_lrgasp/pb/adj_nosr.adjudicated.tsv --run lrgasp_pb_sr=$W/pig_lrgasp/pb/adj_sr.adjudicated.tsv \
   --run lrgasp_ont_nosr=$W/pig_lrgasp/ont/adj_nosr.adjudicated.tsv --run lrgasp_ont_sr=$W/pig_lrgasp/ont/adj_sr.adjudicated.tsv \

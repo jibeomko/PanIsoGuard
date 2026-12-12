@@ -7,13 +7,13 @@
 # REFERENCE_BIAS mechanism (reference bias != new splicing).
 set -euo pipefail
 
-# ---- config (edit) ----------------------------------------------------------
-GENOME=/path/to/GRCh38.primary_assembly.genome.fa
-GTF=/path/to/gencode.vNN.annotation.gtf
+# ---- config (environment) ---------------------------------------------------
+GENOME=${GENOME:?set GENOME to GRCh38.primary_assembly.genome.fa}
+GTF=${GTF:?set GTF to the GENCODE annotation GTF}
 CHROM=chr22
-BCFTOOLS=$HOME/miniconda3/envs/pigval/bin/bcftools     # bcftools >=1.18
-SAMTOOLS=samtools
-PIG=$(cd "$(dirname "$0")/../../build" && pwd)/panisoguard
+BCFTOOLS=${BCFTOOLS:-${CONDA:-$HOME/miniconda3/envs}/pigval/bin/bcftools}     # bcftools >=1.18
+SAMTOOLS=${SAMTOOLS:-samtools}
+PIG=${PIG:-$(cd "$(dirname "$0")/../../build" && pwd)/panisoguard}
 HERE=$(cd "$(dirname "$0")" && pwd)
 OUT=${1:-./hg002_work}; mkdir -p "$OUT"; cd "$OUT"
 GIAB=https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz

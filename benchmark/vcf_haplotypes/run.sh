@@ -6,9 +6,9 @@
 # FASTA-route outputs are the ones those protocols wrote (vt.*, adj_wgs.*); only the VCF route is run
 # here, into vtvcf.* / adjvcf_wgs.*. compare_routes.py then counts isoforms with the same verdict and
 # junctions with the same variant call and the same haplotype motif.
-# Usage: bash run.sh      (env: B = the benchmark data root)
+# Usage: bash run.sh      (env: BENCH = the benchmark data root)
 set -euo pipefail
-B=${B:-/mnt/Data/PanIsoGuard_bench}
+B=${BENCH:?set BENCH to the benchmark data root}
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PIG="${PIG:-$HERE/../../build/panisoguard}"
 

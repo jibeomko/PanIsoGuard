@@ -6,21 +6,23 @@
 # checks: it validates that PanIsoGuard behaves correctly on REAL caller (FLAIR) +
 # SQANTI3 output, not hand-constructed inputs.
 #
-# Tools (each typically in its own conda env -- adjust the paths below):
-#   pbsim3, minimap2, samtools, FLAIR 3.x, SQANTI3 5.x, and the built panisoguard.
+# Tools, each from a conda env under $CONDA (benchmark/envs); every path below can be set in
+# the environment:
+#   pbsim3, minimap2, samtools, FLAIR 3.x, SQANTI3 6.x, and the built panisoguard.
 # NOTE: FLAIR 3.0.0's `bam2Bed12` entry point is broken on bioconda
 #   (ModuleNotFoundError: flair.bam2Bed12); bam2bed12.py here replaces it.
 set -euo pipefail
 
-# ---- config (edit, or override via environment) -----------------------------
-GENOME=${GENOME:-/path/to/GRCh38.primary_assembly.genome.fa}     # + .fai
-GTF=${GTF:-/path/to/gencode.vNN.annotation.gtf}
+# ---- config (environment) ---------------------------------------------------
+GENOME=${GENOME:?set GENOME to GRCh38.primary_assembly.genome.fa}     # + .fai
+GTF=${GTF:?set GTF to the GENCODE annotation GTF}
 CHR=chr22
-PBSIM=$HOME/miniconda3/envs/pigval/bin/pbsim
-PBSIM_MODEL=$HOME/miniconda3/envs/pigval/data/ERRHMM-SEQUEL.model
-FLAIR_BIN=$HOME/miniconda3/envs/flair/bin            # has flair (bam2Bed12 is broken; we bypass)
-SQANTI3_BIN=$HOME/miniconda3/envs/sqanti3/bin        # has sqanti3_qc.py
-PIG=$(cd "$(dirname "$0")/../../build" && pwd)/panisoguard
+CONDA=${CONDA:-$HOME/miniconda3/envs}
+PBSIM=${PBSIM:-$CONDA/pigval/bin/pbsim}
+PBSIM_MODEL=${PBSIM_MODEL:-$CONDA/pigval/data/ERRHMM-SEQUEL.model}
+FLAIR_BIN=${FLAIR_BIN:-$CONDA/flair/bin}            # has flair (bam2Bed12 is broken; we bypass)
+SQANTI3_BIN=${SQANTI3_BIN:-$CONDA/sqanti3/bin}        # has sqanti3_qc.py
+PIG=${PIG:-$(cd "$(dirname "$0")/../../build" && pwd)/panisoguard}
 OUT=${1:-./e2e_work}
 HERE=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$OUT"; cd "$OUT"

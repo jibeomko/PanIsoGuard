@@ -21,8 +21,7 @@ circularity firewall's `wgs` provenance).
 ## Run
 
 ```bash
-# edit GENOME / GTF / tool paths at the top of run.sh, then:
-bash run.sh hg002_work
+GENOME=/path/to/GRCh38.primary_assembly.genome.fa GTF=/path/to/gencode.annotation.gtf bash run.sh hg002_work
 ```
 Needs `bcftools` (e.g. conda env with bcftools ≥1.18), `samtools`, and `panisoguard`.
 

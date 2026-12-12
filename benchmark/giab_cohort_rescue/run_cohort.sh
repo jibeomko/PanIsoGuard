@@ -8,16 +8,17 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 PIG="${PIG:-$HERE/../../build/panisoguard}"
 SCAN="$HERE/../hg002/scan_variant_axis.py"
 
-# --- placeholders (fill in) -------------------------------------------------
-GENOME=/path/to/GRCh38.primary_assembly.genome.fa
-GBC=/path/to/gencode_by_chr            # GENCODE vNN pre-split per chromosome (chrN.gtf)
-BCFTOOLS=bcftools; SAMTOOLS=samtools
+# --- inputs (environment) ---------------------------------------------------
+GENOME="${GENOME:?set GENOME to GRCh38.primary_assembly.genome.fa}"
+GBC="${GBC:?set GBC to the folder of per-chromosome GENCODE GTFs}"            # GENCODE vNN pre-split per chromosome (chrN.gtf)
+BCFTOOLS="${BCFTOOLS:-bcftools}"; SAMTOOLS="${SAMTOOLS:-samtools}"
 # GIAB v4.2.1 GRCh38 benchmark VCFs (download from ftp-trace.ncbi.nlm.nih.gov/.../giab/release):
+GIAB="${GIAB:?set GIAB to the folder with the four benchmark VCFs}"
 declare -A VCF=(
-  [HG001]=/path/to/HG001_GRCh38_1_22_v4.2.1_benchmark.vcf.gz
-  [HG002]=/path/to/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz
-  [HG003]=/path/to/HG003_GRCh38_1_22_v4.2.1_benchmark.vcf.gz
-  [HG004]=/path/to/HG004_GRCh38_1_22_v4.2.1_benchmark.vcf.gz )
+  [HG001]=$GIAB/HG001_GRCh38_1_22_v4.2.1_benchmark.vcf.gz
+  [HG002]=$GIAB/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz
+  [HG003]=$GIAB/HG003_GRCh38_1_22_v4.2.1_benchmark.vcf.gz
+  [HG004]=$GIAB/HG004_GRCh38_1_22_v4.2.1_benchmark.vcf.gz )
 # ----------------------------------------------------------------------------
 OUT="${OUT:-$HERE/data}"; mkdir -p "$OUT"
 printf 'sample\tcreated\trescued\tfalse_rescues\theld_circular\n' > "$OUT/cohort_summary.tsv"

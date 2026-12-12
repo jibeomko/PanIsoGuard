@@ -8,10 +8,10 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PIG="${PIG:-$HERE/../../build/panisoguard}"
-WORK="${WORK:-/path/to/sqanti_sim/work}"          # aln.bam, chr22_modified.gtf, truth.truth.tsv, flair.isoforms.gtf
-MC="${MC:-/path/to/multicaller/data}"             # the other callers' GTFs + sq_<caller>/ SQANTI3 runs (see ../multicaller/run.sh)
-SJ="${SJ:-/path/to/h2h_sr/sr_1000000/SJ.out.tab}" # 1 M wgsim pairs -> STAR (see ../sqanti3_filter_h2h/run.sh)
-GENOME="${GENOME:-/path/to/chr22.fa}"
+WORK="${WORK:?set WORK to the sqanti_sim work folder}"          # aln.bam, chr22_modified.gtf, truth.truth.tsv, flair.isoforms.gtf
+MC="${MC:?set MC to the multicaller data folder}"             # the other callers' GTFs + sq_<caller>/ SQANTI3 runs (see ../multicaller/run.sh)
+SJ="${SJ:?set SJ to the SJ.out.tab of the 1 M pair STAR run}" # 1 M wgsim pairs -> STAR (see ../sqanti3_filter_h2h/run.sh)
+GENOME="${GENOME:?set GENOME to chr22.fa}"
 CFG="${CFG:-$HERE/../../config/rules.default.toml}"
 OUT="${OUT:-/tmp/chain_support}"; mkdir -p "$OUT"
 sed 's/^min_full_reads.*/min_full_reads = 1000000/' "$CFG" > "$OUT/cfg_off.toml"   # the chain axis can never fire

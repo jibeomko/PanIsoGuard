@@ -21,12 +21,12 @@ reference (1 chromosome) - hide ~20% transcripts (= genuine-novel truth)
 ## Run
 
 ```bash
-# edit the tool/env paths at the top of run_e2e.sh, then:
-bash run_e2e.sh e2e_work
+GENOME=/path/to/GRCh38.primary_assembly.genome.fa GTF=/path/to/gencode.annotation.gtf \
+  bash run_e2e.sh e2e_work   # tool paths default to conda envs under $CONDA
 ```
 
 Tools (each typically its own conda env): `pbsim3`, `minimap2`, `samtools`,
-`FLAIR 3.x`, `SQANTI3 5.x`, and the built `panisoguard`.
+`FLAIR 3.x`, `SQANTI3 6.x`, and the built `panisoguard`.
 
 > FLAIR caveat: FLAIR 3.0.0's `bam2Bed12` entry point is broken on bioconda
 > (`ModuleNotFoundError: No module named 'flair.bam2Bed12'`); `bam2bed12.py` here is a

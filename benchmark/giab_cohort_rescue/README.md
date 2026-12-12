@@ -38,6 +38,6 @@ in [../results/giab_cohort_rescue](../results/giab_cohort_rescue).
 
 ```bash
 # download the four GIAB v4.2.1 GRCh38 benchmark VCFs, pre-split GENCODE by chromosome,
-# fill in the paths at the top of run_cohort.sh, then:
-./run_cohort.sh
+# then (GIAB = the folder of the four VCFs, GBC = the folder of per-chromosome GTFs):
+GENOME=/path/to/GRCh38.primary_assembly.genome.fa GBC=/path/to/gencode_by_chr GIAB=/path/to/giab ./run_cohort.sh
 ```

@@ -5,14 +5,14 @@
 # model) instead of PBSIM3, minimap2 -ax splice instead of splice:hq. Then FLAIR, SQANTI3, 1 M wgsim
 # pairs -> STAR 2-pass and the SQANTI3 filters as in ../sqanti3_filter_h2h, and PanIsoGuard without the
 # BAM, with the BAM (default hifi preset) and with --platform ont. Thresholds untouched.
-# Usage: bash run.sh [ROOT]   (env: PB = the ../sqanti_sim work root, THREADS)
+# Usage: bash run.sh [ROOT]   (env: PB = the ../sqanti_sim work root, THREADS; both default below $BENCH)
 set -euo pipefail
-ROOT=${1:-/mnt/Data/PanIsoGuard_bench/pig_sqantisim_ont}
-PB=${PB:-/mnt/Data/PanIsoGuard_bench/pig_sqantisim}     # the PacBio run: work/{chr22.gtf,chr22.fa,chr22_index.tsv,chr22_modified.gtf}
-SQSIM=$HOME/SQANTI-SIM; SQSIM_BIN=$HOME/miniconda3/envs/sqsim/bin; FLAIR_BIN=$HOME/miniconda3/envs/flair/bin
-SQANTI3_BIN=$HOME/miniconda3/envs/sqanti3/bin; STAR=$HOME/miniconda3/envs/star274/bin/STAR; PY=$SQSIM_BIN/python
-PIG=$HOME/PanIsoGuard/build/panisoguard
+ROOT=${1:-${BENCH:?give ROOT or set BENCH}/pig_sqantisim_ont}
+PB=${PB:-${BENCH:?set PB or BENCH}/pig_sqantisim}     # the PacBio run: work/{chr22.gtf,chr22.fa,chr22_index.tsv,chr22_modified.gtf}
+CONDA=${CONDA:-$HOME/miniconda3/envs}; SQSIM=${SQSIM:-$HOME/SQANTI-SIM}; SQSIM_BIN=${SQSIM_BIN:-$CONDA/sqsim/bin}; FLAIR_BIN=${FLAIR_BIN:-$CONDA/flair/bin}
+SQANTI3_BIN=${SQANTI3_BIN:-$CONDA/sqanti3/bin}; STAR=${STAR:-$CONDA/star274/bin/STAR}; PY=${PY:-$SQSIM_BIN/python}
 HERE=$(cd "$(dirname "$0")" && pwd)
+PIG=${PIG:-$HERE/../../build/panisoguard}
 THREADS=${THREADS:-16}
 W=$ROOT/work; mkdir -p "$W"; cd "$W"
 export PATH="$SQSIM_BIN:$PATH"

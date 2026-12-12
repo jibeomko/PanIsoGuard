@@ -10,12 +10,12 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 PIG="${PIG:-$HERE/../../build/panisoguard}"
 
-# --- placeholders (fill in) -------------------------------------------------
-GENOME=/path/to/GRCh38.primary_assembly.genome.fa     # + .fai
-GENCODE=/path/to/gencode.vNN.annotation.gtf
-VCF=/path/to/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz # GIAB (+ .tbi)
-BCFTOOLS=bcftools                                      # >= 1.18
-SAMTOOLS=samtools
+# --- inputs (environment) ---------------------------------------------------
+GENOME="${GENOME:?set GENOME to GRCh38.primary_assembly.genome.fa}"     # + .fai
+GENCODE="${GENCODE:?set GENCODE to the GENCODE annotation GTF}"
+VCF="${VCF:?set VCF to HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz}" # GIAB (+ .tbi)
+BCFTOOLS="${BCFTOOLS:-bcftools}"                                      # >= 1.18
+SAMTOOLS="${SAMTOOLS:-samtools}"
 # ----------------------------------------------------------------------------
 OUT="${OUT:-$HERE/data}"; mkdir -p "$OUT/work" "$OUT/gencode_by_chr"; cd "$OUT"
 

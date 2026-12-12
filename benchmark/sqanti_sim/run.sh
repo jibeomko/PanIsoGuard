@@ -1,18 +1,19 @@
 #!/usr/bin/env bash
 # SQANTI-SIM truth-based benchmark for PanIsoGuard (per-class P/R + AUPRC).
-# Edit the paths/envs below, then: bash run.sh
-# Tools: SQANTI-SIM (lean env, no R) + FLAIR 3.x + SQANTI3 5.x + the built panisoguard.
+# Set GENOME and FULL_GTF in the environment, then: bash run.sh   (writes ./work)
+# Tools: SQANTI-SIM (lean env, no R) + FLAIR 3.x + SQANTI3 6.x + the built panisoguard.
 set -euo pipefail
 
-# --- edit these ---------------------------------------------------------------
-SQSIM=$HOME/SQANTI-SIM                 # SQANTI-SIM checkout
-SQSIM_BIN=$HOME/miniconda3/envs/sqsim/bin   # lean env (biopython bcbio-gff pysam pbsim3 pbccs gffread minimap2 samtools scikit-learn pybedtools bx-python)
-FLAIR_BIN=$HOME/miniconda3/envs/flair/bin
-SQANTI3_BIN=$HOME/miniconda3/envs/sqanti3/bin
-PIG=$HOME/PanIsoGuard/build/panisoguard
+# --- inputs (environment) -----------------------------------------------------
+SQSIM=${SQSIM:-$HOME/SQANTI-SIM}                 # SQANTI-SIM checkout
+CONDA=${CONDA:-$HOME/miniconda3/envs}
+SQSIM_BIN=${SQSIM_BIN:-$CONDA/sqsim/bin}   # lean env (biopython bcbio-gff pysam pbsim3 pbccs gffread minimap2 samtools scikit-learn pybedtools bx-python)
+FLAIR_BIN=${FLAIR_BIN:-$CONDA/flair/bin}
+SQANTI3_BIN=${SQANTI3_BIN:-$CONDA/sqanti3/bin}
 HERE=$(cd "$(dirname "$0")" && pwd)
-GENOME=/path/to/GRCh38.primary_assembly.genome.fa
-FULL_GTF=/path/to/gencode.vNN.annotation.gtf
+PIG=${PIG:-$HERE/../../build/panisoguard}
+GENOME=${GENOME:?set GENOME to GRCh38.primary_assembly.genome.fa}
+FULL_GTF=${FULL_GTF:?set FULL_GTF to the GENCODE annotation GTF}
 W=work; mkdir -p "$W"; cd "$W"
 PB_MODEL=$SQSIM_BIN/../data/QSHMM-RSII.model
 
