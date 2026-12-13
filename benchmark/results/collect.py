@@ -201,6 +201,18 @@ def main() -> int:
     for mj in sorted(HERE.glob("*/metrics.json")):
         errs += validate_envelope(mj, schema)
 
+    # the manifest must describe each envelope as the envelope describes itself
+    for line in (HERE / "MANIFEST.tsv").read_text().splitlines()[1:]:
+        proto, scope, tracked, status = line.split("\t")[:4]
+        if not (HERE / tracked).exists():
+            errs.append(f"MANIFEST: {tracked} is missing")
+            continue
+        if not tracked.endswith(".json"):
+            continue
+        env = json.loads((HERE / tracked).read_text())
+        errs += [f"MANIFEST: {proto} {k} is {want!r} in the manifest, {env.get(k)!r} in the envelope"
+                 for k, want in (("protocol", proto), ("scope", scope), ("status", status)) if env.get(k) != want]
+
     print(f"tool_version={ver}  protocols(self-contained)={list(SELF_CONTAINED)}  "
           f"committed_envelopes={len(list(HERE.glob('*/metrics.json')))}"
           + (f"  skipped={skipped}" if skipped else ""))
