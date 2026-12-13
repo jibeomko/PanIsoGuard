@@ -131,8 +131,8 @@ short-read rule within bootstrap uncertainty. In this setting, 641 of 870 candid
 (73.7 %) receive a supported-novel or artifact class, with 1.4 % errors within that group.
 The simple rule decides all 870 with 6.6 % errors, and 81.3 % with 2.4 % when it holds what
 it would reject; the latter is within bootstrap uncertainty of PanIsoGuard.
-Another 164 are known fragments, and 65 are held for review. These are simulation results,
-not an estimate of accuracy on every sample.
+Another 164 are known fragments, 62 are held for review, and 3 are not adjudicated. These
+are simulation results, not an estimate of accuracy on every sample.
 
 - **Without short reads:** with the BAM, AUPRC is 0.953 versus 0.909 for SQANTI3's default
   rules filter on chr22, and 0.958 for ranking by the caller's own read count. Separate chr20

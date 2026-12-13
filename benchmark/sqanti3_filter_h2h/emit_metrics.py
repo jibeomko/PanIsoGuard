@@ -20,6 +20,15 @@ def risk_coverage(kind, path, pred, ids, label):
     return {"coverage": p["coverage"], "selective_risk": p["selective_risk"]}
 
 
+def verdict_counts(path, ids):
+    """What PanIsoGuard returns for the isoforms of the comparison: a decision is `confirmed` or `artifact`; the others are
+    held (`unconfirmed`), known fragments, or not adjudicated."""
+    want = set(ids); c = {}
+    for r in table(path):
+        if r["isoform_id"] in want: c[r["verdict"]] = c.get(r["verdict"], 0) + 1
+    return c
+
+
 def holding_rules(cls, pig_path, ids, label, resamples):
     """Is PanIsoGuard wrong less often only because it holds? The short-read rule made to hold too: `allSJ3` that
     holds what it would reject, and the best pair of thresholds on the same count chosen on the truth."""
@@ -94,6 +103,7 @@ def main():
             env_metrics[s][n] = {"TP": m["tp"], "FP": m["fp"],
                                  **{k: (None if m[k] != m[k] else round(m[k], 3)) for k in ("prec", "rec", "spec", "f1", "auprc")},
                                  **risk_coverage(specs[n][0], specs[n][1], pred, ids, label)}
+            if specs[n][0] == "pig": env_metrics[s][n]["verdicts"] = verdict_counts(specs[n][1], ids)
         if s.startswith("sr_"): env_metrics["holding_rules"][s] = holding_rules(cls, specs["PIG+bam"][1], ids, label, resamples)
         env_metrics["by_category"][s] = by_category(specs, preds, None if s == "none" else cls, ids, label, cat)
         ref = "SQ3rules" if s == "none" else "allSJ3"

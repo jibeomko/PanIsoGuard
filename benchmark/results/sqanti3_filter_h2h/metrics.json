@@ -1,7 +1,7 @@
 {
   "command": "bash benchmark/sqanti3_filter_h2h/run.sh (after benchmark/sqanti_sim/run.sh); benchmark/sqanti3_filter_h2h/emit_metrics.py <work> <h2h> --emit-metrics ...; bootstrap CIs: 2000 resamples of the non-FSM isoforms, seed 1",
   "data_provenance": "SQANTI-SIM GENCODE v49 chr22 truth set of benchmark/sqanti_sim (FLAIR + SQANTI3 6.0.1); non-FSM multi-exon isoforms, 730 genuine / 140 false. Short reads: none, the oracle truth SJ.tab, or wgsim 2x100 pairs (250k/1M/4M) from the simulated transcripts weighted by long-read counts -> STAR 2.7.4a 2-pass. Public/simulated.",
-  "generated_utc": "2026-12-03T12:56:55Z",
+  "generated_utc": "2026-12-13T03:13:28Z",
   "metrics": {
     "bootstrap_auprc_diff_vs_SQ3rules_95ci_no_short_reads": {
       "PIG": [
@@ -1149,7 +1149,11 @@
         "prec": null,
         "rec": 0.0,
         "selective_risk": null,
-        "spec": 1.0
+        "spec": 1.0,
+        "verdicts": {
+          "not_adjudicated": 3,
+          "unconfirmed": 867
+        }
       },
       "PIG+bam": {
         "FP": 4,
@@ -1160,7 +1164,13 @@
         "prec": 0.993,
         "rec": 0.748,
         "selective_risk": 0.007,
-        "spec": 0.971
+        "spec": 0.971,
+        "verdicts": {
+          "confirmed": 550,
+          "known_fragment": 164,
+          "not_adjudicated": 3,
+          "unconfirmed": 153
+        }
       },
       "SQ3ml": {
         "FP": 33,
@@ -1195,7 +1205,13 @@
         "prec": 0.989,
         "rec": 0.589,
         "selective_risk": 0.01,
-        "spec": 0.964
+        "spec": 0.964,
+        "verdicts": {
+          "artifact": 68,
+          "confirmed": 435,
+          "not_adjudicated": 3,
+          "unconfirmed": 364
+        }
       },
       "PIG+bam": {
         "FP": 5,
@@ -1206,7 +1222,14 @@
         "prec": 0.991,
         "rec": 0.782,
         "selective_risk": 0.008,
-        "spec": 0.964
+        "spec": 0.964,
+        "verdicts": {
+          "artifact": 84,
+          "confirmed": 576,
+          "known_fragment": 164,
+          "not_adjudicated": 3,
+          "unconfirmed": 43
+        }
       },
       "SQ3ml": {
         "FP": 15,
@@ -2308,7 +2331,13 @@
         "prec": 0.99,
         "rec": 0.545,
         "selective_risk": 0.015,
-        "spec": 0.971
+        "spec": 0.971,
+        "verdicts": {
+          "artifact": 71,
+          "confirmed": 402,
+          "not_adjudicated": 3,
+          "unconfirmed": 394
+        }
       },
       "PIG+bam": {
         "FP": 4,
@@ -2319,7 +2348,14 @@
         "prec": 0.993,
         "rec": 0.752,
         "selective_risk": 0.014,
-        "spec": 0.971
+        "spec": 0.971,
+        "verdicts": {
+          "artifact": 88,
+          "confirmed": 553,
+          "known_fragment": 164,
+          "not_adjudicated": 3,
+          "unconfirmed": 62
+        }
       },
       "SQ3ml": {
         "FP": 13,
@@ -2387,7 +2423,13 @@
         "prec": 0.99,
         "rec": 0.53,
         "selective_risk": 0.015,
-        "spec": 0.971
+        "spec": 0.971,
+        "verdicts": {
+          "artifact": 71,
+          "confirmed": 391,
+          "not_adjudicated": 3,
+          "unconfirmed": 405
+        }
       },
       "PIG+bam": {
         "FP": 4,
@@ -2398,7 +2440,14 @@
         "prec": 0.993,
         "rec": 0.744,
         "selective_risk": 0.016,
-        "spec": 0.971
+        "spec": 0.971,
+        "verdicts": {
+          "artifact": 87,
+          "confirmed": 547,
+          "known_fragment": 164,
+          "not_adjudicated": 3,
+          "unconfirmed": 69
+        }
       },
       "SQ3ml": {
         "FP": 13,
@@ -2466,7 +2515,13 @@
         "prec": 0.99,
         "rec": 0.544,
         "selective_risk": 0.017,
-        "spec": 0.971
+        "spec": 0.971,
+        "verdicts": {
+          "artifact": 72,
+          "confirmed": 401,
+          "not_adjudicated": 3,
+          "unconfirmed": 394
+        }
       },
       "PIG+bam": {
         "FP": 4,
@@ -2477,7 +2532,14 @@
         "prec": 0.993,
         "rec": 0.749,
         "selective_risk": 0.016,
-        "spec": 0.971
+        "spec": 0.971,
+        "verdicts": {
+          "artifact": 89,
+          "confirmed": 551,
+          "known_fragment": 164,
+          "not_adjudicated": 3,
+          "unconfirmed": 63
+        }
       },
       "SQ3ml": {
         "FP": 12,
