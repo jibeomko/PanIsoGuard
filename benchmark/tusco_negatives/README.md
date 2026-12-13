@@ -2,8 +2,8 @@
 
 The one thing no real data set in this repository gave until now is a negative: an isoform
 known to be false. TUSCO (Liu et al., *Nat Commun* 2026, doi:10.1038/s41467-026-72089-1) curates 46 human genes
-that express one isoform across tissues (the "universal" panel; list in
-[data/tusco_human.tsv](data/tusco_human.tsv), from ConesaLab/SQANTI3). By TUSCO's own scoring, a
+that express one isoform across tissues (the "universal" panel; the list is SQANTI3's
+`tusco_human.tsv`, fetched as shown under Reproduce and not kept in this repository). By TUSCO's own scoring, a
 transcript model in one of these genes that is not the reference transcript is a false
 positive. So every NIC / NNC isoform a caller reports in a TUSCO gene is a presumed false
 novel isoform, and what a filter does with it is a real-data precision check.
@@ -35,6 +35,9 @@ novel isoform, and what a filter does with it is a real-data precision check.
 ## Reproduce
 
 ```bash
+mkdir -p data    # the gene list, from SQANTI3 6.0.1 (46 genes)
+curl -sL -o data/tusco_human.tsv https://raw.githubusercontent.com/ConesaLab/SQANTI3/v6.0.1/src/utilities/report_qc/tusco_human.tsv
+echo "64e65ff1ecb377a082b1508bb4d962868147cd4235d72a15f04b5648d3adbb17  data/tusco_human.tsv" | sha256sum -c
 python3 score_tusco.py --tusco data/tusco_human.tsv \
   --run lrgasp_pb_sr=/path/pb/sq/iq_classification.txt,/path/pb/adj_sr.adjudicated.tsv,/path/pb/sq_rules/rules_RulesFilter_classification.txt \
   --run hg02717_kinnex=/path/armA/sq/iq_classification.txt,/path/armC/wgs.adjudicated.tsv,/path/armA/sq/rules/rules_RulesFilter_classification.txt \

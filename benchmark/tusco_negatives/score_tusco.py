@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Real-data negatives from TUSCO: the 46 human universal single-isoform control genes (Pardo-Palacios
+"""Real-data negatives from TUSCO: the 46 human universal single-isoform control genes (Liu
 et al., Nat Commun 2026; list from ConesaLab/SQANTI3 src/utilities/report_qc/tusco_human.tsv). A
 novel isoform (NIC / NNC) a caller reports in one of these genes is a presumed false positive, so
 what a filter does with it is a real-data precision check, small as the set is.
@@ -59,7 +59,7 @@ def main():
                "tool_version": "/".join(sorted(versions["tool_version"])) or None,
                "ruleset_version": "/".join(sorted(versions["ruleset_version"])) or None,
                "generated_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "source": None,
-               "data_provenance": "TUSCO human universal single-isoform genes (46; Pardo-Palacios et al. 2026, list from ConesaLab/SQANTI3) "
+               "data_provenance": "TUSCO human universal single-isoform genes (46; Liu et al. 2026, list from ConesaLab/SQANTI3) "
                                   "applied to IsoQuant isoforms on LRGASP WTC11 PacBio / ONT cDNA (ENCODE) and HPRC R2 HG03516 / HG02717 "
                                   "Kinnex Iso-Seq; PanIsoGuard runs of benchmark/lrgasp_wtc11 (adj_sr / adj_nosr) and benchmark/refbias_3way "
                                   "(arm C, wgs); SQANTI3 6.0.1 rules filter on the same classifications. Public data.",
