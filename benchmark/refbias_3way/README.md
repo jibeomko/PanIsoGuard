@@ -69,7 +69,8 @@ alone, because IsoQuant model coordinates can be displaced from where the reads 
 (the P2RX5 case in [hg03516_refbias](../hg03516_refbias)). Take the reads that span `j`
 exactly in arm A; find where the same reads splice on the personal genome; lift that
 position back to GRCh38 (B2 only; B1 is already in GRCh38 coordinates). Each read falls in
-one class, and the junction takes the majority class:
+one class, and the junction takes the class with the most reads (a plurality, which need
+not be over half; a tie goes to the class whose name sorts last):
 
 | class | meaning |
 |---|---|
@@ -115,17 +116,17 @@ junction reads do not contradict (`read_phase`), `V` = those inside `REFERENCE_B
 
 | file | what | made by |
 |---|---|---|
-| `flnc.bam` (13.5 GB) | Kinnex Iso-Seq flnc, HPRC R2 | `dl.sh` |
-| `rna.aln.bam` | minimap2 `splice:hq` vs GRCh38; 11,342,107 primary alignments; 66 min wall / 17.4 CPU-h / 23 GB at 16 threads | `rna.sh` |
-| `isoquant_out/iq/iq.transcript_models.gtf` | IsoQuant 3.13; 47 min at 32 threads | `isoquant.sh` |
-| `mat.fa.gz`, `pat.fa.gz` | HPRC R2 v1.1.0 phased assembly (`HG03516#2#` and `#1#` prefixes) | `dl.sh` |
-| `{mat,pat}.vcf`, `.snv.vcf.gz` | paftools.js call vs GRCh38 (3.2 M SNVs, 0.4 M 1-bp indels, 0.6 M longer indels, 18 k SVs ≥ 50 bp per haplotype) | `geno.sh` |
-| `{mat,pat}_consensus.fa` | bcftools consensus, SNV only, length-matched to GRCh38 | `geno.sh` |
-| `scan/`, `refbias_unique.tsv` | the 40-junction rescue subset and its per-chromosome adjudicate inputs | `scan_refbias.sh` |
+| `flnc.bam` (13.5 GB) | Kinnex Iso-Seq flnc, HPRC R2 | `../hg03516_refbias/run.sh`, step 1 |
+| `rna.aln.bam` | minimap2 `splice:hq` vs GRCh38; 11,342,107 primary alignments; 66 min wall / 17.4 CPU-h / 23 GB at 16 threads | step 3 |
+| `isoquant_out/iq/iq.transcript_models.gtf` | IsoQuant 3.13; 47 min at 32 threads | step 3 |
+| `mat.fa.gz`, `pat.fa.gz` | HPRC R2 v1.1.0 phased assembly (`HG03516#2#` and `#1#` prefixes) | step 1 |
+| `{mat,pat}.vcf`, `.snv.vcf.gz` | paftools.js call vs GRCh38 (3.2 M SNVs, 0.4 M 1-bp indels, 0.6 M longer indels, 18 k SVs ≥ 50 bp per haplotype) | step 2 |
+| `{mat,pat}_consensus.fa` | bcftools consensus, SNV only, length-matched to GRCh38 | step 2 |
+| `scan/`, `refbias_unique.tsv` | the 40-junction rescue subset and its per-chromosome adjudicate inputs | steps 4 and 5 |
 
-HG02717 (`$BENCH/pig_hg02717`) has the same set (69,228 models, 24,941 novel; 46
-rescue junctions). Run HG03516 first, replicate on HG02717 once the scripts are fixed.
-HG00621 (`$BENCH/pig_hg00621`) has two flnc files, `flnc1.bam` and
+HG02717 (`$BENCH/pig_hg02717`, made with `SAMPLE=HG02717 ../hg03516_refbias/run.sh`) has the
+same set (69,228 models, 24,941 novel; 46 rescue junctions).
+HG00621 (`$BENCH/pig_hg00621`, `SAMPLE=HG00621`) has two flnc files, `flnc1.bam` and
 `flnc2.bam` (21 GB; `run.sh` aligns every `flnc*.bam`), 63,493 models, 20,088 novel, and 47
 rescue junctions.
 

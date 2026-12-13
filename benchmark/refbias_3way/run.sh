@@ -14,7 +14,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PIG="${PIG:-$HERE/../../build/panisoguard}"
 SAMPLE="${SAMPLE:-hg03516}"
-DATA="${DATA:-${BENCH:?set DATA or BENCH}/pig_$SAMPLE}"            # dl.sh / geno.sh / rna.sh / isoquant.sh outputs
+DATA="${DATA:-${BENCH:?set DATA or BENCH}/pig_$SAMPLE}"            # the folder ../hg03516_refbias/run.sh made for SAMPLE
 WORK="${WORK:-$DATA/refbias_3way}"
 GRCH38="${GRCH38:?set GRCH38 to GRCh38.primary_assembly.genome.fa}"
 REFGTF="${REFGTF:?set REFGTF to gencode.v49.annotation.gtf}"

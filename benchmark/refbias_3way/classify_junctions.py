@@ -25,7 +25,8 @@ PAF otherwise, --paf). Each read gets one class:
                      locus, position outside its aligned span, or coordinates that cannot be
                      verified
 
-The junction's label is the majority class over its assessable reads (>= --min-reads).
+The junction's label is the class with the most of its assessable reads (>= --min-reads): a plurality,
+not always over half; a tie goes to the class whose name sorts last.
 Reference-bias truth for the scorer: same-canonical (when j was non-canonical on GRCh38),
 shifted-known, and unspliced; same-noncanonical with a canonical GRCh38 junction is the
 blind spot in the other direction (a motif *disrupted* in the person).

@@ -12,8 +12,7 @@ what each protocol needs to be run again.
 2. Create the conda environments the protocol uses, from the files in [envs/](envs):
    `conda env create -f benchmark/envs/<name>.yml`.
 3. Put the protocol's inputs in the environment and run its script. A script stops at once and
-   names the first variable that is missing. Inputs are variables, not edits to the script; the
-   exception is `hg03516_refbias/run.sh`, whose three download paths name HG03516.
+   names the first variable that is missing. Inputs are variables, not edits to the script.
 4. Scoring scripts write the envelope with `--emit-metrics`, so `git diff benchmark/results`
    shows what moved.
 
@@ -98,7 +97,7 @@ that import `score_h2h.py` need scikit-learn: `PY=$CONDA/sqsim/bin/python`.
 |---|---|---|---|
 | [hg002](hg002) | `run.sh`; `run_wholegenome.sh` | `GENOME`, `GTF`; `GENOME`, `GENCODE`, `VCF`. GIAB HG002 v4.2.1 (run.sh downloads it) | pigval |
 | [giab_cohort_rescue](giab_cohort_rescue) | `run_cohort.sh` | `GENOME`, `GBC`, `GIAB`: the four GIAB v4.2.1 benchmark VCFs | bcftools, samtools |
-| [hg03516_refbias](hg03516_refbias) | `run.sh` | `WORK`, `GRCH38`, `REFGTF`. Downloads the HPRC Release 2 Iso-Seq reads and phased assembly (public S3), calls the variants, aligns, runs IsoQuant | isoquant, minimap2 with `paftools.js`, samtools, bcftools, tabix and the AWS CLI on `PATH` |
+| [hg03516_refbias](hg03516_refbias) | `run.sh` | `WORK`, `GRCH38`, `REFGTF`; `SAMPLE` = HG03516 (default), HG02717 or HG00621. Downloads that individual's HPRC Release 2 Iso-Seq reads and phased assembly (public S3), calls the variants, aligns, runs IsoQuant | isoquant, minimap2 with `paftools.js`, samtools, bcftools, tabix and the AWS CLI on `PATH` |
 | [refbias_cohort](refbias_cohort), [refbias_phasing](refbias_phasing) | `analyze.py`, `phase_check.py` | the work folders of hg03516_refbias, one per individual | pysam and scipy for `phase_check.py` |
 | [refbias_3way](refbias_3way) | `SAMPLE=<id> run.sh all`, `fetch_1kgp.sh`, `classify_junctions.py`, `score.py`, `case.py` | `BENCH` (or `DATA`), `GRCH38`, `REFGTF`; the folder hg03516_refbias made for that individual; 1000 Genomes high-coverage calls | flair300, sqanti3, isoquant, liftoff, pigval |
 | [vcf_haplotypes](vcf_haplotypes) | `run.sh` | `BENCH`, with the outputs of hg002 and hg03516_refbias | none |

@@ -2,6 +2,8 @@
 # Reference-bias rescue on real divergent-individual long-read RNA (HG03516, HPRC R2, ESN/AFR).
 # All inputs are public (HPRC open S3; GENCODE v49; GRCh38). Heavy: ~14GB download +
 # whole-genome asm5 + 11.3M-read splice alignment + IsoQuant (multi-hour).
+# SAMPLE=HG02717 or SAMPLE=HG00621 prepares the same folder for the other two individuals of
+# ../refbias_3way and ../refbias_cohort (the envelope of this protocol is HG03516's alone).
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PIG="${PIG:-$HERE/../../build/panisoguard}"
@@ -10,12 +12,23 @@ GRCH38="${GRCH38:?set GRCH38 to GRCh38.primary_assembly.genome.fa}"   # + .fai
 REFGTF="${REFGTF:?set REFGTF to gencode.v49.annotation.gtf}"
 SCAN="$HERE/../hg002/scan_variant_axis.py"
 ISOQUANT="${ISOQUANT:-isoquant}"; BCF="${BCF:-bcftools}"; TBX="${TBX:-tabix}"
-S3=s3://human-pangenomics/working/HPRC/HG03516
+SAMPLE="${SAMPLE:-HG03516}"
+case "$SAMPLE" in   # the Kinnex cells and the assembly version HPRC Release 2 lists for each individual
+  HG03516) ASM=v1.1.0; CELLS="m84081_240703_203142_s1-m84081_240709_185528_s2" ;;
+  HG02717) ASM=v1.0.1; CELLS="m84081_240703_203142_s1-m84081_240709_185528_s2" ;;
+  HG00621) ASM=v1.0.1; CELLS="m84046_240713_091428_s4 m84046_240717_125059_s3" ;;
+  *) echo "SAMPLE must be HG03516, HG02717 or HG00621" >&2; exit 2 ;;
+esac
+S3=s3://human-pangenomics/working/HPRC/$SAMPLE
 
-# 1) download Iso-Seq flnc + phased assembly (public, no-sign-request)
-aws s3 cp --no-sign-request "$S3/raw_data/PacBio_Kinnex/HG03516.lymph.m84081_240703_203142_s1-m84081_240709_185528_s2.flnc.bam" flnc.bam
-aws s3 cp --no-sign-request "$S3/assemblies/release2/HG03516_pat_hprc_r2_v1.1.0.fa.gz" pat.fa.gz
-aws s3 cp --no-sign-request "$S3/assemblies/release2/HG03516_mat_hprc_r2_v1.1.0.fa.gz" mat.fa.gz
+# 1) download Iso-Seq flnc + phased assembly (public, no-sign-request); one cell is flnc.bam, several are flnc1.bam, flnc2.bam
+n=0; for c in $CELLS; do n=$((n + 1)); done
+i=0; for c in $CELLS; do
+  i=$((i + 1)); [ "$n" = 1 ] && out=flnc.bam || out=flnc$i.bam
+  aws s3 cp --no-sign-request "$S3/raw_data/PacBio_Kinnex/$SAMPLE.lymph.$c.flnc.bam" "$out"
+done
+aws s3 cp --no-sign-request "$S3/assemblies/release2/${SAMPLE}_pat_hprc_r2_$ASM.fa.gz" pat.fa.gz
+aws s3 cp --no-sign-request "$S3/assemblies/release2/${SAMPLE}_mat_hprc_r2_$ASM.fa.gz" mat.fa.gz
 
 # 2) personal SNV-consensus haplotypes (assembly -> GRCh38 variants -> length-matched consensus)
 for H in pat mat; do
@@ -26,7 +39,7 @@ for H in pat mat; do
 done
 
 # 3) RNA: flnc -> splice alignment -> IsoQuant novel transcript models
-samtools fastq -@8 flnc.bam | minimap2 -ax splice:hq -uf -t16 "$GRCH38" - | \
+for f in flnc*.bam; do samtools fastq -@8 "$f"; done | minimap2 -ax splice:hq -uf -t16 "$GRCH38" - | \
   samtools sort -@8 -m2G -o rna.aln.bam - && samtools index rna.aln.bam
 "$ISOQUANT" --reference "$GRCH38" --genedb "$REFGTF" --complete_genedb \
   --bam rna.aln.bam --data_type pacbio_ccs -o isoquant_out --threads 32 --prefix iq
@@ -64,5 +77,6 @@ done
 
 # 5) dedup CREATED hits across pat/mat -> refbias_unique.tsv, then emit metrics
 python3 "$HERE/dedup_hits.py" "$WORK"
+[ "$SAMPLE" = HG03516 ] || exit 0   # the other two folders feed refbias_3way and refbias_cohort
 SAMTOOLS=samtools python3 "$HERE/analyze.py" "$WORK" "$REFGTF" "$WORK/rna.aln.bam" \
   --emit-metrics "$HERE/../results/hg03516_refbias/metrics.json"
