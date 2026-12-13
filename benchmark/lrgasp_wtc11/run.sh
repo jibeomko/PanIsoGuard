@@ -21,7 +21,7 @@ ISOQUANT="${ISOQUANT:-$CONDA/isoquant/bin/isoquant}"
 SQ3BIN="${SQ3BIN:-$CONDA/sqanti3/bin}"
 export PATH="$SQ3BIN:$PATH"
 ALL="targets align_pb align_ont star isoquant_pb isoquant_ont sqanti_pb sqanti_ont sqanti_filter adjudicate score"
-mkdir -p "$WORK"/{pb,ont,star,targets}; cd "$WORK"
+mkdir -p "$WORK"/{pb,ont,star,targets,models,supp}; cd "$WORK"
 log() { echo "[$(date '+%F %T')] $*"; }
 
 if [ -z "${_INNER:-}" ]; then
@@ -35,6 +35,9 @@ if [ -z "${_INNER:-}" ]; then
 fi
 
 targets() {  # LRGASP transcript-model BEDs (public) + the two validation sheets -> target chains
+  # Supplementary Data 15 of Pardo-Palacios et al. 2024 (Nat Methods 21:1349; MD5 0f86243b66939ab036ec578672edb035) -> one row per target
+  [ -s supp/SD15.xlsx ] || curl -sL -o supp/SD15.xlsx 'https://static-content.springer.com/esm/art%3A10.1038%2Fs41592-024-02298-3/MediaObjects/41592_2024_2298_MOESM18_ESM.xlsx'
+  [ -s supp/gencode_validation_targets.tsv ] || python3 "$HERE/sd15.py" supp/SD15.xlsx supp
   cd models
   [ -s WTC11_consolidated.bed.gz ] || curl -sL -o WTC11_consolidated.bed.gz https://cgl.gi.ucsc.edu/data/LRGASP/consolidated-models/hg38/WTC11_consolidated.bed.gz
   for f in LRGASP_manual_annotation.human.all.bed.gz human_GENCODE_tmerge_transcripts.bed.gz; do

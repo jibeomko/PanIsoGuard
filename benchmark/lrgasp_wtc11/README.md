@@ -151,8 +151,9 @@ WORK=/path/to/pig_lrgasp GRCH38=/path/to/GRCh38.primary_assembly.genome.fa REFGT
   STAR_IDX=/path/to/STAR_index_v49 bash run.sh all   # targets, align, STAR, IsoQuant, SQANTI3, adjudicate, score
 ```
 
-`targets.py` joins Supplementary Data 15 (`supp/wtc11_validation_targets.tsv` and
-`supp/gencode_validation_targets.tsv`, parsed from the xlsx) to `models/WTC11_consolidated.bed.gz`
+The `targets` stage fetches Supplementary Data 15 (xlsx, MD5 0f86243b66939ab036ec578672edb035) and
+`sd15.py` writes one row per target from its two sheets (`supp/wtc11_validation_targets.tsv`,
+`supp/gencode_validation_targets.tsv`); `targets.py` joins them to `models/WTC11_consolidated.bed.gz`
 and the two LRGASP manual-annotation BEDs (fetched by the `targets` stage); `score_lrgasp.py` matches our IsoQuant
 chains to the targets exactly and writes `targets/per_target_verdicts.tsv` plus the envelope
 [../results/lrgasp_wtc11/metrics.json](../results/lrgasp_wtc11/metrics.json). The STAR

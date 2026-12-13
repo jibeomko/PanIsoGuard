@@ -137,7 +137,7 @@ def main():
                "notes": "Per target set, platform and short-read setting: of the targets whose intron chain our IsoQuant run reported "
                         "exactly, the PanIsoGuard class distribution for supported / likely / unsupported targets, plus how many "
                         "experimentally supported isoforms carry SQANTI3's RTS_stage sign. Mostly positives (wtc11: 79 supported / "
-                        "7 unsupported; gencode: 48 supported / 23 unsupported), so a recall-side check first; the negatives the caller "
+                        "7 unsupported; gencode: 48 supported / 27 unsupported in the sheet, 46 / 26 with a chain found), so a recall-side check first; the negatives the caller "
                         "did reconstruct are the only real-data precision evidence."}
         os.makedirs(os.path.dirname(a.emit_metrics), exist_ok=True)
         json.dump(env, open(a.emit_metrics, "w"), indent=2, sort_keys=True); open(a.emit_metrics, "a").write("\n")
