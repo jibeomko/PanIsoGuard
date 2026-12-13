@@ -258,8 +258,8 @@ A tab-separated file (no header; `#` comment lines allowed) of splice junctions 
 are present on at least one haplotype path of a pangenome graph (e.g. HPRC),
 pre-extracted with `vg`/`rpvg`. PanIsoGuard does not traverse the graph itself; it
 adjudicates using this junction set. A whole-genome GRCh38 set from HPRC v1.1 (deletions
-≥ 50 bp, 71,435 junctions) is attached to each release (see the README); `population`
-provenance applies to any sample outside the graph's 47 assemblies. Columns:
+≥ 50 bp, 71,435 junctions) is attached to each release since v0.1.0 (see the README);
+`population` provenance applies to any sample outside the graph's 44 individuals. Columns:
 
 ```text
 chrom   intron_start   intron_end   strand   [n_haplotypes]   [haplotype_ids]

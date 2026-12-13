@@ -24,8 +24,9 @@ HPRC v1.1 MC GRCh38 graph (hprc-v1.1-mc-grch38.gbz)
 ```
 
 Non-circular by construction: the adjudicated sample is out of the graph;
-`vg paths --list-samples` on the HPRC graph lists 47 assembly samples and does not
-include HG002/NA24385, so any graph support comes from *other* population haplotypes.
+the HPRC v1.1 graph was built from 44 individuals (88 haplotypes) plus GRCh38 and CHM13, and
+HG002/NA24385, HG005 and NA19240 were left out of it for evaluation, so any graph support
+comes from *other* population haplotypes.
 
 ## Validation (GENCODE v49 chr22; HPRC v1.1 chr22, 1,520 graph junctions)
 

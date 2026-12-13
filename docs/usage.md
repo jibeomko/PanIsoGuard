@@ -117,12 +117,13 @@ panisoguard adjudicate \
   --out-prefix     out/sample
 ```
 
-A ready-made junction set for GRCh38 ships with each release: the 71,435 splice junctions
-implied by deletions of 50 bp or more in the HPRC v1.1 Minigraph-Cactus graph (47 assemblies;
+A ready-made junction set for GRCh38 ships with each release since v0.1.0: the 71,435 splice
+junctions implied by deletions of 50 bp or more in the HPRC v1.1 Minigraph-Cactus graph (44
+individuals, 88 haplotypes;
 `vg deconstruct` against the GRCh38 path, then `benchmark/pangenome/derive_junctions.py`; both
 strands listed, with the number of carrying haplotypes). It is population data, so
-`--pangenome-provenance population` applies, unless the sample is one of the 47 HPRC
-assemblies.
+`--pangenome-provenance population` applies, unless the sample is one of the 44 individuals
+in the graph.
 
 ```bash
 wget -O hprc_junctions.tsv.gz https://github.com/jibeomko/PanIsoGuard/releases/download/v0.1.1/hprc_v1.1_mc_grch38_deletion_junctions_ge50bp.tsv.gz
