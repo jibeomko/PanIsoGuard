@@ -3,6 +3,42 @@
 All notable, user-facing changes. Format follows [Keep a Changelog](https://keepachangelog.com);
 this project uses [Semantic Versioning](https://semver.org) (pre-1.0: minor/patch only).
 
+## [0.1.2] - 2026-12-13
+
+The program is that of 0.1.1 with another version string: no rule, option or output changed,
+and the tracked envelopes keep `tool_version` 0.1.1, the binary that made them. This release
+puts the benchmark protocols added or corrected since 0.1.1 into the archive.
+
+### Benchmarks
+- [benchmark/wtc11_refbias](benchmark/wtc11_refbias): the variant axis on WTC-11, the LRGASP
+  cell line, with the public phased call set of its genome (10x linked reads) and no assembly.
+  PacBio: 74 of 7,134 novel junctions are explained and 63 isoforms move to `REFERENCE_BIAS`;
+  no call on an LRGASP validation target changes. A run with another person's genotypes is the
+  control.
+- What a protocol needs to be run again: [benchmark/README.md](benchmark/README.md) lists the
+  shared variables and each protocol's script, inputs and conda environments, and
+  [benchmark/envs](benchmark/envs) holds one export per environment. The run scripts take
+  their inputs from the environment (`BENCH`, `GRCH38`, `REFGTF`, `STAR_IDX`, `CONDA`, `PIG`)
+  and stop with the name of a missing one.
+- `lrgasp_wtc11/run.sh targets` runs in an empty folder: it fetches Supplementary Data 15 of
+  the LRGASP paper, and `sd15.py` writes the two target tables from it.
+- `hg03516_refbias/run.sh` prepares HG02717 and HG00621 as well (`SAMPLE=`).
+- The SQANTI-SIM read simulation takes a seed (`SIM_SEED`; 93 on chr19 and 217 on chr20, the
+  seeds of the tracked runs). The seed of the tracked chr22 reads was not kept.
+- The TUSCO gene list is fetched from SQANTI3 6.0.1 and checked by SHA-256; the README had
+  pointed at a file that is not in the repository.
+- The `sqanti3_filter_h2h` envelope lists the verdicts of each PanIsoGuard run, and
+  `collect.py --check` compares every manifest row with its envelope.
+
+### Fixed
+- README: on the chr22 truth set 62 isoforms are held and 3 are not adjudicated (it said 65
+  held). Its reference-bias and phasing counts follow the 0.1.1 envelopes, and the overview
+  grid draws a long-read sign without short reads as held.
+- Docs: the HPRC v1.1 graph holds 44 individuals (88 haplotypes) plus GRCh38 and CHM13, not 47
+  assemblies, and the junction set is attached to the releases since 0.1.0.
+- `refbias_3way`: the junction label of the standard is the class with the most reads, which
+  need not be a majority.
+
 ## [0.1.1] - 2026-12-11
 
 ### Added
