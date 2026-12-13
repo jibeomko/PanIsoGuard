@@ -82,3 +82,12 @@ and also its price: the abstention costs recall that simpler filters keep.
 `run.sh` documents the exact commands; `prep_truth_sj.py` + `score.py` are the
 truth/SJ.tab builder and scorer. Tools: SQANTI-SIM (lean env: biopython, bcbio-gff,
 pysam, pbsim3, pbccs, gffread, minimap2, samtools, scikit-learn), FLAIR 3.x, SQANTI3 6.x.
+
+Seeds. The design step has always run with seed 1, so the deleted transcripts are the same on
+every run. The read simulation of the tracked chr22 run was started without a seed: SQANTI-SIM
+drew one (1-255) and it was not kept. `run.sh` now passes `SIM_SEED` (default 1), so a new run
+is repeatable, but it draws another read set than the tracked one and its counts need not match
+the envelopes to the last isoform. The tracked envelopes are scored from the kept work folder
+(alignment, FLAIR models, SQANTI3 classification and truth table). The two held-out
+chromosomes of [../sqanti_sim_heldout](../sqanti_sim_heldout) repeat the protocol with
+recorded seeds.

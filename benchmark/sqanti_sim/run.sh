@@ -26,8 +26,10 @@ export PATH="$SQSIM_BIN:$PATH"
 python "$SQSIM/sqanti-sim.py" classif --gtf chr22.gtf -o chr22 -d . --cores 8
 python "$SQSIM/sqanti-sim.py" design equal -i chr22_index.tsv --gtf chr22.gtf \
     -o chr22 -d . -nt 1500 --NIC 300 --NNC 300 --ISM 200 --read_count 100000 -s 1 -k 8
+# SIM_SEED: the seed of the read simulation. Without -s SQANTI-SIM draws one (1-255) and prints it. The reads behind
+# the tracked envelopes were made before this line passed it, and their seed was not kept (see README.md).
 python "$SQSIM/sqanti-sim.py" sim --gtf chr22.gtf --genome chr22.fa -i chr22_index.tsv \
-    -d . --pb --pbsim --pbsim_model "$PB_MODEL" --long_count 100000 -k 8
+    -d . --pb --pbsim --pbsim_model "$PB_MODEL" --long_count 100000 -s "${SIM_SEED:-1}" -k 8 | tee sim.log
 
 # --- align -> FLAIR collapse (vs the REDUCED annotation) ----------------------
 minimap2 -ax splice:hq -t 8 chr22.fa PBSIM3_simulated.fasta | samtools sort -o aln.bam - && samtools index aln.bam

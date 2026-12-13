@@ -12,6 +12,8 @@ PIG=${PIG:-$HERE/../../build/panisoguard}
 GENOME=${GENOME:?set GENOME to GRCh38.primary_assembly.genome.fa}
 FULL_GTF=${FULL_GTF:?set FULL_GTF to gencode.v49.annotation.gtf}
 W=$ROOT/work; mkdir -p "$W"; cd "$W"
+# the seed of the read simulation: the tracked runs drew 93 (chr19) and 217 (chr20), as their sim.log records
+case $CHROM in chr19) SIM_SEED=${SIM_SEED:-93} ;; chr20) SIM_SEED=${SIM_SEED:-217} ;; *) SIM_SEED=${SIM_SEED:-1} ;; esac
 export PATH="$SQSIM_BIN:$PATH"
 echo "[$(date +%T)] $CHROM: inputs"
 [ -s $CHROM.gtf ] || awk -F'\t' -v c=$CHROM '$1==c' "$FULL_GTF" > $CHROM.gtf
@@ -21,7 +23,7 @@ echo "[$(date +%T)] SQANTI-SIM classif / design / sim (same parameters as chr22)
 [ -s ${CHROM}_modified.gtf ] || python "$SQSIM/sqanti-sim.py" design equal -i ${CHROM}_index.tsv --gtf $CHROM.gtf \
     -o $CHROM -d "$W" -nt 1500 --NIC 300 --NNC 300 --ISM 200 --read_count 100000 -s 1 -k 8 > design.log 2>&1
 [ -s PBSIM3_simulated.fasta ] || python "$SQSIM/sqanti-sim.py" sim --gtf $CHROM.gtf --genome $CHROM.fa -i ${CHROM}_index.tsv \
-    -d "$W" --pb --pbsim --pbsim_model "$SQSIM_BIN/../data/QSHMM-RSII.model" --long_count 100000 -k 8 > sim.log 2>&1
+    -d "$W" --pb --pbsim --pbsim_model "$SQSIM_BIN/../data/QSHMM-RSII.model" --long_count 100000 -s "$SIM_SEED" -k 8 > sim.log 2>&1
 echo "[$(date +%T)] minimap2 / FLAIR collapse vs the reduced annotation"
 [ -s aln.bam.bai ] || { minimap2 -ax splice:hq -t 8 $CHROM.fa PBSIM3_simulated.fasta 2> mm2.log | samtools sort -o aln.bam - && samtools index aln.bam; }
 [ -s reads.bed12 ] || python "$HERE/../end2end/bam2bed12.py" aln.bam reads.bed12
