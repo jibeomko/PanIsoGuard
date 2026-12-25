@@ -319,9 +319,9 @@ def main():
     for fn in sorted(glob.glob(f"{W}/time.*.txt")):
         t = open(fn).read()
         wall = re.search(r"Elapsed \(wall clock\).*: (.*)", t); rss = re.search(r"Maximum resident set size \(kbytes\): (\d+)", t)
-        cost[os.path.basename(fn)[5:-4]] = {"wall": wall.group(1) if wall else None, "max_rss_gb": round(int(rss.group(1)) / 1e6, 1) if rss else None}
+        cost[os.path.basename(fn)[5:-4]] = {"wall": wall.group(1) if wall else None, "max_rss_gb": round(int(rss.group(1)) * 1024 / 1e9, 1) if rss else None}   # time(1) counts KiB
     m = re.search(r"Real time: ([\d.]+) sec.*Peak RSS: ([\d.]+) GB", open(f"{D}/mm2.rna.log").read())
-    if m: cost["A_align(existing)"] = {"wall_sec": float(m.group(1)), "max_rss_gb": float(m.group(2))}
+    if m: cost["A_align(existing)"] = {"wall_sec": float(m.group(1)), "max_rss_gb": round(float(m.group(2)) * 2 ** 30 / 1e9, 1)}   # minimap2 prints GiB
     out["cost"] = cost
 
     path = a.out or f"{W}/metrics.json"

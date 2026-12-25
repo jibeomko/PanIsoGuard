@@ -33,7 +33,7 @@ CI on every commit: `python3 benchmark/results/collect.py --pig build/panisoguar
 | `CONDA` | the folder that holds the conda environments | `$HOME/miniconda3/envs` |
 | `BENCH` | the folder that holds the work folders of the larger runs (`pig_sqantisim`, `pig_lrgasp`, `pig_hg03516`, ...) | none |
 | `GRCH38`, `REFGTF` | `GRCh38.primary_assembly.genome.fa` (with its `.fai`) and `gencode.v49.annotation.gtf` | none |
-| `STAR_IDX` | a STAR index of those two, built by the STAR that reads it (2.7.4a in `star274`) | none |
+| `STAR_IDX` | a STAR index of those two, built by the STAR that reads it (2.7.4a in `star274`; the tracked `lrgasp_wtc11` run used STAR 2.7.11b, set with `STAR=`) | none |
 | `SQSIM` | a checkout of SQANTI-SIM | `$HOME/SQANTI-SIM` |
 
 A script takes a tool from `$CONDA/<environment>/bin` where it names an environment and from

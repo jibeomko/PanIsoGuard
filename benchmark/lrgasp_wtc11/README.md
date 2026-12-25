@@ -15,7 +15,7 @@ PanIsoGuard, and ask what class each validated chain received.
 | IsoQuant 3.13 models (`pacbio_ccs` / `nanopore`) | 78,256 | 39,542 |
 | SQANTI3 vs GENCODE v49: FSM / NIC / NNC / ISM | 59,704 / 7,971 / 4,478 / 2,383 | 34,828 / 1,495 / 2,073 / 816 |
 
-Short reads: Illumina rep 1 (ENCSR673UKZ), STAR 2-pass on GENCODE v49 (279,044 junctions).
+Short reads: Illumina rep 1 (ENCSR673UKZ), STAR 2.7.11b 2-pass on GENCODE v49 (279,044 junctions).
 Adjudicated with `--bam`, `--platform hifi` / `ont`, with (`sr`) and without (`nosr`) the
 SJ.tab. Everything public (ENCODE, GitHub LRGASP/supplementary_data, cgl.gi.ucsc.edu).
 

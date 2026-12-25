@@ -35,7 +35,7 @@
     "rescued": 33,
     "sensitivity": 1.0
   },
-  "notes": "Whole-genome yield of the variant reference-bias rescue (extends the chr22 N=1 result). Reference bias at splice junctions is rare but not zero: 33 reference-bias junctions across 597,781 introns (~1 in 18,000). The axis rescued all 33 (33/33) with 0 false rescues; the circularity firewall holds all 33 under circular-risk provenance. The rescue is a check with a low base rate, not a discovery method; its yield rises for samples from non-reference individuals or personalized-genome contexts. DISRUPTED (236, canonical->non-canonical) is computed but not consumed by the engine, so it is never rescued. [0.0.6] re-run with 0.0.6 (haplotype-consistency rule): 33/33 rescued, 0 false, 33/33 held; unchanged",
+  "notes": "Whole-genome yield of the variant reference-bias rescue (extends the chr22 N=1 result). Reference bias at splice junctions is rare but not zero: 33 reference-bias junctions across 597,781 introns (~1 in 18,000). Each is made into a two-exon test isoform labelled novel_not_in_catalog; all 33 of these constructed positive controls pass the variant rule, with 0 false rescues; the circularity firewall holds all 33 under circular-risk provenance. The rescue is a check with a low base rate, not a discovery method; no read or expression is involved. DISRUPTED (236, canonical->non-canonical) is computed but not consumed by the engine, so it is never rescued. [0.0.6] re-run with 0.0.6 (haplotype-consistency rule): 33/33 rescued, 0 false, 33/33 held; unchanged",
   "protocol": "hg002_wholegenome",
   "ruleset_version": "builtin-0.0.8",
   "scope": "hg002_giab_v4.2.1_wholegenome",

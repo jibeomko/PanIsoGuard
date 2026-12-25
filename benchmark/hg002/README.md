@@ -58,14 +58,14 @@ never fires?
 | genome-wide (597,781 GENCODE introns scanned) | |
 |---|---|
 | genuine reference-bias junctions (CREATED) | 33 |
-| rescued under `wgs` provenance (sensitivity) | 33 / 33 |
-| false rescues (specificity) | 0 |
+| constructed controls rescued under `wgs` provenance | 33 / 33 |
+| false rescues among disrupted and canonical controls | 0 |
 | held by the circularity firewall under circular-risk provenance | 33 / 33 |
 
 Reference bias at splice junctions is rare but not zero: 33 cases
 across ~600k introns (~1 in 18,000). In this scan the axis rescued all 33 and none of the
 control junctions, and the firewall held all 33 under circular-risk provenance. So the
-reference-bias rescue is a check with a low base rate, not a discovery method. Its yield rises for samples from non-reference individuals or
-personalized-genome contexts. (DISRUPTED, 236 canonical-to-non-canonical junctions, is
+reference-bias rescue is a check with a low base rate, not a discovery method. Each junction is tested as a constructed two-exon isoform, so the
+scan checks the rule and not detection in RNA. (DISRUPTED, 236 canonical-to-non-canonical junctions, is
 computed but intentionally not consumed by the engine, so it is correctly never rescued.)
 Recorded in [../results/hg002_wholegenome](../results/hg002_wholegenome).

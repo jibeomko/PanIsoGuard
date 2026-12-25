@@ -50,7 +50,8 @@ precision(genuine) = 1.000   specificity(false) = 1.000   genuine-recall(decisiv
 ```
 
 - PanIsoGuard rejected 239/249 (96%) of FLAIR's false-novel artifacts and abstained on
-  the other 10; on real, messy caller output it removes nearly all spurious novelty.
+  the other 10. Rejected here means `ARTIFACT` (152) or `UNCONFIRMED` (87). The SQANTI-SIM
+  protocols count `UNCONFIRMED` as held, so this specificity cannot be compared with theirs.
 - No genuine novel was wrongly rejected (0 false negatives) and **no artifact was called
   genuine** (0 false positives).
 - 19/20 genuine novels are confirmed: 16 `NOVEL_PROBABLE` through whole-chain long-read
@@ -64,5 +65,5 @@ precision(genuine) = 1.000   specificity(false) = 1.000   genuine-recall(decisiv
   false novels went from `ARTIFACT` to `UNCONFIRMED`, still rejected (152 `ARTIFACT`, 87
   `UNCONFIRMED`), so precision and specificity are unchanged.
 
-This validates PanIsoGuard end-to-end on real FLAIR/SQANTI3 output; the clean
+This checks the pipeline end to end on FLAIR and SQANTI3 output from simulated reads; the clean
 per-axis correctness is established in the sibling controlled benchmarks.

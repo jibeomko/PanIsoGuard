@@ -19,14 +19,15 @@ reference, canonical on that individual's haplotype), and adjudicate the variant
 | HG002 | 33 | 33 | 0 | 33 |
 | HG003 | 31 | 31 | 0 | 31 |
 | HG004 | 36 | 36 | 0 | 36 |
-| cohort | 137 | 137 / 137 (100 %) | 0 | 137 / 137 |
+| cohort | 137 | 137 / 137 | 0 | 137 / 137 |
 
-Reading. Each personalized genome carries 31-37 genuine reference-bias splice
-junctions: junctions a *reference-only* pipeline would wrongly report as novel. PanIsoGuard's
-variant axis exonerates every one (137/137, 100 % sensitivity) with 0 false rescues,
-and the circularity firewall holds all 137 when the provenance is circular-risk. So the
-rescue behaves consistently across individuals: a few dozen false-novel calls correctly
-reclassified per personalized genome, none falsely rescued in these scans. Whether the count
+Reading. In each genome 31-37 GENCODE introns are non-canonical on GRCh38 and canonical on the
+individual's haplotype. The scan turns each of them into a two-exon test isoform labelled
+`novel_not_in_catalog`. All 137 of these constructed positive controls pass the variant rule, no
+disrupted or canonical control does, and the circularity firewall holds all 137 when the
+provenance is circular-risk. The variants are real, the isoforms are not: the scan checks the
+rule, and says nothing about whether a junction is expressed or how many a caller would find.
+For real RNA see [refbias_3way](../refbias_3way). Whether the count
 rises with a sample's divergence from the linear reference is not shown: on real RNA an East
 Asian individual gives as many as two West African ones ([refbias_cohort](../refbias_cohort)).
 

@@ -61,9 +61,9 @@ python3 gate1_check.py /path/to/panisoguard testdata/sample_junctions.tsv
 (genomic coordinates only) so `gate1_check.py` runs self-contained (it is also the
 `integration_pangenome_gate1` CTest).
 
-## Whole-genome specificity on real public data (GM12878 + K562)
+## Whole-genome check on real public data (GM12878 + K562)
 
-Extends the GATE-1 specificity from chr22 to whole-genome on **two independent,
+Extends the GATE-1 check from chr22 to whole-genome on **two independent,
 fully public** samples: GM12878 (NA12878) and K562 ONT direct-RNA from ENCODE
 (ENCSR368UNC, ENCSR917JIA), each classified with SQANTI3 vs GENCODE v49 and adjudicated
 against the whole-genome HPRC v1.1 deletion junctions (distributed with each release since
@@ -73,18 +73,20 @@ chr1-22/X/Y paths, 71,435 junctions). Both samples are out of the HPRC graph (no
 ```text
                        novel isoforms   pangenome false rescues   novel jx within +/-2bp of a deletion
 GM12878                    13,017                  0                          0
-K562                       62,723                  0                          2  (of 42,301 novel; chance level)
-combined                   75,740                  0                          ~chance
+K562                       62,723                  0                          2  (of 42,301 novel)
+combined                   75,740                  0                          2  (of 53,203 novel)
 GM12878 BAM mapping axis: no isoform is called a mapping artifact (without short reads a sign
                            holds an isoform UNCONFIRMED, and with ruleset 0.0.7 the indel-near
                            sign does not fire on ONT reads; 390 were ARTIFACT under 0.0.3).
 ```
 
-Zero false rescues across 75,740 novel isoforms (two samples)
-confirms whole-genome specificity on real data. A proximity scan shows novel junctions
-do not coincide with population deletions (the handful within a few bp are at chance
-level among 53,203 novel junctions); they are real splice sites, not reference bias. So
-reference bias through population deletions is rare in typical samples, and the
+No isoform of the 75,740 is rescued, and none of their 53,203 novel junctions matches a
+population deletion exactly. Two in K562 lie within 2 bp of a deletion at both ends
+(chr17:82,081,902-82,081,960 and chr22:19,136,311-19,136,390, 2 bp longer than the deletion).
+Chance does not explain them: moved by 100-5,000 bp at random, the same junctions give 0.03
+such pairs on average over 40 draws. They may be deletions the aligner placed a little
+differently, which the exact rule does not match. These samples have no truth set, so the zero
+is an observation and not an estimate of specificity. Reference bias through population deletions is rare in typical samples, and the
 pangenome axis is a check with a low base rate rather than a discovery axis. Recorded in
 [../results/pangenome_public](../results/pangenome_public); fully reproducible from
 public ENCODE/HPRC inputs (no private data).

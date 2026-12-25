@@ -48,22 +48,24 @@ Where the verdicts come from:
 - PacBio without short reads: 46 `UNCONFIRMED`, 11 `UNRESOLVED` and 6 `NOVEL_PROBABLE` isoforms
   become `REFERENCE_BIAS`. One `NOVEL_PROBABLE` isoform becomes `UNCONFIRMED` because the genotype
   disrupts its splice motif (`haplotype_disrupted`).
-- PacBio with short reads: 56 of the 63 were `ARTIFACT` without the genotypes. STAR aligned the
-  Illumina reads to GRCh38 and reports only 9 of the 74 explained junctions, so the short-read axis
-  read the other junctions as unsupported. With the genotypes the same isoforms still leave the
+- PacBio with short reads: PanIsoGuard called 56 of the 63 `ARTIFACT` without the genotypes. STAR
+  aligned the Illumina reads to GRCh38 and reports only 9 of the 74 explained junctions, so the
+  short-read axis read the other junctions as unsupported. With the genotypes the same isoforms still leave the
   novel set, now as reference bias rather than as artifacts.
 - ONT: 6 `UNCONFIRMED` isoforms (`ARTIFACT` with short reads) become `REFERENCE_BIAS`. One more is
   demoted for a disrupted motif.
 - LRGASP validation targets: none of the 248 called target rows changes class (two target sets,
   two platforms, with and without short reads).
 
-Two checks do not come from the rule itself:
+Two further checks:
 
 - Read phase. For a junction that only one haplotype explains, the reads that splice there are
   assigned to a haplotype by their alleles at the other heterozygous sites of the same phase
-  block. On PacBio all 16 testable junctions are consistent: 589 junction reads come from the
-  explaining haplotype and none from the other. Another 15 junctions have too few assigned reads,
-  and 43 cannot be tested (18 of them are explained on both haplotypes). On ONT, 2 junctions are
+  block. The tool uses the same assignment, dropping a junction whose reads come from the other
+  haplotype, so the check is not independent of the verdict; no junction was dropped here, and
+  the counts are those before that step. On PacBio all 16 testable junctions are consistent: 589
+  junction reads come from the explaining haplotype and none from the other. Another 15 junctions
+  have too few assigned reads, and 43 cannot be tested (18 of them are explained on both haplotypes). On ONT, 2 junctions are
   consistent and 1 is mixed (4 reads from the explaining haplotype, 1 from the other). On the
   three HPRC individuals the same check passed 35 of 36 ([refbias_phasing](../refbias_phasing)).
 - The second library. The ONT models contain far fewer novel junctions, and only 4 of the 74

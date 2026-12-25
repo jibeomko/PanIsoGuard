@@ -202,7 +202,7 @@ where nothing expressed is unannotated, 0 / 3,198.
   `NOVEL_PROBABLE`. The conditional column is a per-dataset knob: run `decoys` on your own
   BAM to see how combinatorial your expressed genes are at your depth before trusting the
   lifted NIC calls as a set. 0.5-2.4 min genome-wide with version 0.1.2 (one thread, inputs
-  in the page cache), with 0.53-0.56 GB.
+  in the page cache), with 0.54-0.57 GB.
 
 ## Reproduce
 

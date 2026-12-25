@@ -1,6 +1,6 @@
 {
   "command": "vg deconstruct (HPRC v1.1 chr22) -> chr22.graph.vcf ; python3 benchmark/pangenome/derive_junctions.py chr22.graph.vcf jx.tsv 50 ; adjudicate --pangenome-junctions jx.tsv --pangenome-provenance population (specificity on real FLAIR) ; python3 benchmark/pangenome/gate1_check.py $PIG benchmark/pangenome/testdata/sample_junctions.tsv (sensitivity + firewall)",
-  "data_provenance": "HPRC v1.1 Minigraph-Cactus GRCh38 graph -> vg deconstruct (chr22) -> derive_junctions.py (population deletions >=50bp -> 1520 graph junctions). Adjudicated sample is OUT of the graph's 47 assembly samples (HG002/NA24385 absent -> non-circular).",
+  "data_provenance": "HPRC v1.1 Minigraph-Cactus GRCh38 graph -> vg deconstruct (chr22) -> derive_junctions.py (population deletions >=50bp -> 1520 graph junctions). Adjudicated sample is OUT of the graph's 44 individuals (HG002/NA24385 absent -> non-circular).",
   "generated_utc": "2026-11-18T14:56:18Z",
   "metrics": {
     "firewall_held_circular": "6/6",

@@ -178,15 +178,15 @@ which includes the reads' fit against each haplotype:
 
 | Data set | Isoforms | BAM | Other inputs | Wall time | Peak RAM |
 |---|---:|---:|---|---:|---:|
-| SQANTI-SIM chr22, FLAIR | 1,579 | 14 MB | SJ.tab | 0.4 s | 45 MB |
-| GM12878 ONT direct RNA, 285 novel chains | 285 | 0.27 GB | | 3 s | 0.53 GB |
-| LRGASP WTC11 PacBio, IsoQuant | 78,256 | 3.5 GB | SJ.tab | 1.2 min | 0.61 GB |
-| LRGASP WTC11 ONT, IsoQuant | 39,542 | 12.4 GB | SJ.tab | 3.7 min | 0.55 GB |
-| HG03516 Kinnex, IsoQuant | 68,011 | 5.1 GB | Two haplotype FASTAs | 2.6 min | 0.57 GB |
-| HG03516 Kinnex, IsoQuant | 68,011 | 5.1 GB | Two haploid VCFs (8.0 M records) | 3.2 min | 0.57 GB |
-| `decoys` on the same BAMs | 139,003 decoys | | | 0.5-2.4 min | 0.53-0.56 GB |
+| SQANTI-SIM chr22, FLAIR | 1,579 | 14 MB | SJ.tab | 0.4 s | 47 MB |
+| GM12878 ONT direct RNA, 285 novel chains | 285 | 0.27 GB | | 3 s | 0.54 GB |
+| LRGASP WTC11 PacBio, IsoQuant | 78,256 | 3.5 GB | SJ.tab | 1.2 min | 0.62 GB |
+| LRGASP WTC11 ONT, IsoQuant | 39,542 | 12.4 GB | SJ.tab | 3.7 min | 0.57 GB |
+| HG03516 Kinnex, IsoQuant | 68,011 | 5.1 GB | Two haplotype FASTAs | 2.6 min | 0.58 GB |
+| HG03516 Kinnex, IsoQuant | 68,011 | 5.1 GB | Two haploid VCFs (8.0 M records) | 3.2 min | 0.58 GB |
+| `decoys` on the same BAMs | 139,003 decoys | | | 0.5-2.4 min | 0.54-0.57 GB |
 
 Building the GENCODE v49 catalog takes about 3 s of that; the rest is reading the BAM at each
 junction and chain. The callers and the alignment take most of the total time of a study.
-The measured adjudication runs in the table used 0.61 GB of peak RAM or less; runtime and memory
+The measured adjudication runs in the table used 0.62 GB of peak RAM or less (10^9 bytes); runtime and memory
 on other inputs depend on their size and coverage.

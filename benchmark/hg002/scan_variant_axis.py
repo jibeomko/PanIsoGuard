@@ -53,7 +53,7 @@ for d in tx.values():
             introns.add((a, b, d["st"]))
 
 created, disrupted, control = [], [], []
-for (a, b, st) in introns:
+for (a, b, st) in sorted(introns):   # sorted: the five controls are the same on every run
     if b - a < 4 or a < 100 or b + 100 > len(ref):
         continue
     cr, ch = canonical(ref, a, b, st), canonical(hap, a, b, st)

@@ -133,7 +133,7 @@ def main():
                "generated_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "source": None,
                "data_provenance": "chr22 SQANTI-SIM truth set (benchmark/sqanti_sim) called by FLAIR, IsoQuant, Bambu (NDR 0.5), "
                                   "ESPRESSO and TALON (filtered) on one alignment (benchmark/multicaller); SQANTI3 6.0.1 per caller; "
-                                  "PanIsoGuard runs of benchmark/chain_support (ruleset 0.0.5); Bambu NDR 0.3/0.2/0.1 and TALON "
+                                  f"PanIsoGuard runs of benchmark/chain_support (ruleset {prov.get('ruleset_version')}); Bambu NDR 0.3/0.2/0.1 and TALON "
                                   "before talon_filter_transcripts re-run for the caller-knob comparison. Public/simulated.",
                "command": "benchmark/caller_filters/run.sh; score_filters.py --work ... --pig-dir ... --caller ... --family ... --emit-metrics",
                "metrics": res,

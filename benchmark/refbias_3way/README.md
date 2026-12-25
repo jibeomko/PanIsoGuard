@@ -397,25 +397,25 @@ with `circularity_flag`.
 
 | arm | step | HG03516 wall | peak RSS | HG02717 wall | peak RSS |
 |---|---|---:|---:|---:|---:|
-| A | minimap2 splice:hq (existing) | 66 min | 23 GB | 2 h 8 min | 23 GB |
+| A | minimap2 splice:hq (existing) | 66 min | 25 GB | 2 h 8 min | 25 GB |
 | A | IsoQuant (existing) | 47 min | n/a | n/a | n/a |
-| A | SQANTI3 + rules filter, all models | 5.8 min | 4.9 GB | 4.2 min | 4.9 GB |
+| A | SQANTI3 + rules filter, all models | 5.8 min | 5.0 GB | 4.2 min | 5.0 GB |
 | B1 | build diploid SNV reference + GTF | 2.1 min | n/a | 1.1 min | n/a |
-| B1 | minimap2 splice:hq, 6.2 Gb diploid | 2 h 13 min | 37 GB | 4 h 31 min | 37 GB |
+| B1 | minimap2 splice:hq, 6.2 Gb diploid | 2 h 13 min | 38 GB | 4 h 31 min | 38 GB |
 | B1 | IsoQuant | 8 h 55 min | 15 GB | 2 h 22 min | 15 GB |
-| B1 | SQANTI3 | 5.7 min | 9.6 GB | 8.0 min | 9.6 GB |
+| B1 | SQANTI3 | 5.7 min | 9.8 GB | 8.0 min | 9.9 GB |
 | B2 | asm5 PAF × 2 haplotypes | 1 h 41 min | 27 GB | 32 min | 29 GB |
-| B2 | liftoff × 2 | 1 h 37 min | 78 GB | 1 h 8 min | 78 GB |
+| B2 | liftoff × 2 | 1 h 37 min | 80 GB | 1 h 8 min | 80 GB |
 | B2 | build diploid + GTF | 2.9 min | n/a | 1.1 min | n/a |
-| B2 | minimap2 splice:hq | 4 h 21 min | 38 GB | 3 h 32 min | 38 GB |
-| B2 | IsoQuant | 22 min (resumed after an OOM kill next to B1) | 5.9 GB | 1 h 37 min | 17 GB |
-| B2 | SQANTI3 | 8.9 min | 9.5 GB | 3.7 min | 9.4 GB |
+| B2 | minimap2 splice:hq | 4 h 21 min | 39 GB | 3 h 32 min | 38 GB |
+| B2 | IsoQuant | 22 min (resumed after an OOM kill next to B1) | 6.0 GB | 1 h 37 min | 17 GB |
+| B2 | SQANTI3 | 8.9 min | 9.7 GB | 3.7 min | 9.6 GB |
 | C | `adjudicate` × 3 provenance runs, genome-wide with `--bam` | 10.9 min | 0.6 GB | 18.0 min | 0.6 GB |
 | C-VCF | `adjudicate`, one run with `--bam` and the two haploid VCFs | 4.2 min | 0.6 GB | 6.4 min | 0.6 GB |
 
 HG03516's B1 and B2 ran partly concurrently, so its walls are upper bounds; HG02717 ran
 sequentially (B1 7.0 h, B2 6.9 h end to end). The personalized pipelines cost 7-12 h and
-38-78 GB on top of arm A; the post-hoc rescue costs 3-6 minutes per run (the three provenance
+38-80 GB on top of arm A; the post-hoc rescue costs 3-6 minutes per run (the three provenance
 runs above; 1.8-1.9 min each before the 0.0.7 whole-chain read pass) and under 1 GB, and recovers
 31 of 32 and 37 of 39 SNV-class junctions at the rule level (12 of 32 and 21 of 39 as
 isoform verdicts, because of the all-junctions rule).
@@ -512,11 +512,11 @@ With variant calls as VCFs, against the assembly arm B2 (`T` = 36 + 7 + 185 = 22
 
 | arm | step | HG00621 wall | peak RSS |
 |---|---|---:|---:|
-| A | minimap2 splice:hq (existing) | 3 h 58 min | 24 GB |
-| A | IsoQuant | 2 h 16 min | 7.2 GB |
-| A | SQANTI3 + rules filter, all models | 3.5 min | 4.9 GB |
-| B1 | build, minimap2, IsoQuant, SQANTI3 | 0.7 min, 7 h 15 min, 2 h 25 min, 5.6 min | 37 GB |
-| B2 | asm5 PAF, liftoff, build, minimap2, IsoQuant, SQANTI3 | 24 min, 55 min, 1.1 min, 5 h 25 min, 1 h 51 min, 5.6 min | 78 GB |
+| A | minimap2 splice:hq (existing) | 3 h 58 min | 25 GB |
+| A | IsoQuant | 2 h 16 min | 7.4 GB |
+| A | SQANTI3 + rules filter, all models | 3.5 min | 5.0 GB |
+| B1 | build, minimap2, IsoQuant, SQANTI3 | 0.7 min, 7 h 15 min, 2 h 25 min, 5.6 min | 38 GB |
+| B2 | asm5 PAF, liftoff, build, minimap2, IsoQuant, SQANTI3 | 24 min, 55 min, 1.1 min, 5 h 25 min, 1 h 51 min, 5.6 min | 80 GB |
 | C | `adjudicate` × 3 provenance runs | 16.7 min | 0.6 GB |
 | C-VCF | `adjudicate`, the two haploid VCFs | 5.4 min | 0.6 GB |
 | C-1kGP | `adjudicate` × 2 (phased, phase removed) | 10.3 min | 0.6 GB |

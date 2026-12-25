@@ -1,6 +1,6 @@
 {
   "command": "ENCODE long-read RNA GTF -> SQANTI3 qc -> panisoguard adjudicate --pangenome-junctions <whole-genome HPRC deletions> --pangenome-provenance population",
-  "data_provenance": "TWO real PUBLIC samples: GM12878 (NA12878) ONT dRNA (ENCODE ENCSR368UNC) and K562 ONT dRNA (ENCSR917JIA); SQANTI3 vs GENCODE v49. Pangenome junctions = whole-genome HPRC v1.1 Minigraph-Cactus deletions >=50bp (71,435 junctions, all chr1-22/X/Y). Both samples are OUT of the HPRC graph's 47 assembly samples (non-circular).",
+  "data_provenance": "TWO real PUBLIC samples: GM12878 (NA12878) ONT dRNA (ENCODE ENCSR368UNC) and K562 ONT dRNA (ENCSR917JIA); SQANTI3 vs GENCODE v49. Pangenome junctions = whole-genome HPRC v1.1 Minigraph-Cactus deletions >=50bp (71,435 junctions, all chr1-22/X/Y). Both samples are OUT of the HPRC graph's 44 individuals (non-circular).",
   "generated_utc": "2026-11-18T14:56:18Z",
   "metrics": {
     "combined_novel_introns": 53203,
@@ -17,7 +17,7 @@
     "samples": 2,
     "wholegenome_graph_junctions": 71435
   },
-  "notes": "Whole-genome pangenome specificity on two independent real public samples (GM12878 + K562), extending GATE-1 from chr22 to the whole genome: 0 false rescues across 75,740 novel isoforms / 53,203 novel introns (absent from GENCODE v49, counted per sample; 190,713 with the annotated introns of the same isoforms) vs 71,435 whole-genome HPRC population-deletion junctions. No novel junction coincides exactly with a population deletion (near-misses at chance level), so reference bias through population deletions is rare in these samples; the pangenome axis is a check with a low base rate, not a discovery axis. A null result on the discovery question; the specificity holds. Reproducible from public ENCODE/HPRC inputs (no private data).",
+  "notes": "Whole-genome pangenome check on two independent real public samples (GM12878 + K562), extending GATE-1 from chr22 to the whole genome: 0 false rescues across 75,740 novel isoforms / 53,203 novel introns (absent from GENCODE v49, counted per sample; 190,713 with the annotated introns of the same isoforms) vs 71,435 whole-genome HPRC population-deletion junctions. No novel junction coincides exactly with a population deletion. Two in K562 lie within 2 bp of one at both ends, against 0.03 expected when the junctions are moved by 100-5,000 bp at random; the exact rule does not match them. So reference bias through population deletions is rare in these samples; the pangenome axis is a check with a low base rate, not a discovery axis. A null result on the discovery question. No truth set exists for these samples, so this is not an estimate of specificity. Reproducible from public ENCODE/HPRC inputs (no private data).",
   "protocol": "pangenome_public",
   "ruleset_version": "builtin-0.0.8",
   "scope": "gm12878_k562_hprc_v1.1_wholegenome",

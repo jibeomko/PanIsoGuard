@@ -55,7 +55,7 @@ def main():
            "generated_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "source": None,
            "data_provenance": "SQANTI-SIM on GENCODE v49, one chromosome at a time (" + ", ".join(c for c, _ in specs) + "), the chr22 protocol of "
                               "benchmark/sqanti_sim + benchmark/sqanti3_filter_h2h repeated unchanged (design equal -nt 1500, NIC 300, NNC 300, ISM 200, "
-                              "100,000 PBSIM3 reads, seed 1; FLAIR; SQANTI3 6.0.1; short reads none or 1 M wgsim pairs -> STAR 2-pass). Public/simulated.",
+                              "100,000 PBSIM3 reads; seed 1 for the design, 93 (chr19) and 217 (chr20) for the reads; FLAIR; SQANTI3 6.0.1; short reads none or 1 M wgsim pairs -> STAR 2-pass). Public/simulated.",
            "command": "bash benchmark/sqanti_sim_heldout/run.sh <chrom>; benchmark/sqanti_sim_heldout/emit_heldout.py CHROM=ROOT ... --emit-metrics ...",
            "metrics": res,
            "notes": "Held-out test of the thresholds set on chr22 (chain_min_full_reads 3, mapping gates, support axis): nothing was re-tuned. "
