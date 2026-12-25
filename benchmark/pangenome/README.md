@@ -73,7 +73,7 @@ chr1-22/X/Y paths, 71,435 junctions). Both samples are out of the HPRC graph (no
 ```text
                        novel isoforms   pangenome false rescues   novel jx within +/-2bp of a deletion
 GM12878                    13,017                  0                          0
-K562                       62,723                  0                          2  (of 139,469 introns; chance level)
+K562                       62,723                  0                          2  (of 42,301 novel; chance level)
 combined                   75,740                  0                          ~chance
 GM12878 BAM mapping axis: no isoform is called a mapping artifact (without short reads a sign
                            holds an isoform UNCONFIRMED, and with ruleset 0.0.7 the indel-near
@@ -83,7 +83,7 @@ GM12878 BAM mapping axis: no isoform is called a mapping artifact (without short
 Zero false rescues across 75,740 novel isoforms (two samples)
 confirms whole-genome specificity on real data. A proximity scan shows novel junctions
 do not coincide with population deletions (the handful within a few bp are at chance
-level among ~190k introns); they are real splice sites, not reference bias. So
+level among 53,203 novel junctions); they are real splice sites, not reference bias. So
 reference bias through population deletions is rare in typical samples, and the
 pangenome axis is a check with a low base rate rather than a discovery axis. Recorded in
 [../results/pangenome_public](../results/pangenome_public); fully reproducible from
