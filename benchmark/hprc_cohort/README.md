@@ -143,6 +143,40 @@ person, the haplotypes with the deletion and the long reads with that gap, witho
 (`count`, stage `checks`, `cohort_runs/annotation_introns.tsv`). RefSeq holds other alleles on purpose, so a match
 there is not an error.
 
+## Without the person's DNA: the same reads on other people's haplotypes
+
+[`other_haplotypes.sh`](other_haplotypes.sh) aligns the long reads of the novel junctions (at most 20 per junction) to
+the eight haplotypes of the four exploratory people. A junction whose reads cross the place without a gap there, or
+splice at an annotated intron or at a canonical site instead, and align at least as well as on GRCh38, is called
+reference bias. The rule is in the header of [`other_haplotypes.py`](other_haplotypes.py). It was fixed on HG00146
+and applied unchanged to the other three. In the cohort it is a secondary analysis with no pass mark.
+
+| person (six haplotypes of the other three) | found / truth of Arm B2 | wrong | precision |
+|---|---|---|---|
+| HG00146 (the rule was fixed here) | 239 / 303 | 9 | 0.964 |
+| HG00621 | 194 / 228 | 8 | 0.960 |
+| HG02717 | 226 / 324 | 8 | 0.966 |
+| HG03516 | 393 / 546 | 15 | 0.963 |
+
+```bash
+python3 benchmark/hprc_cohort/other_haplotypes.py keep --bam $BENCH/pig_<id>/rna.aln.bam \
+  --junctions $BENCH/pig_<id>/refbias_3way/armA/sq/iq_junctions.txt --out $BENCH/pig_candidate_reads/<ID>   # before clean_final
+for s in pick others own; do bash benchmark/hprc_cohort/other_haplotypes.sh $s <ID>...; done
+bash benchmark/hprc_cohort/other_haplotypes.sh score
+```
+
+- `score` compares with two standards: Arm B2 where it exists, and the same rule on the person's own two
+  haplotypes. The second shares the aligner, the classes and the rule with the method, so it is not independent.
+- `score.pooled.tsv` counts a junction once however many people have it (its weight is shared by them), with a 95 %
+  jackknife interval over people. `others_without_<ID>` leaves one of the four people out (six haplotypes), and
+  `score.haplotypes.tsv` gives the mean over every choice of 1, 2, ... haplotypes (on the four people 41 % of the
+  truth with one, 56 % with two, 69 % with four, 75 % with six; precision 0.982, 0.977, 0.970, 0.963).
+- The four people's haplotypes carry GENCODE by Liftoff. The own haplotypes of the others do not: there an intron is
+  known when its coordinates lifted to GRCh38 are annotated (`classify_junctions.py --gtf-grch38`).
+  On the four people this comparison changes the label of 10 of 65,037 junctions in Arm B2, and the own haplotypes find
+  1,362 instead of 1,365 of the 1,401 junctions of its truth, with 27 instead of 20 wrong calls. All seven
+  added ones are at two duplicated loci where the Liftoff annotation lacks the GENCODE intron.
+
 ## Is the RNA from the right person?
 
 Stage `checks` also writes `cohort_runs/identity.tsv` ([`identity.py`](identity.py)): at SNVs that both haplotypes

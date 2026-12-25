@@ -13,7 +13,8 @@ PAF otherwise, --paf). Each read gets one class:
                      (GT-AG / GC-AG / AT-AC) on the personal genome
   same-noncanonical  same intron, still non-canonical on the personal genome
   shifted-known      the read is split within --window bp of the same read position but the
-                     intron differs, and the personal-genome intron is annotated (lifted GENCODE)
+                     intron differs, and the personal-genome intron is annotated (lifted GENCODE;
+                     with --gtf-grch38, the intron lifted to GRCh38 is annotated there)
   shifted-novel      as above, not annotated
   unspliced          the read aligns through that position at j's locus with no intron within
                      --window bp (the GRCh38 "intron" is not a splice in the person). Column
@@ -43,7 +44,7 @@ Usage:
   classify_junctions.py ... --bam-b armB2/rna.aln.bam --fasta-b armB2/diploid.fa \
       --gtf-b armB2/diploid.gtf --paf paf/mat.asm5.paf paf/pat.asm5.paf --out armB2/...
 """
-import argparse, collections, json, os, re, subprocess, sys, tempfile
+import argparse, collections, json, os, re, subprocess, sys, tempfile, zlib
 import pysam
 
 CANON = {("GT", "AG"), ("GC", "AG"), ("AT", "AC")}
@@ -77,6 +78,11 @@ def introns_with_offsets(aln):
         dels = [(n, L - qq) for n, qq in dels]
         qa0, qa1 = L - qa1, L - qa0
     return out, (qa0, qa1), L, dels
+
+
+def smallest(names, cap):
+    """At most cap read names, those with the smallest CRC32: the same choice whatever the order."""
+    return sorted(names, key=lambda n: (zlib.crc32(n.encode()), n))[:cap]
 
 
 def motif(fa, contig, start0, end, strand):
@@ -147,9 +153,13 @@ def main():
     ap.add_argument("--bam-a", required=True, help="arm A BAM (reads on GRCh38)")
     ap.add_argument("--bam-b", required=True, help="arm B BAM (same reads on the personal genome)")
     ap.add_argument("--fasta-b", required=True, help="arm B genome (faidx)")
-    ap.add_argument("--gtf-b", required=True, help="arm B annotation (introns = known)")
+    g = ap.add_mutually_exclusive_group(required=True)
+    g.add_argument("--gtf-b", help="arm B annotation (introns = known)")
+    g.add_argument("--gtf-grch38", help="for an arm B without its own annotation: GRCh38 annotation; the intron is known when its lifted "
+                                        "GRCh38 coordinates are those of an annotated one")
     ap.add_argument("--out", required=True, help="per-junction TSV; summary JSON goes to <out>.summary.json")
     ap.add_argument("--min-reads", type=int, default=2, help="assessable reads needed to label a junction")
+    ap.add_argument("--max-reads", type=int, help="use at most this many reads per junction, those with the smallest CRC32 of the name (default: all)")
     ap.add_argument("--window", type=int, default=100, help="read-offset window for 'shifted' (bp)")
     ap.add_argument("--same-coordinates", action="store_true",
                     help="arm B shares GRCh38 coordinates; contigs are <chrom>_<hap>")
@@ -187,11 +197,17 @@ def main():
             for s0, e, q in introns_with_offsets(aln)[0]:
                 k = (chrom, s0, e)
                 if k in J: want[aln.query_name].append((k, q, aln.is_reverse))
+    if a.max_reads:
+        at = collections.defaultdict(set)
+        for name, hits in want.items():
+            for h in hits: at[h[0]].add(name)
+        at = {k: set(smallest(v, a.max_reads)) for k, v in at.items()}
+        want = {n: kept for n, hits in want.items() if (kept := [h for h in hits if n in at[h[0]]])}
     print(f"[2] {n_reads} primary alignments on GRCh38; {len(want)} reads span a novel junction", file=sys.stderr)
 
     # 3. the same reads on the personal genome: collect each (read, j) observation
-    known_B = gtf_introns(a.gtf_b)
-    print(f"[3] {len(known_B)} annotated introns on the personal genome", file=sys.stderr)
+    known = gtf_introns(a.gtf_b or a.gtf_grch38)
+    print(f"[3] {len(known)} annotated introns on {'the personal genome' if a.gtf_b else 'GRCh38'}", file=sys.stderr)
     obs = []      # (jkey, contig, strand_B, cand or None, span (s, e) or None, q_inside)
     seen = set()
     with pysam.AlignmentFile(a.bam_b) as bam:
@@ -229,6 +245,9 @@ def main():
         g = lifted.get((contig, s, e))
         return g if g is not None or not approximate else lifted_partial.get((contig, s, e))
 
+    def is_known(contig, best, g):
+        return ((contig, best[1], best[2]) if a.gtf_b else g) in known
+
     # 5. classify observations
     fa = pysam.FastaFile(a.fasta_b)
     per_j = collections.defaultdict(collections.Counter)
@@ -242,9 +261,9 @@ def main():
             elif g[0] == k[0] and abs(g[1] - k[1]) <= a.lift_slop and abs(g[2] - k[2]) <= a.lift_slop:
                 mo, can = motif(fa, contig, best[1], best[2], strand)
                 cls = "same-canonical" if can else "same-noncanonical"
-                detail[k].append((cls, contig, best[1], best[2], mo, (contig, best[1], best[2]) in known_B))
+                detail[k].append((cls, contig, best[1], best[2], mo, is_known(contig, best, g)))
             elif g[0] == k[0] and abs(g[1] - k[1]) <= a.locus_window:
-                kn = (contig, best[1], best[2]) in known_B
+                kn = is_known(contig, best, g)
                 mo, _ = motif(fa, contig, best[1], best[2], strand)
                 cls = "shifted-known" if kn else "shifted-novel"
                 detail[k].append((cls, contig, best[1], best[2], mo, kn))
