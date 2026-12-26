@@ -108,7 +108,9 @@ found in a population pangenome does not establish that the sample carries or ex
 The run also writes `.attribution.jsonl` (evidence and rule traces), `.junctions.tsv`
 (per-junction evidence) and `.provenance.log` (inputs, versions and settings).
 Add `--write-kept kept.gtf` to export a filtered annotation: by default it retains `known`,
-`known_fragment`, `confirmed` and `reference_bias`. Change this policy with `--keep-verdicts`.
+`known_fragment`, `confirmed` and `reference_bias`, except the `reference_bias` isoforms whose
+novel intron is a deletion in the sample's genome and not a splice. Change this policy with
+`--keep-verdicts`.
 See the [output and confidence-class reference](docs/usage.md#outputs) for details.
 
 <a id="how-it-compares"></a>

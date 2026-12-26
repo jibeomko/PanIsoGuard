@@ -37,7 +37,7 @@ The main modules and their input and output contracts. Types are defined under
 | Module | Input | Output | Purpose |
 |--------|-------|--------|---------|
 | Result writer (`result_writer.cpp`) | `AdjudicationResult[]` + `JunctionRow[]` + `RunProvenance` | `<prefix>.adjudicated.tsv`, `.junctions.tsv`, `.attribution.jsonl`, `.provenance.log` | TSV verdicts; per-isoform evidence and `rule_trace` in the JSONL; per-junction evidence; and run provenance. |
-| Kept-isoform export (`write_kept_isoforms`, `adjudicate --write-kept`) | the input isoform GTF / BED12 + the ids whose `verdict` is in `--keep-verdicts` | a copy of the input holding only those records | A verdict-filtered annotation for downstream quantification; the provenance log names the file and the verdict list. |
+| Kept-isoform export (`write_kept_isoforms`, `adjudicate --write-kept`) | the input isoform GTF / BED12 + the ids whose `verdict` is in `--keep-verdicts` (`reference_bias` without the isoforms whose novel intron is no splice in the sample; `reference_bias_deletion` names those) | a copy of the input holding only those records | A verdict-filtered annotation for downstream quantification; the provenance log names the file and the verdict list. |
 
 ## Key data types
 

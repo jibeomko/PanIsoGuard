@@ -37,6 +37,7 @@ struct RunProvenance {
   std::string pangenome_path;       // "" if none
   std::string kept_path;            // "" if none (--write-kept: the isoform file filtered to kept verdicts)
   std::string kept_verdicts;        // the --keep-verdicts list that selected them
+  long kept_deletion_left_out = 0;  // reference_bias isoforms not kept: a novel intron is no splice in the sample
   bool variant_axis_on = false;     // a haplotype FASTA or VCF was supplied
   bool variant_circular = false;    // haplotype provenance is circular-risk
   bool pangenome_axis_on = false;   // a pangenome junction file was supplied

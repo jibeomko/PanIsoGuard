@@ -205,6 +205,10 @@ if(PANISOGUARD_BUILD_TESTS)
       COMMAND ${Python3_EXECUTABLE}
               "${CMAKE_SOURCE_DIR}/examples/worked_locus/rules_replay.py"
               $<TARGET_FILE:panisoguard>)
+    # --write-kept leaves out the reference-bias isoforms whose novel intron is no splice in the sample
+    add_test(NAME integration_write_kept_reference_bias
+      COMMAND ${Python3_EXECUTABLE} "${CMAKE_SOURCE_DIR}/tests/write_kept_reference_bias.py" "$<TARGET_FILE:panisoguard>"
+              "${CMAKE_BINARY_DIR}/write_kept_reference_bias")
     # `panisoguard decoys` end to end: two transcripts of one gene that share an intron give
     # one decoy; both output files are written and the JSON counts it.
     # --no-sqanti3 on the tiny example: the computed structural categories equal SQANTI3's for every

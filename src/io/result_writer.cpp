@@ -178,6 +178,7 @@ void write_provenance(const std::string& path, const std::vector<AdjudicationRes
   if (!prov.kept_path.empty()) {
     out << "kept_isoforms\t" << prov.kept_path << '\n';
     out << "kept_verdicts\t" << prov.kept_verdicts << '\n';
+    out << "kept_reference_bias_deletion_left_out\t" << prov.kept_deletion_left_out << '\n';
   }
   // Input identity (size, mtime): the paths above say what was named, these say what was
   // read. Lines start with "input." so an expected-output diff can skip them.

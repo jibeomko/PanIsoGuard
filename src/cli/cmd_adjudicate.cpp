@@ -44,7 +44,10 @@ void usage() {
       "  --caller-support PATH        `panisoguard combine` matrix for the multi-caller consensus axis (optional)\n"
       "  --write-kept PATH            also write the input isoform GTF/BED12 filtered to the kept verdicts\n"
       "  --keep-verdicts LIST         verdicts --write-kept keeps (comma-separated; default\n"
-      "                               known,known_fragment,confirmed,reference_bias)\n"
+      "                               known,known_fragment,confirmed,reference_bias). reference_bias\n"
+      "                               leaves out the isoforms with a novel intron that is no splice in\n"
+      "                               the sample (deleted or unspliced on its haplotype); add\n"
+      "                               reference_bias_deletion to keep them too\n"
       "  --config PATH           rules TOML (optional; built-in defaults otherwise)\n"
       "  --out-prefix PREFIX     writes .adjudicated.tsv / .junctions.tsv / .attribution.jsonl / .provenance.log\n");
 }
@@ -52,13 +55,23 @@ void usage() {
 // Comma-separated verdict names -> set; returns the first unknown name, or "" when all are valid.
 std::string parse_verdict_list(const std::string& list, std::set<std::string>& out) {
   static const std::set<std::string> known = {"known", "known_fragment", "confirmed", "reference_bias",
-                                              "unconfirmed", "artifact", "not_adjudicated"};
+                                              "reference_bias_deletion", "unconfirmed", "artifact", "not_adjudicated"};
   for (const std::string& tok : panisoguard::split(list, ',')) {
     if (tok.empty()) continue;
     if (known.count(tok) == 0) return tok;
     out.insert(tok);
   }
   return "";
+}
+
+// The name an isoform is kept under: its verdict, or reference_bias_deletion when a novel intron is no
+// splice in the sample, whose genome lacks those bases or holds the reads without a gap. Read from the
+// evidence and not from verdict_reason, which says pangenome_path when both axes explain the isoform.
+std::string kept_as(const panisoguard::AdjudicationResult& r) {
+  const panisoguard::EvidenceVector& ev = r.evidence;
+  const bool no_splice = ev.variant_evaluable && !ev.variant_circular &&
+                         ev.n_novel_jx_variant_deleted + ev.n_novel_jx_variant_unspliced > 0;
+  return r.verdict.verdict == "reference_bias" && no_splice ? "reference_bias_deletion" : r.verdict.verdict;
 }
 
 }  // namespace
@@ -113,14 +126,21 @@ int cmd_adjudicate(int argc, char** argv) {
     RunProvenance prov = provenance_for(common, run);
     prov.kept_path = write_kept;
     prov.kept_verdicts = keep_verdicts;
+    std::unordered_set<std::string> ids;
+    for (const auto& r : run.results) {
+      const std::string as = kept_as(r);
+      if (keep.count(as)) ids.insert(r.isoform_id);
+      else if (as == "reference_bias_deletion" && keep.count("reference_bias")) ++prov.kept_deletion_left_out;
+    }
     write_adjudication_outputs(out_prefix, run.results, prov);
     write_junctions_tsv(out_prefix + ".junctions.tsv", run.junctions);
     if (!write_kept.empty()) {
-      std::unordered_set<std::string> ids;
-      for (const auto& r : run.results) if (keep.count(r.verdict.verdict)) ids.insert(r.isoform_id);
       const std::size_t n = write_kept_isoforms(prov.isoforms_path, !common.isoforms_bed.empty(), write_kept, ids);
       std::fprintf(stderr, "kept %zu of %zu isoforms (%s) -> %s\n", n, run.results.size(), keep_verdicts.c_str(),
                    write_kept.c_str());
+      if (prov.kept_deletion_left_out > 0)
+        std::fprintf(stderr, "left out %ld reference_bias isoforms with a novel intron that is no splice in the sample "
+                     "(--keep-verdicts: reference_bias_deletion keeps them)\n", prov.kept_deletion_left_out);
     }
 
     std::map<std::string, std::size_t> counts;

@@ -165,6 +165,21 @@ the isoforms whose verdict is in `--keep-verdicts` (default `known,known_fragmen
 reference_bias`), so the filtered annotation can go straight to quantification; the provenance
 log records both.
 
+`reference_bias` covers two opposite cases, and in this list it means the first one only:
+
+- A variant of the sample makes the splice motif (`haplotype_variant`). The junction is a splice
+  in the sample, and the isoform is kept.
+- A novel intron is no splice in the sample: its genome lacks those bases (`haplotype_deletion`)
+  or holds the reads without a gap (`haplotype_unspliced`). The isoform is left out, also when
+  only one of its novel introns is of this kind. Add `reference_bias_deletion` to
+  `--keep-verdicts` to keep these isoforms as well.
+
+The sample's own haplotypes decide this (`--haplotype-vcf`, from an independent source). An
+isoform explained by the pangenome alone (`pangenome_path`) is kept, although the junction set
+that ships with the releases is made of deletions: check those isoforms, or leave
+`reference_bias` out of the list. The verdict and the other output files are the same whatever
+is kept.
+
 Here is what the verdicts look like for four isoforms of the notes' toy gene (real output of one
 run with short reads, a long-read BAM and two haplotypes). The outlined evidence is what
 decided each verdict.

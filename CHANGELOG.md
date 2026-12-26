@@ -3,6 +3,16 @@
 All notable, user-facing changes. Format follows [Keep a Changelog](https://keepachangelog.com);
 this project uses [Semantic Versioning](https://semver.org) (pre-1.0: minor/patch only).
 
+## [Unreleased]
+
+### Changed
+- `adjudicate --write-kept` leaves out the `reference_bias` isoforms with a novel intron that is
+  no splice in the sample: its genome lacks those bases (`haplotype_deletion`) or holds the reads
+  without a gap (`haplotype_unspliced`). They were kept by default since 0.1.1, so introns that
+  are deletions went back into the annotation. `--keep-verdicts ...,reference_bias_deletion`
+  keeps them. The number left out is on stderr and in the provenance log
+  (`kept_reference_bias_deletion_left_out`). Verdicts, classes and rules are unchanged.
+
 ## [0.1.2] - 2026-12-13
 
 The program is that of 0.1.1 with another version string: no rule, option or output changed,
