@@ -21,6 +21,8 @@
 #include <string>
 #include <vector>
 
+#include "run_common.hpp"
+
 #ifdef __APPLE__
 #include <mach-o/dyld.h>
 #endif
@@ -80,8 +82,10 @@ std::string exe_dir() {
   return {};
 }
 
+}  // namespace
+
 // <prefix>/bin/panisoguard -> <prefix>/share/panisoguard/<rel>; otherwise the source tree.
-std::string find_example(const Example& ex) {
+std::string panisoguard::find_bundled(const std::string& rel) {
   std::vector<std::string> roots;
   const std::string d = exe_dir();
   if (!d.empty()) roots.push_back(d + "/../share/panisoguard");
@@ -89,11 +93,13 @@ std::string find_example(const Example& ex) {
   roots.push_back(PANISOGUARD_SOURCE_DIR);
 #endif
   for (const auto& r : roots) {
-    const std::string p = r + "/" + ex.rel;
-    if (is_dir(p)) return canonical(p);
+    const std::string p = r + "/" + rel;
+    if (exists(p)) return canonical(p);
   }
   return {};
 }
+
+namespace {
 
 bool copy_file(const std::string& from, const std::string& to, std::string& err) {
   std::ifstream in(from, std::ios::binary);
@@ -152,7 +158,7 @@ int cmd_example(int argc, char** argv) {
     usage();
     return 1;
   }
-  const std::string src = find_example(*ex);
+  const std::string src = panisoguard::find_bundled(ex->rel);
   if (src.empty()) {
     std::fprintf(stderr, "panisoguard example: '%s' is not installed next to this binary "
                          "(expected <prefix>/share/panisoguard/%s)\n", ex->name, ex->rel);

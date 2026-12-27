@@ -71,6 +71,7 @@ add_library(panisoguard_core OBJECT
   src/evidence/bam_features.cpp
   src/evidence/variant_motif.cpp
   src/evidence/vcf_haplotypes.cpp
+  src/evidence/realign.cpp
   src/io/sj_tab_reader.cpp
   src/io/pangenome_reader.cpp
   src/io/gtf_reader.cpp
@@ -94,6 +95,7 @@ add_executable(panisoguard
   src/cli/cmd_adjudicate.cpp
   src/cli/cmd_example.cpp
   src/cli/cmd_decoys.cpp
+  src/cli/cmd_realign.cpp
 )
 target_link_libraries(panisoguard PRIVATE panisoguard_core)
 target_compile_options(panisoguard PRIVATE ${PANISOGUARD_WARNINGS})
@@ -107,6 +109,9 @@ install(TARGETS panisoguard RUNTIME DESTINATION bin)
 # carry them); `panisoguard example <name>` copies one into a working folder.
 install(DIRECTORY examples/tiny examples/multi_caller examples/worked_locus DESTINATION share/panisoguard/examples
         USE_SOURCE_PERMISSIONS PATTERN "output" EXCLUDE)
+# What `panisoguard realign` needs beside minimap2: the deletion list it reads by default, and the
+# script and the table that download the assemblies.
+install(DIRECTORY panel DESTINATION share/panisoguard USE_SOURCE_PERMISSIONS)
 
 # --- Tests -------------------------------------------------------------------
 if(PANISOGUARD_BUILD_TESTS)
@@ -131,6 +136,7 @@ if(PANISOGUARD_BUILD_TESTS)
     tests/unit/vcf_haplotypes_test.cpp
     tests/unit/classify_test.cpp
     tests/unit/decoys_test.cpp
+    tests/unit/realign_test.cpp
   )
   target_link_libraries(panisoguard_tests PRIVATE panisoguard_core)
   target_compile_options(panisoguard_tests PRIVATE ${PANISOGUARD_WARNINGS})
@@ -209,6 +215,9 @@ if(PANISOGUARD_BUILD_TESTS)
     add_test(NAME integration_write_kept_reference_bias
       COMMAND ${Python3_EXECUTABLE} "${CMAKE_SOURCE_DIR}/tests/write_kept_reference_bias.py" "$<TARGET_FILE:panisoguard>"
               "${CMAKE_BINARY_DIR}/write_kept_reference_bias")
+    # `panisoguard realign` on a toy genome with a stand-in for minimap2 (skips itself without samtools)
+    add_test(NAME integration_realign
+      COMMAND ${Python3_EXECUTABLE} "${CMAKE_SOURCE_DIR}/tests/realign_toy.py" "$<TARGET_FILE:panisoguard>" "${CMAKE_BINARY_DIR}/realign_toy")
     # `panisoguard decoys` end to end: two transcripts of one gene that share an intron give
     # one decoy; both output files are written and the JSON counts it.
     # --no-sqanti3 on the tiny example: the computed structural categories equal SQANTI3's for every

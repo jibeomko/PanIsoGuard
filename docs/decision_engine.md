@@ -80,7 +80,9 @@ flags stay visible in the `evidence` block of `attribution.jsonl`.
      as the variant axis: `--pangenome-provenance population`/`external` promote,
      while `sample_derived`/`unknown` (the default) are held `UNRESOLVED`. Checked on
      real HPRC v1.1 chr22 graph junctions (GATE-1; see
-     [benchmark/pangenome](../benchmark/pangenome)).
+     [benchmark/pangenome](../benchmark/pangenome)). The junction set may come from
+     `panisoguard realign`, which aligns the sample's reads to other people's genomes: the
+     genomes are independent of the sample, so its provenance is `population`.
    - *Variant axis* (`--reference-haplotype`, `--haplotype-vcf`): a haplotype of the sample
      explains the junction. Either the junction is non-canonical on the reference but
      canonical on the haplotype (a substitution, or with a VCF an insertion or deletion,

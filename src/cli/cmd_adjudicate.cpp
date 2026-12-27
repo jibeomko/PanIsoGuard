@@ -67,10 +67,13 @@ std::string parse_verdict_list(const std::string& list, std::set<std::string>& o
 // The name an isoform is kept under: its verdict, or reference_bias_deletion when a novel intron is no
 // splice in the sample, whose genome lacks those bases or holds the reads without a gap. Read from the
 // evidence and not from verdict_reason, which says pangenome_path when both axes explain the isoform.
+// The junction file of `panisoguard realign` says the same of other people's genomes; it is asked
+// only when the sample's own haplotypes do not explain the isoform.
 std::string kept_as(const panisoguard::AdjudicationResult& r) {
   const panisoguard::EvidenceVector& ev = r.evidence;
-  const bool no_splice = ev.variant_evaluable && !ev.variant_circular &&
-                         ev.n_novel_jx_variant_deleted + ev.n_novel_jx_variant_unspliced > 0;
+  const bool own = ev.variant_evaluable && !ev.variant_circular;
+  const bool no_splice = (own && ev.n_novel_jx_variant_deleted + ev.n_novel_jx_variant_unspliced > 0) ||
+                         (!(own && ev.variant_rescue) && !ev.pangenome_circular && ev.n_novel_jx_pangenome_no_splice > 0);
   return r.verdict.verdict == "reference_bias" && no_splice ? "reference_bias_deletion" : r.verdict.verdict;
 }
 

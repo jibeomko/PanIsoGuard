@@ -262,7 +262,7 @@ adjudicates using this junction set. A whole-genome GRCh38 set from HPRC v1.1 (d
 `population` provenance applies to any sample outside the graph's 44 individuals. Columns:
 
 ```text
-chrom   intron_start   intron_end   strand   [n_haplotypes]   [haplotype_ids]
+chrom   intron_start   intron_end   strand   [n_haplotypes]   [haplotype_ids]   [kind]
 ```
 
 `intron_start`/`intron_end` are **1-based inclusive** (first/last intronic base, the
@@ -274,7 +274,10 @@ a comma-separated list of the haplotype/path ids carrying the junction (e.g.
 `HG002#1,HG005#2`; duplicate rows for one junction union their ids, and an id written twice
 counts once;
 `benchmark/pangenome/derive_junctions.py` writes it from the genotype columns of a
-`vg deconstruct` VCF). When all of an
+`vg deconstruct` VCF); the optional 7th column, written by `panisoguard realign`, says what the
+junction is on those haplotypes: `created` for a splice, any other word for none. It decides
+nothing but whether `--write-kept` keeps the isoform; of duplicate rows, `created` stands.
+When all of an
 isoform's novel-vs-linear-reference junctions are found here (on one common path, if
 path ids are given), the apparent novelty is consistent
 with reference bias, so `REFERENCE_BIAS` (mechanism `population_known`); with path ids and
@@ -287,6 +290,23 @@ PanIsoGuard cannot verify that, so the rescue is gated by
 given on some rows only, the rows that have them must share a path; a row without ids
 cannot hide a contradiction between the others. Checked on real HPRC v1.1 chr22 graph
 junctions ([benchmark/pangenome](../benchmark/pangenome), CTest `integration_pangenome_gate1`).
+
+## Panel of assemblies and deletion list (`realign --panel`, `--deletions`)
+
+`--panel` is a tab-separated table with a header line and one row per haplotype. A relative path
+is relative to the table.
+
+| Column | Meaning |
+|---|---|
+| `name` | unique, without a comma; the haplotype id in the output |
+| `population` | any text; it is passed on to the output |
+| `fasta` | the assembly, plain or compressed with `bgzip` (the index is made when it is missing) |
+| `paf` | its alignment to the reference, `minimap2 -cx asm5 reference.fa assembly.fa`, plain or gzipped. Alignments of MAPQ ≥ 5 and 50 kb or more carry the coordinates back |
+
+`--deletions` is a tab-separated table, plain or gzipped, with the header
+`chrom  pos  length  people  haplotypes`; `pos` is the 0-based start of the deleted bases on the
+reference. A junction matches a deletion whose length differs by at most 2 bp or 2 % and that
+starts within min(length, 500) bp of it.
 
 ## Rules TOML (`--config`, optional)
 

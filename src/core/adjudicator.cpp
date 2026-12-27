@@ -233,7 +233,7 @@ EvidenceVector build_evidence(const SqantiRecord& r,
     std::vector<bool> hap_common(haplotype != nullptr ? haplotype->n_haplotypes() : 0, true);
     std::vector<bool> hap_at;
     std::vector<std::string> path_common;   // paths shared by every supporting junction that listed ids
-    int n_pan_with_paths = 0;
+    int n_pan_with_paths = 0, n_pan_no_splice = 0;
     auto sr_supported = [&](const auto& intron, JunctionRow* jr) {
       const SjRecord* hit = sj->find_exact(chain.chrom, chain.strand, intron);
       const bool ok = hit != nullptr && hit->n_uniq >= cfg.sj_min_uniq_reads &&
@@ -331,6 +331,7 @@ EvidenceVector build_evidence(const SqantiRecord& r,
         }
         if (pan_ok) {
           ++n_pan;
+          n_pan_no_splice += !prec->kind.empty() && prec->kind != "created";
           const auto& ids = prec->haplotype_ids;
           if (!ids.empty()) {
             if (n_pan_with_paths++ == 0) {
@@ -410,6 +411,7 @@ EvidenceVector build_evidence(const SqantiRecord& r,
     ev.variant_circular = ev.variant_evaluable && haplotype_circular;
     ev.pangenome_evaluable = (pangenome != nullptr) && any_pan_eval;
     ev.n_novel_jx_pangenome = n_pan;
+    ev.n_novel_jx_pangenome_no_splice = n_pan_no_splice;
     // Path identity is optional in the junction file. The rows that carry it must admit one
     // path shared by all of them; a row without ids cannot confirm a path, but it cannot hide
     // a contradiction between the rows that have them either.

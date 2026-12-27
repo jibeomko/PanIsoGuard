@@ -29,7 +29,7 @@ LABEL org.opencontainers.image.title="PanIsoGuard" \
       org.opencontainers.image.source="https://github.com/jibeomko/PanIsoGuard" \
       org.opencontainers.image.licenses="MIT"
 USER root
-RUN micromamba install -y -n base -c conda-forge -c bioconda 'htslib>=1.17' zlib \
+RUN micromamba install -y -n base -c conda-forge -c bioconda 'htslib>=1.17' zlib minimap2 curl \
     && micromamba clean -ay
 COPY --from=build /opt/pig/bin/panisoguard /opt/conda/bin/panisoguard
 COPY --from=build /opt/pig/share/panisoguard /opt/conda/share/panisoguard

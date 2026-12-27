@@ -146,7 +146,7 @@ inputs -> [readers] -> SqantiTable + {id -> IntronChain} + Catalog + (SjTable/BA
   still produces verdicts that say which axes were checked.
 - **Circularity firewall**: a rescue that would rest on the sample's own RNA-derived
   data is held `UNRESOLVED`, not promoted (variant and pangenome axes both gated).
-- htslib-only: the sole non-vendored dependency; toml++ and Catch2 are vendored
+- htslib-only: the sole non-vendored dependency (`realign` also runs `minimap2` as a program); toml++ and Catch2 are vendored
   single-header components.
 
 ## Repository layout
@@ -157,17 +157,18 @@ PanIsoGuard/
 |-- CMakeLists.txt                  # C++17/CMake build, install target, test wiring
 |-- cmake/FindHTSlib.cmake          # finds htslib for source and conda builds
 |-- config/rules.default.toml        # default thresholds and rule switches
+|-- panel/                           # what `realign` uses: deletion list, assembly table, download script
 |-- include/panisoguard/             # C++ headers, one interface per module
 |   |-- types.hpp, version.hpp       # Junction, IntronChain, Transcript, Evidence primitives
 |   |-- adjudicator.hpp, classify.hpp# per-isoform evidence collection, built-in --no-sqanti3 classifier
 |   |-- rules.hpp, verdict.hpp       # rule configuration, classes, mechanisms, rule traces
 |   |-- consensus.hpp, fingerprint.hpp, decoys.hpp
 |   |-- gtf.hpp, bed12.hpp, sqanti.hpp, sj_tab.hpp, pangenome.hpp, tsv.hpp
-|   `-- bam_features.hpp, variant_motif.hpp, result_writer.hpp
+|   `-- bam_features.hpp, variant_motif.hpp, realign.hpp, result_writer.hpp
 |-- src/
-|   |-- cli/                         # commands: adjudicate, combine, decoys, example
+|   |-- cli/                         # commands: adjudicate, combine, realign, decoys, example
 |   |-- io/                          # SQANTI/GTF/BED12/SJ/pangenome readers + result writer
-|   |-- evidence/                    # BAM, FASTA and VCF evidence (via htslib)
+|   |-- evidence/                    # BAM, FASTA and VCF evidence (via htslib), realignment
 |   `-- core/                        # caller matching, reference catalog, rules, verdicts
 |-- tests/
 |   |-- unit/                        # Catch2 tests, module by module

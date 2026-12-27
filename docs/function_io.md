@@ -30,6 +30,7 @@ The main modules and their input and output contracts. Types are defined under
 
 | Module | Input | Output | Purpose |
 |--------|-------|--------|---------|
+| Realignment to other people's genomes (`realign.cpp`, `realign`) | caller isoforms, reference GTF and FASTA, the long-read BAM, a panel of assemblies with their PAF, minimap2 | `RealignResult` (`HaplotypeReads` per junction and haplotype) written to `<prefix>.realign.tsv` / `.realign_haplotypes.tsv`, and `<prefix>.pangenome_junctions.tsv` | Reference-bias candidates without the sample's DNA; its junction list is the pangenome input of `adjudicate`. |
 | Decoy chains (`decoys.cpp`, `decoys`) | reference GTF transcripts (grouped by gene) + the long-read BAM | `Decoy[]` (novel-in-catalog recombinants of two annotated transcripts at a shared intron, never an annotated chain or a piece of one) written to `<prefix>.decoys.tsv` / `.decoys.json` with each decoy's whole-chain read count | A per-dataset upper bound on the chain axis's false-lift rate (`BamReader::chain_support` on chains the annotation does not know). |
 
 ## Output writer

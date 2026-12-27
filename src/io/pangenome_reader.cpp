@@ -22,6 +22,7 @@ void PangenomeJunctions::add(PangenomeJunctionRecord rec) {
         cur.haplotype_ids.push_back(id);
     }
     cur.n_haplotypes = std::max(cur.n_haplotypes, static_cast<int>(cur.haplotype_ids.size()));
+    if (cur.kind.empty() || rec.kind == "created") cur.kind = rec.kind;
     return;
   }
   records_.push_back(std::move(rec));
@@ -93,6 +94,7 @@ PangenomeJunctions read_pangenome_junctions(const std::string& path) {
           rec.haplotype_ids.push_back(id);
       rec.n_haplotypes = std::max(rec.n_haplotypes, static_cast<int>(rec.haplotype_ids.size()));
     }
+    if (f.size() >= 7 && f[6] != "NA" && f[6] != ".") rec.kind = f[6];
     table.add(std::move(rec));
   }
   return table;

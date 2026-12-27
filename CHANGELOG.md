@@ -5,6 +5,20 @@ this project uses [Semantic Versioning](https://semver.org) (pre-1.0: minor/patc
 
 ## [Unreleased]
 
+### Added
+- `panisoguard realign`: a reference-bias check that needs no DNA of the sample. The reads of each
+  novel junction (at most 20) are aligned with minimap2 to phased genomes of other people. Where
+  they have no gap, splice at an annotated intron, or splice at a canonical motif the reference
+  lacks, the junction goes into a list for `adjudicate --pangenome-junctions`. minimap2 is run as
+  a program and is needed for this command only.
+- [panel/](panel): the script that downloads the genomes (HPRC Release 2, 50 people to choose
+  from; 7 GB for the default four) and a list of 417,080 deletions of 20 bp or more in 172 other
+  people, which `realign` looks up by default. Both are installed with the program.
+- A 7th column `kind` in the `--pangenome-junctions` file: `created` when the junction is a splice
+  on those haplotypes, another word when it is none. `--write-kept` leaves the isoforms of the
+  second sort out, as it does for the sample's own deletions. Files without the column work as
+  before.
+
 ### Changed
 - `adjudicate --write-kept` leaves out the `reference_bias` isoforms with a novel intron that is
   no splice in the sample: its genome lacks those bases (`haplotype_deletion`) or holds the reads

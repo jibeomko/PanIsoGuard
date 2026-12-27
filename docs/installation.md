@@ -32,6 +32,9 @@ conda activate panisoguard
 Then run the example commands above. Choose another environment name if `panisoguard`
 already exists.
 
+`panisoguard realign` also runs [minimap2](https://github.com/lh3/minimap2), and its download
+script `curl`; no other command needs them. Add `minimap2` to the installation command to use it.
+
 ## Bundled examples
 
 The examples ship with the package in version 0.0.6 and later. Run `panisoguard example`

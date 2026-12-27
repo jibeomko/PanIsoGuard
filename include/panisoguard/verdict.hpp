@@ -109,6 +109,7 @@ struct EvidenceVector {
   bool pangenome_rescue = false;       // all novel junctions graph-supported, on one common path if known
   bool pangenome_circular = false;     // junction-set provenance is sample-derived/unknown (circular-risk)
   int n_novel_jx_pangenome = 0;
+  int n_novel_jx_pangenome_no_splice = 0;  // ...of them, those the junction file says are no splice there (kind column)
   bool pangenome_path_evaluable = false;  // at least one supporting junction row listed its path ids
   bool pangenome_path_consistent = false; // ...and the rows that list ids share one path
   bool pangenome_path_complete = false;   // every supporting junction row listed its path ids

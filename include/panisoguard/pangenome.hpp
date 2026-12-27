@@ -29,6 +29,8 @@ struct PangenomeJunctionRecord {
   int n_haplotypes = 1;        // number of graph haplotypes carrying it (>= 1)
   std::vector<std::string> haplotype_ids;  // optional: WHICH paths carry it (6th column);
                                            // lets the adjudicator require one common path
+  std::string kind{};          // optional (7th column, `panisoguard realign`): "created" when the junction is a
+                               // splice on those haplotypes, anything else when it is none; "" = not told
 };
 
 class PangenomeJunctions {
@@ -48,7 +50,7 @@ class PangenomeJunctions {
 };
 
 // Parse a pangenome junction file. Tab-separated, no header. Columns:
-//   chrom  intron_start  intron_end  strand  [n_haplotypes]  [haplotype_ids]
+//   chrom  intron_start  intron_end  strand  [n_haplotypes]  [haplotype_ids]  [kind]
 // intron_start/intron_end are 1-based inclusive (first/last intronic base, the
 // same convention as STAR SJ.tab and GTF introns); strand is "+"/"-" (1/2 also
 // accepted). The optional 5th column is the supporting-haplotype count (default

@@ -1,6 +1,6 @@
 // PanIsoGuard CLI entry point (samtools-style subcommand dispatch).
 //
-// Each subcommand (adjudicate / combine / decoys / example) is implemented in its own
+// Each subcommand (adjudicate / combine / realign / decoys / example) is implemented in its own
 // translation unit and dispatched here; `version` reports the build's linked htslib.
 
 #include <clocale>
@@ -17,6 +17,7 @@ int cmd_combine(int argc, char** argv);
 int cmd_adjudicate(int argc, char** argv);
 int cmd_example(int argc, char** argv);
 int cmd_decoys(int argc, char** argv);
+int cmd_realign(int argc, char** argv);
 
 namespace {
 
@@ -34,6 +35,7 @@ void print_usage() {
       "Subcommands:\n"
       "  adjudicate        Classify novel isoforms into confidence classes + mechanistic attribution\n"
       "  combine           Integrate multiple callers' isoforms by intron-chain fingerprint\n"
+      "  realign           Find reference bias without the sample's DNA: realign the reads to other people's assemblies\n"
       "  decoys            Per-dataset false-lift check of the whole-chain read support (recombined known chains)\n"
       "  example           Copy a bundled example (tiny, multi_caller, worked_locus) into a folder\n"
       "  version           Print version and linked htslib\n"
@@ -69,6 +71,7 @@ int main(int argc, char** argv) {
   if (sub == "adjudicate")      return cmd_adjudicate(argc, argv);
   if (sub == "combine")         return cmd_combine(argc, argv);
   if (sub == "decoys")          return cmd_decoys(argc, argv);
+  if (sub == "realign")         return cmd_realign(argc, argv);
   if (sub == "example")         return cmd_example(argc, argv);
 
   std::fprintf(stderr, "panisoguard: unknown subcommand '%s'\n\n", sub.c_str());

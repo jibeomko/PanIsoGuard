@@ -131,6 +131,59 @@ echo "1503dda3e41e819bd68bc42b4c50241657f40bc82fb2c8514b7da1168cfa3241  hprc_jun
 gunzip hprc_junctions.tsv.gz    # -> --pangenome-junctions hprc_junctions.tsv
 ```
 
+**Reference-bias check without the sample's DNA (`panisoguard realign`)**: aligns the reads of
+every novel junction again, to phased genomes of other people, and looks at what they do there.
+A junction is explained on a genome when at least two of its reads can be judged on it, more
+than half of those have no gap there, splice at an annotated intron, or splice at a canonical
+motif the reference lacks, and more than half of its reads align there at least as well as to
+the reference. One genome that explains a junction is enough.
+
+The genomes are not part of the program (about 0.9 GB each): download them once per computer.
+The script comes with it, in `share/panisoguard/panel` of the installation or
+[panel/](../panel) of the source. It needs `curl` and `minimap2`.
+
+```bash
+# once: both genomes of four people (European, East Asian, two West African), 7 GB; add names of
+# panel/hprc_r2_assemblies.tsv (50 people, 26 populations) to choose others
+"$CONDA_PREFIX"/share/panisoguard/panel/fetch_haplotype_panel.sh hprc_panel GRCh38.fa
+
+panisoguard realign \
+  --isoforms-gtf isoforms.gtf \
+  --ref-gtf      annotation.gtf \
+  --bam          aligned.bam \
+  --reference    GRCh38.fa \
+  --panel        hprc_panel/panel.tsv \
+  --threads      16 \
+  --out          out/sample
+
+panisoguard adjudicate ... \
+  --pangenome-junctions out/sample.pangenome_junctions.tsv \
+  --pangenome-provenance population
+```
+
+`--bam` must come from minimap2, because alignment scores are compared; give the options it was
+made with as `--minimap2-args` when they are not `-ax splice:hq -uf` (ONT cDNA: `-ax splice`).
+A list of deletions in 172 other people of HPRC Release 2 ships with the program and is looked up
+as well (GRCh38 only; `--deletions none` turns it off): a junction as long as one of them, at the
+same place, is a deletion the four genomes may lack.
+
+| File | What is in it |
+|------|----------|
+| `<prefix>.pangenome_junctions.tsv` | the explained junctions, for `--pangenome-junctions` |
+| `<prefix>.realign.tsv` | one row per novel junction: `reference_bias` (`true`, `false`, or `NA` when no genome could be judged), `kind`, the genomes that explain it, people with an equal deletion |
+| `<prefix>.realign_haplotypes.tsv` | one row per junction and genome: how many of its reads do what |
+| `<prefix>.minimap2.log` | the messages of minimap2 |
+
+`kind` says what the junction is on those genomes: `created` (a splice, at a motif the reference
+lacks), `unspliced` (no gap), `shifted` (a splice at an annotated intron), `deletion` (from the
+list), `mixed` (none of them for more than half of the reads).
+
+This finds candidates. That other people carry a variant does not show that the sample does, a
+variant nobody in the panel has stays unseen, and so does a somatic one. With the sample's own
+genome, use `--haplotype-vcf` or `--reference-haplotype`. Leave the sample and its relatives out
+of the panel, and turn the list off when the sample is in it
+([its 172 people](../panel/README.md)).
+
 **Several callers** (optional): if you ran more than one caller, `combine` matches their
 isoforms by intron chain (the same chain of introns counts as the same isoform) and writes a
 table of which callers found each one. Give this table to `adjudicate` with `--caller-support`:
@@ -174,8 +227,10 @@ log records both.
   only one of its novel introns is of this kind. Add `reference_bias_deletion` to
   `--keep-verdicts` to keep these isoforms as well.
 
-The sample's own haplotypes decide this (`--haplotype-vcf`, from an independent source). An
-isoform explained by the pangenome alone (`pangenome_path`) is kept, although the junction set
+The sample's own haplotypes decide this (`--haplotype-vcf`, from an independent source). When
+they do not explain the isoform, the junction list of `panisoguard realign` does: it says for
+each junction whether it is a splice on the other people's genomes. A pangenome file without
+that column does not, and its isoforms (`pangenome_path`) are kept, although the junction set
 that ships with the releases is made of deletions: check those isoforms, or leave
 `reference_bias` out of the list. The verdict and the other output files are the same whatever
 is kept.

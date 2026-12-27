@@ -1,0 +1,23 @@
+# What `panisoguard realign` uses
+
+| File | What it is |
+|---|---|
+| `fetch_haplotype_panel.sh` | downloads phased assemblies, aligns them to the reference and writes `panel.tsv` for `--panel` ([usage](../docs/usage.md)) |
+| `hprc_r2_assemblies.tsv` | where they are: 100 haplotypes of 50 people of HPRC Release 2, ten people from each of five continental groups (AFR, AMR, EAS, EUR, SAS) |
+| `hprc_r2_deletions.tsv.gz` | the default of `--deletions`: 417,080 deletions of 20 bp or more against GRCh38 in 172 other people of the release, with the number of people and haplotypes that carry each |
+
+No genome is stored here. The assemblies and the variant file are public data of the
+[Human Pangenome Reference Consortium](https://humanpangenome.org).
+
+`hprc_r2_deletions.tsv.gz` was made from `hprc-v2.1-mc-grch38.wave.vcf.gz` (minigraph-cactus v2.1;
+SHA-256 starts with `90fd5c86cf9a`). Its people are those of the file who are not among the 50 of
+`hprc_r2_assemblies.tsv`, are in the pedigree of the 1000 Genomes Project and share no family with
+any of the 50. When the reads come from one of them, use `--deletions none`:
+
+| Group | People |
+|---|---|
+| AFR (54) | HG01891 HG01960 HG02055 HG02145 HG02257 HG02258 HG02280 HG02451 HG02572 HG02615 HG02622 HG02630 HG02647 HG02668 HG02723 HG02809 HG02818 HG02841 HG02886 HG02922 HG02965 HG02976 HG02984 HG03041 HG03050 HG03098 HG03130 HG03139 HG03195 HG03270 HG03369 HG03453 HG03470 HG03486 HG03540 HG03579 HG03583 NA18505 NA18522 NA18879 NA18906 NA19036 NA19043 NA19159 NA19185 NA19240 NA19338 NA19391 NA19468 NA19700 NA19909 NA20129 NA20282 NA20346 |
+| AMR (33) | HG00733 HG00735 HG00741 HG01071 HG01074 HG01081 HG01099 HG01106 HG01109 HG01167 HG01175 HG01192 HG01243 HG01258 HG01261 HG01346 HG01358 HG01361 HG01433 HG01496 HG01928 HG01934 HG01943 HG01952 HG01975 HG01978 HG01981 HG01993 HG02004 HG02148 HG02273 HG02293 HG02300 |
+| EAS (40) | HG00423 HG00438 HG00544 HG00558 HG00597 HG00609 HG00658 HG00673 HG00706 HG02027 HG02040 HG02056 HG02071 HG02074 HG02080 HG02083 HG02129 HG02132 HG02135 HG02391 HG02392 HG02514 NA18565 NA18570 NA18620 NA18747 NA18940 NA18943 NA18944 NA18945 NA18948 NA18952 NA18959 NA18960 NA18967 NA18974 NA18976 NA18982 NA18983 NA19087 |
+| EUR (19) | HG00126 HG00128 HG00133 HG00140 HG00232 HG00235 HG00253 HG00321 HG00323 HG00329 HG00344 HG00350 HG01786 NA20503 NA20752 NA20799 NA20805 NA20806 NA20809 |
+| SAS (26) | HG02698 HG02735 HG02738 HG03017 HG03654 HG03669 HG03704 HG03710 HG03742 HG03831 HG03834 HG03874 HG03927 HG03942 HG04157 HG04160 HG04184 HG04187 HG04199 HG04204 HG04228 NA20905 NA21093 NA21102 NA21106 NA21144 |

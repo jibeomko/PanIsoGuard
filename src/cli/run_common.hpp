@@ -73,4 +73,8 @@ LoadedRun load_and_adjudicate(const CommonArgs& c);
 // were on and whether their provenance is circular-risk, and the effective thresholds.
 RunProvenance provenance_for(const CommonArgs& c, const LoadedRun& run);
 
+// A file or folder that ships with the program (examples/, panel/): under <prefix>/share/panisoguard,
+// or in the source checkout for a build-tree binary; "" when it is in neither.
+std::string find_bundled(const std::string& rel);
+
 }  // namespace panisoguard

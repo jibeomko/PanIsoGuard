@@ -28,7 +28,9 @@ provides a built-in classification mode for runs without SQANTI3.
 - **Combine evidence:** assess junction support, whole-chain reads, QC signals and caller
   agreement in one run.
 - **Assess possible reference bias:** use personalized genomes or pangenome junctions to
-  investigate apparent novelty, with checks on the declared source of the evidence.
+  investigate apparent novelty, with checks on the declared source of the evidence. Without the
+  sample's DNA, `panisoguard realign` aligns the reads of novel junctions to genomes of other
+  people (downloaded once, see [advanced usage](docs/usage.md)).
 - **Explain each verdict:** report the supporting evidence and decision rules, and leave
   candidates with insufficient evidence for review.
 
@@ -109,7 +111,7 @@ The run also writes `.attribution.jsonl` (evidence and rule traces), `.junctions
 (per-junction evidence) and `.provenance.log` (inputs, versions and settings).
 Add `--write-kept kept.gtf` to export a filtered annotation: by default it retains `known`,
 `known_fragment`, `confirmed` and `reference_bias`, except the `reference_bias` isoforms whose
-novel intron is a deletion in the sample's genome and not a splice. Change this policy with
+novel intron is known to be no splice, such as a deletion in the sample's genome. Change this policy with
 `--keep-verdicts`.
 See the [output and confidence-class reference](docs/usage.md#outputs) for details.
 
