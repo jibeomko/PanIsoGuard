@@ -9,11 +9,12 @@
 #
 # Per person: 1.8 GB on disk, and two alignments to the reference (about 10 minutes and 26 GB of memory each
 # with 16 threads). Needs curl and minimap2. THREADS=N sets the threads (default 8), MM2=PATH the minimap2.
-# What is there already is kept, so the same command goes on after a stop and adds people later.
-# Writes OUT_DIR/panel.tsv, the file for --panel.
+# Genomes that are there already are kept, so the same command goes on after a stop.
+# Writes OUT_DIR/panel.tsv, the file for --panel: the people of this command and nobody else, so name everybody
+# you want each time. It is there only when all of them are ready.
 set -euo pipefail
 
-[ $# -ge 2 ] || { sed -n '2,15s/^# \{0,1\}//p' "$0" >&2; exit 1; }
+[ $# -ge 2 ] || { sed -n '2,16s/^# \{0,1\}//p' "$0" >&2; exit 1; }
 OUT=$1 REF=$2; shift 2
 [ $# -gt 0 ] || set -- HG00146 HG00621 HG02717 HG03516
 TABLE=$(cd "$(dirname "$0")" && pwd)/hprc_r2_assemblies.tsv
@@ -26,7 +27,8 @@ done
 
 mkdir -p "$OUT"
 PANEL=$OUT/panel.tsv
-[ -s "$PANEL" ] || printf 'name\tpopulation\tfasta\tpaf\n' > "$PANEL"
+rm -f "$PANEL"   # an earlier one may list people left out now
+printf 'name\tpopulation\tfasta\tpaf\n' > "$PANEL.part"
 for p in "$@"; do
   while IFS=$'\t' read -r name population url; do
     fa=$OUT/$name.fa.gz paf=$OUT/$name.paf.gz
@@ -41,8 +43,9 @@ for p in "$@"; do
       "$MM2" -cx asm5 -t "${THREADS:-8}" "$REF" "$fa" 2> "$OUT/$name.minimap2.log" | gzip > "$paf.part"
       mv "$paf.part" "$paf"
     fi
-    cut -f1 "$PANEL" | grep -qx "$name" ||
-      printf '%s\t%s\t%s\t%s\n' "$name" "$population" "$name.fa.gz" "$name.paf.gz" >> "$PANEL"
+    cut -f1 "$PANEL.part" | grep -qx "$name" ||
+      printf '%s\t%s\t%s\t%s\n' "$name" "$population" "$name.fa.gz" "$name.paf.gz" >> "$PANEL.part"
   done < <(grep "^${p}_" "$TABLE")
 done
-echo "wrote $PANEL ($(($(wc -l < "$PANEL") - 1)) haplotypes)" >&2
+mv "$PANEL.part" "$PANEL"
+echo "wrote $PANEL ($(($(wc -l < "$PANEL") - 1)) haplotypes of $*)" >&2

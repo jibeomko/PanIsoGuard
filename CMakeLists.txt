@@ -218,6 +218,9 @@ if(PANISOGUARD_BUILD_TESTS)
     # `panisoguard realign` on a toy genome with a stand-in for minimap2 (skips itself without samtools)
     add_test(NAME integration_realign
       COMMAND ${Python3_EXECUTABLE} "${CMAKE_SOURCE_DIR}/tests/realign_toy.py" "$<TARGET_FILE:panisoguard>" "${CMAKE_BINARY_DIR}/realign_toy")
+    # the panel table lists the people of the last command only (nothing is downloaded)
+    add_test(NAME integration_fetch_panel
+      COMMAND bash "${CMAKE_SOURCE_DIR}/tests/fetch_panel.sh" "${CMAKE_BINARY_DIR}/fetch_panel")
     # `panisoguard decoys` end to end: two transcripts of one gene that share an intron give
     # one decoy; both output files are written and the JSON counts it.
     # --no-sqanti3 on the tiny example: the computed structural categories equal SQANTI3's for every

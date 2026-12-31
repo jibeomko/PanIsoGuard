@@ -181,7 +181,8 @@ list), `mixed` (none of them for more than half of the reads).
 This finds candidates. That other people carry a variant does not show that the sample does, a
 variant nobody in the panel has stays unseen, and so does a somatic one. With the sample's own
 genome, use `--haplotype-vcf` or `--reference-haplotype`. Leave the sample and its relatives out
-of the panel, and turn the list off when the sample is in it
+of the panel (run the script again with the names of the others: `panel.tsv` lists the people of
+its last run only), and turn the list off when the sample is in it
 ([its 172 people](../panel/README.md)).
 
 **Several callers** (optional): if you ran more than one caller, `combine` matches their
